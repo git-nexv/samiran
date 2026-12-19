@@ -65,7 +65,7 @@
 
 /* 3. Base ---------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 96px; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 70px; }
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -74,7 +74,6 @@ body {
   color: var(--ink);
   background: var(--cream);
   background-image: radial-gradient(1200px 600px at 85% -10%, #FBF4E8 0%, transparent 60%), radial-gradient(900px 500px at -10% 30%, #F1E6D4 0%, transparent 55%);
-  padding-top: calc(var(--island-top) + 72px);
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -261,6 +260,51 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .island.is-compact .island__phone { height: 38px; }
 .island.is-compact .island__icon-btn { width: 38px; height: 38px; }
 .island.is-hidden:not([data-expanded="true"]) { transform: translateY(calc(-100% - 20px)); }
+
+/* 6b. Top bar — ported from site-apple (#nexvStickyTop), chocolate instead of purple */
+#nexvStickyTop{position:sticky;top:0;z-index:80;padding:12px 10px 0;padding-top:max(12px, env(safe-area-inset-top));background:transparent;pointer-events:none;}
+#nexvStickyTop > *{pointer-events:auto;}
+#nexvTopbar{
+  width:min(560px, calc(100vw - 72px));margin:0;min-height:42px;display:flex;align-items:center;
+  position:relative;overflow:hidden;border-radius:999px;font-family:var(--font-body);
+  background:color-mix(in srgb, var(--choc) 86%, transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.08), 0 8px 24px color-mix(in srgb, var(--choc) 30%, transparent);
+}
+#nexvTopRow{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;}
+#nexvLangBtn{
+  flex:0 0 42px;width:42px;height:42px;border-radius:50%;cursor:pointer;padding:0 0 3px;position:relative;overflow:hidden;
+  display:grid;place-items:center;text-decoration:none;
+  font-family:var(--font-head);font-size:19px;font-weight:700;color:#F6E6CC;
+  background:color-mix(in srgb, var(--choc) 86%, transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.08), 0 8px 24px color-mix(in srgb, var(--choc) 30%, transparent);
+  transition:transform .2s ease;
+}
+#nexvLangBtn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 55%);}
+#nexvLangBtn:hover{transform:scale(1.06);}
+#nexvLangBtn:active{transform:scale(.95);}
+#nexvTopbar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 55%);}
+.nexv-topbar-inner{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 18px;flex-wrap:nowrap;white-space:nowrap;}
+.nexv-topbar-item{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:12.5px;font-weight:500;opacity:.97;transition:opacity .2s ease;text-decoration:none;}
+.nexv-topbar-item:hover{opacity:1;text-decoration:underline;}
+.nexv-topbar-item svg{width:14px;height:14px;flex-shrink:0;}
+@media (max-width:560px){
+  #nexvTopRow{gap:8px;}
+  #nexvTopbar{width:calc(100vw - 70px);}
+  #nexvLangBtn{flex-basis:38px;width:38px;height:38px;font-size:17px;}
+  .nexv-topbar-inner{gap:14px;padding:5px 14px;}
+  .nexv-topbar-item{font-size:11.5px;gap:5px;}
+  .nexv-tb-label{display:none;}
+  .nexv-topbar-item svg{width:13px;height:13px;}
+}
+.ticker{margin-top:12px;}
+@media (max-width:370px){
+  .nexv-topbar-inner{gap:12px;padding:5px 10px;}
+  .nexv-topbar-item:last-child:not(:first-child) > span{display:none;}
+}
 
 /* 7. Address ticker ------------------------------------------------------ */
 .ticker { max-width: var(--container); margin: 0 auto; padding-inline: var(--gutter); }
@@ -924,6 +968,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 }
 
 @media print {
-  .island-wrap, .ticker, .nexv-dock, #smrBg, .toast-region, .site-footer { display: none !important; }
+  #nexvStickyTop, .ticker, .nexv-dock, #smrBg, .toast-region, .site-footer { display: none !important; }
   body { padding: 0; background: #fff; }
 }
