@@ -25,16 +25,31 @@ add_filter('pre_http_request', function ($pre, $args, $url) {
     $q = (string) wp_parse_url($url, PHP_URL_QUERY);
     $args['_smr_relayed'] = 1;
     $args['headers'] = array_merge((array) ($args['headers'] ?? []), ['x-smr-relay' => smr_relay_secret()]);
-    return wp_remote_request($relay . '/' . $map[$host] . $path . ($q !== '' ? '?' . $q : ''), $args);
+    $t = microtime(true);
+    $res = wp_remote_request($relay . '/' . $map[$host] . $path . ($q !== '' ? '?' . $q : ''), $args);
+    $sec = round(microtime(true) - $t, 1);
+    set_transient('smr_relay_last', ['ok' => !is_wp_error($res), 'msg' => is_wp_error($res) ? $res->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code($res), 'sec' => $sec, 'at' => time()], DAY_IN_SECONDS);
+    return $res;
+}, 10, 3);
+
+/* اتصال سریع‌تر به پل: فقط IPv4 (IPv6 روی بسیاری از هاست‌های ایران خراب است و هر درخواست را دقیقه‌ها معطل می‌کند)،
+   سقف زمان برقراری اتصال، و نگه داشتن نتیجه DNS. */
+add_action('http_api_curl', function ($h, $args, $url) {
+    $relay = smr_relay_url();
+    if (!$relay || empty($args['_smr_relayed']) || strpos((string) $url, $relay) !== 0) return;
+    curl_setopt($h, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
+    curl_setopt($h, CURLOPT_CONNECTTIMEOUT, 12);
+    curl_setopt($h, CURLOPT_DNS_CACHE_TIMEOUT, 3600);
 }, 10, 3);
 
 function smr_relay_test() {
+    $t0 = microtime(true);
     $g = wp_remote_get('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', ['timeout' => 20, 'headers' => ['x-goog-api-key' => smr_gemini_key()]]);
     if (is_wp_error($g)) throw new RuntimeException('سرور به پل وصل نشد: ' . $g->get_error_message() . ' — اگر آدرس workers.dev است، در ایران معمولاً بسته است؛ یک دامنه خودتان روی Cloudflare به Worker وصل کنید.');
     $code = (int) wp_remote_retrieve_response_code($g);
     $body = (string) wp_remote_retrieve_body($g);
     if ($code === 403 && str_contains($body, 'forbidden-relay')) throw new RuntimeException('پل درخواست را رد کرد: رمز پل با کد Worker یکی نیست. کد Worker را دوباره از همین صفحه کپی و منتشر کنید.');
-    if ($code === 200) return 'پل کار می‌کند و Gemini پاسخ داد (HTTP 200). ✅';
+    if ($code === 200) return 'پل کار می‌کند و Gemini پاسخ داد (HTTP 200) در ' . round(microtime(true) - $t0, 1) . ' ثانیه. ✅';
     if (str_contains($body, 'location is not supported')) throw new RuntimeException('پل وصل است ولی گوگل موقعیت سرور پل را نمی‌پذیرد (User location is not supported).');
     if ($code === 400 || $code === 403) return "پل وصل است و Gemini پاسخ داد (HTTP $code) — کلید API را بررسی کنید.";
     throw new RuntimeException("پل پاسخ غیرمنتظره داد (HTTP $code): " . mb_substr(wp_strip_all_tags($body), 0, 200));
@@ -123,6 +138,9 @@ function smr_relay_box_html() {
         <p style="margin-top:0;color:#50575e">سرورهای داخل ایران به Gemini و ورود با گوگل وصل نمی‌شوند. این پل رایگان روی Cloudflare فقط درخواست‌های سرور به گوگل را جابه‌جا می‌کند؛ هیچ برنامه‌ای روی هاست نصب نمی‌شود و کلید API روی سرور شما می‌ماند.</p>
         <?php if ($msg): ?><div class="notice notice-<?php echo $msg[0] ? 'success' : 'error'; ?> inline"><p><?php echo esc_html($msg[1]); ?></p></div><?php endif; ?>
         <p><b>وضعیت:</b> <?php echo $dot((bool) $url) . ($url ? 'فعال — <code dir="ltr">' . esc_html($url) . '</code>' : 'تنظیم نشده (سرور مستقیم به گوگل وصل می‌شود)'); ?></p>
+        <?php $last = get_transient('smr_relay_last'); if ($url && is_array($last)): ?>
+            <p><b>آخرین درخواست سایت از پل:</b> <?php echo $dot($last['ok']) . esc_html(($last['ok'] ? 'موفق — ' : 'ناموفق — ') . $last['msg'] . ' — ' . $last['sec'] . ' ثانیه — ' . human_time_diff($last['at']) . ' پیش'); ?></p>
+        <?php endif; ?>
         <?php if ($url): ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <input type="hidden" name="action" value="smr_relay_test">
