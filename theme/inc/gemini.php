@@ -22,7 +22,7 @@ function smr_gemini_call($model, $body, $timeout = 90) {
     $res = wp_remote_post($url, [
         'timeout' => $timeout,
         'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => smr_gemini_key()],
-        'body' => wp_json_encode($body),
+        'body' => wp_json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
     ]);
     if (is_wp_error($res)) {
         $msg = $res->get_error_message();

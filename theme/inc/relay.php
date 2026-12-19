@@ -26,10 +26,27 @@ add_filter('pre_http_request', function ($pre, $args, $url) {
     $args['_smr_relayed'] = 1;
     // Expect خالی: curl برای بدنه‌های بزرگ منتظر «100-continue» نماند (بعضی فایروال‌ها آن را خراب می‌کنند).
     $args['headers'] = array_merge((array) ($args['headers'] ?? []), ['x-smr-relay' => smr_relay_secret(), 'Expect' => '']);
+    $body = (string) ($args['body'] ?? '');
+    $raw = strlen($body);
+    // فشرده‌سازی بدنه (فقط اگر Worker نسخه ۲ به بعد باشد): درخواست‌های بزرگ در مسیر ایران قطع می‌شوند.
+    if ($raw > 1500 && function_exists('gzencode') && (int) get_option('smr_relay_v', 1) >= 2) {
+        $args['body'] = gzencode($body, 9);
+        $args['headers']['Content-Encoding'] = 'gzip';
+    }
     $t = microtime(true);
-    $res = wp_remote_request($relay . '/' . $map[$host] . $path . ($q !== '' ? '?' . $q : ''), $args);
+    $target = $relay . '/' . $map[$host] . $path . ($q !== '' ? '?' . $q : '');
+    // اگر اتصال وسط راه قطع شد (reset)، تا دو بار دیگر امتحان می‌کنیم.
+    for ($try = 0; $try < 3; $try++) {
+        $res = wp_remote_request($target, $args);
+        if (!is_wp_error($res) || !preg_match('/reset|error (35|52|55|56)\b|SSL_ERROR_SYSCALL|Empty reply/i', $res->get_error_message())) break;
+        usleep(400000);
+    }
+    if (!is_wp_error($res)) {
+        $v = (int) wp_remote_retrieve_header($res, 'x-smr-relay-v');
+        if ($v !== (int) get_option('smr_relay_v', 1)) update_option('smr_relay_v', max(1, $v), false);
+    }
     $sec = round(microtime(true) - $t, 1);
-    $kb = round(strlen((string) ($args['body'] ?? '')) / 1024, 1);
+    $kb = round(strlen((string) $args['body']) / 1024, 1) . ($raw !== strlen((string) $args['body']) ? ' (فشرده از ' . round($raw / 1024, 1) . 'KB)' : '') . ($try ? " — $try بار تلاش دوباره" : '');
     set_transient('smr_relay_last', ['ok' => !is_wp_error($res), 'msg' => (is_wp_error($res) ? $res->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code($res)) . " — حجم درخواست {$kb}KB", 'sec' => $sec, 'at' => time()], DAY_IN_SECONDS);
     return $res;
 }, 10, 3);
@@ -61,7 +78,7 @@ function smr_relay_test() {
 function smr_relay_worker_code() {
     $secret = smr_relay_secret();
     return <<<JS
-// Samiran relay — forwards only Gemini and the Google sign-in check
+// Samiran relay v2 — forwards only Gemini and the Google sign-in check
 const SECRET = '$secret';
 const HOSTS = { gl: 'generativelanguage.googleapis.com', oauth: 'oauth2.googleapis.com' };
 export default {
@@ -72,8 +89,15 @@ export default {
     if (!m) return new Response('not found', { status: 404 });
     const h = new Headers();
     for (const k of ['content-type', 'x-goog-api-key', 'accept']) if (req.headers.get(k)) h.set(k, req.headers.get(k));
-    const hasBody = !['GET', 'HEAD'].includes(req.method);
-    return fetch('https://' + HOSTS[m[1]] + m[2] + u.search, { method: req.method, headers: h, body: hasBody ? await req.arrayBuffer() : undefined });
+    let body;
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      const gz = (req.headers.get('content-encoding') || '').includes('gzip');
+      body = gz ? await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await req.arrayBuffer();
+    }
+    const r = await fetch('https://' + HOSTS[m[1]] + m[2] + u.search, { method: req.method, headers: h, body });
+    const out = new Response(r.body, r);
+    out.headers.set('x-smr-relay-v', '2');
+    return out;
   },
 };
 JS;
@@ -142,6 +166,9 @@ function smr_relay_box_html() {
         <p><b>وضعیت:</b> <?php echo $dot((bool) $url) . ($url ? 'فعال — <code dir="ltr">' . esc_html($url) . '</code>' : 'تنظیم نشده (سرور مستقیم به گوگل وصل می‌شود)'); ?></p>
         <?php $last = get_transient('smr_relay_last'); if ($url && is_array($last)): ?>
             <p><b>آخرین درخواست سایت از پل:</b> <?php echo $dot($last['ok']) . esc_html(($last['ok'] ? 'موفق — ' : 'ناموفق — ') . $last['msg'] . ' — ' . $last['sec'] . ' ثانیه — ' . human_time_diff($last['at']) . ' پیش'); ?></p>
+        <?php endif; ?>
+        <?php if ($url && (int) get_option('smr_relay_v', 1) < 2): ?>
+            <div class="notice notice-warning inline"><p><b>کد Worker قدیمی است.</b> کد تازه را از «راهنمای ساخت پل» پایین همین باکس کپی کنید، در Cloudflare جایگزین و Deploy کنید، بعد «آزمایش پل» را بزنید. نسخه تازه درخواست‌ها را فشرده می‌کند تا در مسیر قطع نشوند.</p></div>
         <?php endif; ?>
         <?php if ($url): ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
