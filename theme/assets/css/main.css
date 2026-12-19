@@ -982,26 +982,9 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 :root{--tb-w:min(600px, calc(100vw - 74px));--row-w:calc(var(--tb-w) + 54px);--bar-bg:color-mix(in srgb, var(--choc) 96%, var(--caramel));--bar-edge:color-mix(in srgb, var(--caramel) 35%, transparent);--bar-shadow:0 8px 22px color-mix(in srgb, var(--choc) 28%, transparent);}
 @media (max-width:560px){:root{--tb-w:calc(100vw - 66px);--row-w:calc(100vw - 20px);}}
 html[data-theme="night"]{--bar-bg:#2A1E17;}
-.smr-themes{display:flex;align-items:center;gap:8px;}
-.smr-theme-swatch{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);transition:transform .2s;}
-.smr-theme-swatch:hover{transform:scale(1.12);}
-.smr-theme-swatch[aria-checked="true"]{outline:2px solid var(--caramel);outline-offset:2px;}
-.smr-swatch-dot{width:18px;height:18px;border-radius:50%;background:conic-gradient(#F7F0E6 0 25%,#7D7B52 0 50%,#C98A86 0 75%,#1E1712 0);box-shadow:0 0 0 2px rgba(255,255,255,.7);}
-.smr-theme-pop{position:fixed;z-index:120;display:grid;gap:6px;padding:10px;border-radius:20px;min-width:180px;
-  background:var(--glass-solid);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);color:var(--ink);animation:smrPop .22s var(--spring);}
-.smr-theme-pop[hidden]{display:none;}
-.smr-theme-pop button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:.9rem;cursor:pointer;text-align:start;}
-.smr-theme-pop button:hover,.smr-theme-pop button:focus-visible{background:var(--line);}
-.smr-theme-pop button[aria-checked="true"]{font-weight:700;background:color-mix(in srgb, var(--caramel) 18%, transparent);}
-.smr-theme-pop i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12);}
 @keyframes smrPop{from{opacity:0;transform:translateY(-6px) scale(.96);}}
 
 /* 21. Colour themes */
-html[data-theme="olive"]{--choc:#2F3524;--choc-2:#3B432E;--brown:#5A6141;--caramel:#A08A4A;--caramel-ink:#6E5F2C;--cream:#F3F2E7;--cream-2:#E7E6D4;--beige:#D9D8BE;--sand:#C5C39F;--ink:#22261A;--muted:#5C604B;--line:rgba(47,53,36,.13);}
-html[data-theme="olive"] #smrBg .b1{background:#DDE0BF;} html[data-theme="olive"] #smrBg .b2{background:#E8E2C6;} html[data-theme="olive"] #smrBg .b3{background:#CFD6B4;} html[data-theme="olive"] #smrBg .b4{background:#EFEBD3;}
-html[data-theme="rose"]{--choc:#4A2630;--choc-2:#5C303C;--brown:#7C4A55;--caramel:#C27C73;--caramel-ink:#94504A;--cream:#FBF1EF;--cream-2:#F3E2DF;--beige:#EBD0CB;--sand:#DDB5AE;--ink:#33191F;--muted:#74535A;--line:rgba(74,38,48,.12);}
-html[data-theme="rose"] #smrBg .b1{background:#F5D2CC;} html[data-theme="rose"] #smrBg .b2{background:#EDD3DA;} html[data-theme="rose"] #smrBg .b3{background:#F2DCCB;} html[data-theme="rose"] #smrBg .b4{background:#F9E3DE;}
 html[data-theme="night"]{color-scheme:dark;--choc:#120C09;--choc-2:#1E1510;--brown:#C9A47E;--caramel:#D39A62;--caramel-ink:#E2B07F;--cream:#1A1410;--cream-2:#231A15;--beige:#33271F;--sand:#4A3A2E;--sage:#A9A77A;--sage-ink:#C4C296;--ink:#F1E6D8;--muted:#BFAE9C;--line:rgba(241,230,216,.12);--white:#261C16;
   --glass-solid:rgba(38,28,22,.78);--glass-edge:rgba(255,255,255,.14);--glass-hl:inset 0 1px 0 rgba(255,255,255,.12);--shadow-sm:0 2px 8px rgba(0,0,0,.35);--shadow:0 12px 32px -12px rgba(0,0,0,.6);--shadow-lg:0 30px 60px -24px rgba(0,0,0,.7);}
 html[data-theme="night"] #smrBg .blob{opacity:.22;} html[data-theme="night"] #smrBg .b1{background:#7A4A26;} html[data-theme="night"] #smrBg .b2{background:#4B2E22;} html[data-theme="night"] #smrBg .b3{background:#5B4A2C;} html[data-theme="night"] #smrBg .b4{background:#6A3A1E;}
@@ -1071,3 +1054,9 @@ html[data-theme="night"] .ai-strip__go{background:var(--caramel);color:#1A1410;}
 .account__links a:hover{background:var(--cream-2);}
 .account__links .dock-badge{position:static;margin-inline-start:auto;}
 .field--full{grid-column:1/-1;}
+
+/* 25. Light / dark toggle (footer) */
+.smr-mode{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--cream-2);border:1px solid var(--line);}
+.smr-mode button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;transition:background .25s,color .25s;}
+.smr-mode button[aria-pressed="true"]{background:var(--choc);color:#F6E6CC;box-shadow:var(--shadow-sm);}
+html[data-theme="night"] .smr-mode button[aria-pressed="true"]{background:var(--caramel);color:#1A1410;}

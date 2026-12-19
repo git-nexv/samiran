@@ -18,6 +18,10 @@ function smr_gemini_call($model, $body, $timeout = 90) {
     if (!smr_ai_configured()) {
         throw new SMR_AI_Error('دستیار هوشمند هنوز راه‌اندازی نشده است (کلید API تنظیم نشده). لطفاً بعداً دوباره امتحان کنید یا با فروشگاه تماس بگیرید.', 503, 'GEMINI key missing');
     }
+    try { smr_vpn_prepare(); } catch (Throwable $e) {
+        error_log('[samiran vpn] ' . $e->getMessage());
+        throw new SMR_AI_Error('اتصال VPN سرور به سرویس هوش مصنوعی برقرار نشد. مدیر سایت باید بخش VPN را در «دستیار هوشمند» بررسی کند.', 503, $e->getMessage(), true);
+    }
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
     $res = wp_remote_post($url, [
         'timeout' => $timeout,

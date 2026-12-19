@@ -169,6 +169,7 @@ function smr_ai_page_html() {
                 <?php endif; ?>
                 <p><b>وضعیت:</b> <?php echo $hasKey ? '✅ کلید تنظیم شده' : '⚠️ کلید تنظیم نشده — دستیار غیرفعال است'; ?></p>
             </td></tr>
+            <?php smr_vpn_fields_html(); ?>
             <?php
             smr_field('chat_model', 'مدل گفتگو', $ai['chat_model'], ['dir' => 'ltr']);
             smr_field('fallback_models', 'مدل‌های پشتیبان گفتگو', $ai['fallback_models'], ['dir' => 'ltr', 'help' => 'با کاما جدا کنید؛ وقتی مدل اصلی شلوغ است استفاده می‌شوند.']);
@@ -196,6 +197,7 @@ function smr_ai_page_html() {
             <?php wp_nonce_field('smr_test_ai'); ?>
             <?php submit_button('آزمایش اتصال به Gemini', 'secondary', 'submit', false); ?>
         </form>
+        <?php smr_vpn_box_html(); ?>
     </div>
     <?php
 }
@@ -215,6 +217,8 @@ add_action('admin_post_smr_save_ai', function () {
     ]);
     if (!empty($p['gemini_key_delete'])) delete_option('smr_gemini_key');
     elseif (!empty($p['gemini_key'])) update_option('smr_gemini_key', trim(sanitize_text_field($p['gemini_key'])), false);
+    $vpnErr = '';
+    try { smr_vpn_save_from_post($p); } catch (Throwable $e) { $vpnErr = $e->getMessage(); }
 
     $store = (array) get_option('smr_store', smr_store_defaults());
     $store['assistant'] = [
@@ -225,7 +229,8 @@ add_action('admin_post_smr_save_ai', function () {
         'policies' => smr_lines(sanitize_textarea_field($p['ai_policies'] ?? '')),
     ];
     update_option('smr_store', $store);
-    wp_safe_redirect(admin_url('admin.php?page=samiran-ai&saved=1'));
+    if ($vpnErr) set_transient('smr_vpn_msg', [false, 'لینک VPN ذخیره نشد: ' . $vpnErr], 120);
+    wp_safe_redirect(admin_url('admin.php?page=samiran-ai&saved=1' . ($vpnErr ? '#smr-vpn' : '')));
     exit;
 });
 

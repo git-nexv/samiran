@@ -2,7 +2,7 @@
  * 3D effects + colour-theme picker (classic deferred script, shared by the Node site and the WordPress theme).
  * - Pointer tilt with glare on product / category cards and the hero photo
  * - A draggable, auto-rotating 3D ring of the home page's featured products ([data-ring3d])
- * - Theme picker (#smrThemeBtn) — saved in localStorage "smr-theme", applied early by boot.js
+ * - Light/dark toggle (#smrMode) — saved in localStorage "smr-theme", applied early by boot.js
  * Everything respects prefers-reduced-motion and only uses pointer tilt on devices with a fine pointer.
  */
 (function () {
@@ -10,34 +10,21 @@
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var T = function (s) { return window.smrI18n ? window.smrI18n.t(s) : s; };
 
-  /* ---------- Themes ---------- */
-  var THEMES = [
-    { id: 'cream', name: 'کرم کلاسیک', c: '#F7F0E6' },
-    { id: 'olive', name: 'زیتونی', c: '#7D7B52' },
-    { id: 'rose', name: 'گلبهی', c: '#C98A86' },
-    { id: 'night', name: 'شب', c: '#1E1712' }
-  ];
-  function current() { return root.getAttribute('data-theme') || 'cream'; }
-  function applyTheme(id) {
-    if (id === 'cream') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', id);
-    try { localStorage.setItem('smr-theme', id); } catch (e) { /* ignore */ }
+  /* ---------- Light / dark toggle (#smrMode in the footer) ---------- */
+  function isDark() { return root.getAttribute('data-theme') === 'night'; }
+  function applyMode(dark) {
+    if (dark) root.setAttribute('data-theme', 'night'); else root.removeAttribute('data-theme');
+    try { localStorage.setItem('smr-theme', dark ? 'night' : 'cream'); } catch (e) { /* ignore */ }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', id === 'night' ? '#1A1410' : getComputedStyle(root).getPropertyValue('--cream').trim() || '#F7F0E6');
+    if (meta) meta.setAttribute('content', dark ? '#1A1410' : '#F7F0E6');
   }
   function themePicker() {
-    var box = document.getElementById('smrThemes');
+    var box = document.getElementById('smrMode');
     if (!box) return;
-    THEMES.forEach(function (t) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'smr-theme-swatch'; b.dataset.theme = t.id;
-      b.setAttribute('role', 'radio'); b.setAttribute('aria-label', t.name); b.title = t.name;
-      b.style.background = t.c;
-      b.addEventListener('click', function () { applyTheme(t.id); sync(); });
-      box.appendChild(b);
-    });
-    function sync() { box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.theme === current())); }); }
+    var btns = box.querySelectorAll('button[data-mode]');
+    function sync() { btns.forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.mode === 'dark') === isDark())); }); }
+    btns.forEach(function (b) { b.addEventListener('click', function () { applyMode(b.dataset.mode === 'dark'); sync(); }); });
     sync();
   }
 

@@ -5,7 +5,7 @@
   d.classList.add('js');
   try {
     var t = localStorage.getItem('smr-theme');
-    if (t && /^(cream|olive|rose|night)$/.test(t)) d.setAttribute('data-theme', t);
+    if (t === 'night') d.setAttribute('data-theme', 'night');
     if (localStorage.getItem('smr-lang') === 'en') {
       d.lang = 'en'; d.dir = 'ltr'; d.classList.add('lang-en', 'i18n-pending');
       setTimeout(function () { d.classList.remove('i18n-pending'); }, 1500);

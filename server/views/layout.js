@@ -209,7 +209,7 @@ function footer(store) {
     </div>
   </div>
   <div class="container site-footer__bottom">
-    <p>© ${esc(year)} ${esc(store.fullName)} — همه حقوق محفوظ است.</p><p><a href="/images/photos/credits.html">اعتبار عکس‌ها</a></p><div class="smr-themes" id="smrThemes" role="radiogroup" aria-label="تم رنگی"><span>تم رنگی:</span></div>
+    <p>© ${esc(year)} ${esc(store.fullName)} — همه حقوق محفوظ است.</p><p><a href="/images/photos/credits.html">اعتبار عکس‌ها</a></p><div class="smr-mode" id="smrMode" role="group" aria-label="حالت نمایش"><button type="button" data-mode="light" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>روشن</span></button><button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>تیره</span></button></div>
   </div>
 </footer>`;
 }

@@ -25,7 +25,7 @@
     'عکس اتاقت را بفرست و مبل را همان‌جا ببین': 'Send a photo of your room and see the sofa right there',
     'دسترسی سریع به دستیار هوشمند': 'Quick access to the smart assistant',
     'ناوبری اصلی': 'Main navigation',
-    'حساب': 'Account', 'حساب کاربری': 'My account', 'تم رنگی': 'Colour theme', 'تم رنگی:': 'Colour theme:', 'سلام': 'Hello', 'کالا': 'items',
+    'حساب': 'Account', 'حساب کاربری': 'My account', 'حالت نمایش': 'Display mode', 'روشن': 'Light', 'تیره': 'Dark', 'سلام': 'Hello', 'کالا': 'items',
     'سلام، خوش آمدید': 'Hello, welcome',
     'اطلاعات و سفارش‌های شما فقط روی همین دستگاه نگه‌داری می‌شود تا خرید بعدی سریع‌تر باشد.': 'Your details and orders are kept only on this device so your next purchase is faster.',
     'اطلاعات من': 'My details', 'ذخیره اطلاعات': 'Save details', 'پاک کردن از این دستگاه': 'Clear from this device',
