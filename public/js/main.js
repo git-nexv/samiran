@@ -340,6 +340,12 @@ function initDock() {
     clearTimeout(st);
     st = setTimeout(() => document.documentElement.classList.remove('is-scrolling'), 160);
   }, { passive: true });
+  /* top bars get a deeper shadow once the page scrolls under them */
+  const top = document.getElementById('nexvStickyTop');
+  if (top) {
+    const onTop = () => top.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onTop, { passive: true }); onTop();
+  }
 }
 
 initIsland();

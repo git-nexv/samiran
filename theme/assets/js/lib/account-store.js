@@ -5,7 +5,7 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export const profile = () => read(PK, {});
 export function saveProfile(p) {
   const keep = {};
-  for (const k of ['name', 'phone', 'city', 'address']) if (typeof p[k] === 'string') keep[k] = p[k].trim().slice(0, 300);
+  for (const k of ['name', 'phone', 'city', 'postalCode', 'address']) if (typeof p[k] === 'string') keep[k] = p[k].trim().slice(0, 300);
   write(PK, keep);
 }
 export function clearProfile() { try { localStorage.removeItem(PK); localStorage.removeItem(OK); } catch { /* ignore */ } }

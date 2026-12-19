@@ -169,6 +169,10 @@ function smr_ai_page_html() {
                 <?php endif; ?>
                 <p><b>وضعیت:</b> <?php echo $hasKey ? '✅ کلید تنظیم شده' : '⚠️ کلید تنظیم نشده — دستیار غیرفعال است'; ?></p>
             </td></tr>
+            <tr><th scope="row"><label for="google_client_id">Google Client ID</label></th><td>
+                <input class="regular-text" id="google_client_id" name="google_client_id" dir="ltr" value="<?php echo esc_attr(smr_google_client_id()); ?>" placeholder="xxxx.apps.googleusercontent.com">
+                <p class="description">برای «ورود با گوگل» در صفحه حساب کاربری. از Google Cloud Console → Credentials → OAuth client ID (نوع Web) بسازید و آدرس سایت را در Authorized JavaScript origins بگذارید. این شناسه عمومی است و راز نیست.</p>
+            </td></tr>
             <?php smr_vpn_fields_html(); ?>
             <?php
             smr_field('chat_model', 'مدل گفتگو', $ai['chat_model'], ['dir' => 'ltr']);
@@ -217,6 +221,8 @@ add_action('admin_post_smr_save_ai', function () {
     ]);
     if (!empty($p['gemini_key_delete'])) delete_option('smr_gemini_key');
     elseif (!empty($p['gemini_key'])) update_option('smr_gemini_key', trim(sanitize_text_field($p['gemini_key'])), false);
+    $gcid = trim(sanitize_text_field($p['google_client_id'] ?? ''));
+    update_option('smr_google_client_id', preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $gcid) ? $gcid : '');
     $vpnErr = '';
     try { smr_vpn_save_from_post($p); } catch (Throwable $e) { $vpnErr = $e->getMessage(); }
 

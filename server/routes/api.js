@@ -11,6 +11,7 @@ import { getCatalog, getStore, getPublicCatalog, getProduct, getCategory } from 
 import { rateLimit } from '../lib/rateLimit.js';
 import { chat, generateRoomImage, AiError, isAiConfigured } from '../lib/gemini.js';
 import { buildChatSystemPrompt, buildTryOnPrompt } from '../lib/prompts.js';
+import { sessionSub, getUser, saveUser, setSession, clearSession, verifyGoogleToken, AuthError } from '../lib/auth.js';
 import { cleanText, isIranMobile, normalizePhone, sniffImageType, toLatinDigits } from '../lib/validate.js';
 
 export const api = express.Router();
@@ -209,14 +210,81 @@ api.post('/orders', formLimiter, async (req, res) => {
   const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
   const shipping = subtotal >= store.freeShippingThreshold ? 0 : store.shippingCost;
   const id = `SM-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-  const order = { id, createdAt: new Date().toISOString(), status: 'pending', customer, items, subtotal, shipping, total: subtotal + shipping };
+  const sub = sessionSub(req);
+  const order = { id, createdAt: new Date().toISOString(), status: 'pending', customer, items, subtotal, shipping, total: subtotal + shipping, ...(sub ? { userSub: sub } : {}) };
   try {
     await saveRecord('orders', order);
   } catch (err) {
     console.error('[orders] save failed', err);
     return res.status(500).json({ error: 'ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.' });
   }
+  if (sub) {
+    const user = await getUser(sub);
+    if (user) { const { notes, payment, ...profile } = customer; await saveUser({ ...user, profile }).catch(() => {}); }
+  }
   res.status(201).json({ ok: true, orderId: id, total: order.total });
+});
+
+/* ---------- Customer account (Google sign-in) ---------- */
+const ORDER_STATUS = { pending: 'در انتظار تماس', confirmed: 'تأیید شده', shipped: 'ارسال شده', done: 'تحویل شده', canceled: 'لغو شده' };
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, message: 'تعداد تلاش‌ها زیاد بوده است. کمی بعد دوباره امتحان کنید.' });
+// state-changing account calls must come from our own scripts (a custom header can't be sent cross-site without CORS)
+const sameSite = (req, res, next) => (req.get('x-smr') === '1' ? next() : res.status(403).json({ error: 'درخواست نامعتبر.' }));
+
+async function userOrders(sub) {
+  const dir = path.join(config.recordsDir, 'orders');
+  let files = [];
+  try { files = (await fs.readdir(dir)).filter(f => f.endsWith('.json')); } catch { return []; }
+  const out = [];
+  for (const f of files) {
+    try {
+      const o = JSON.parse(await fs.readFile(path.join(dir, f), 'utf8'));
+      if (o.userSub !== sub) continue;
+      out.push({ id: o.id, date: o.createdAt, total: o.total, count: o.items.reduce((s, i) => s + i.qty, 0), status: o.status || 'pending', statusLabel: ORDER_STATUS[o.status] || ORDER_STATUS.pending, items: o.items.map(i => ({ name: i.name, qty: i.qty, color: i.color, slug: i.slug })) });
+    } catch { /* skip broken file */ }
+  }
+  return out.sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 50);
+}
+
+async function meResponse(req, sub = sessionSub(req)) {
+  const user = await getUser(sub);
+  return {
+    googleClientId: config.google.clientId || null,
+    user: user ? { name: user.name, email: user.email, picture: user.picture, since: user.createdAt } : null,
+    profile: user?.profile || null,
+    orders: user ? await userOrders(user.sub) : [],
+  };
+}
+
+api.get('/me', async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await meResponse(req)); });
+
+api.post('/auth/google', authLimiter, sameSite, async (req, res) => {
+  try {
+    const g = await verifyGoogleToken(req.body?.credential);
+    const old = await getUser(g.sub);
+    await saveUser({ ...(old || { createdAt: new Date().toISOString() }), ...g, lastLogin: new Date().toISOString() });
+    setSession(res, g.sub);
+    res.json(await meResponse(req, g.sub));
+  } catch (err) {
+    if (err instanceof AuthError) return res.status(err.status).json({ error: err.message });
+    console.error('[auth] google', err);
+    res.status(500).json({ error: 'ورود ناموفق بود. لطفاً دوباره تلاش کنید.' });
+  }
+});
+
+api.post('/auth/logout', sameSite, (req, res) => { clearSession(res); res.json({ ok: true }); });
+
+api.post('/me/profile', formLimiter, sameSite, async (req, res) => {
+  const user = await getUser(sessionSub(req));
+  if (!user) return res.status(401).json({ error: 'ابتدا وارد حساب شوید.' });
+  const b = req.body || {};
+  const profile = { name: cleanText(b.name, 80), phone: normalizePhone(b.phone), city: cleanText(b.city, 40), postalCode: toLatinDigits(cleanText(b.postalCode, 10)), address: cleanText(b.address, 400) };
+  const errors = {};
+  if (profile.phone && !isIranMobile(profile.phone)) errors.phone = 'شماره موبایل معتبر نیست.';
+  if (profile.postalCode && !/^\d{10}$/.test(profile.postalCode)) errors.postalCode = 'کد پستی باید ۱۰ رقم باشد.';
+  if (Object.keys(errors).length) return res.status(422).json({ error: 'لطفاً خطاهای فرم را برطرف کنید.', errors });
+  await saveUser({ ...user, profile });
+  res.json({ ok: true, profile });
 });
 
 api.use((req, res) => res.status(404).json({ error: 'مسیر API پیدا نشد.' }));

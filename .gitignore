@@ -3,6 +3,7 @@ node_modules/
 .coder/
 data/messages/
 data/orders/
+data/users/
 *.log
 .DS_Store
 samiran-theme.zip

@@ -93,3 +93,7 @@ render();
 
 // Prefill from the saved account profile.
 for (const [k, val] of Object.entries(profile())) if (form.elements[k] && !form.elements[k].value) form.elements[k].value = val;
+// Signed-in customers: prefill from the server profile (overrides nothing the user already typed).
+fetch('/api/me', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(me => {
+  for (const [k, val] of Object.entries(me?.profile || {})) if (val && form.elements[k] && !form.elements[k].value) form.elements[k].value = val;
+}).catch(() => {});

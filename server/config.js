@@ -3,6 +3,7 @@
  * The Gemini key stays on the server only — it is never sent to the browser.
  */
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,4 +42,7 @@ export const config = {
   // AI room images per visitor (IP) per 24 hours — each image costs money once billing is on
   tryOnDailyLimit: int(process.env.TRYON_DAILY_LIMIT, 10),
   formRateLimit: int(process.env.FORM_RATE_LIMIT, 10),
+  // "Sign in with Google": the OAuth client ID is public; the session secret signs login cookies
+  google: { clientId: (process.env.GOOGLE_CLIENT_ID || '').trim() },
+  sessionSecret: (process.env.SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex'),
 };

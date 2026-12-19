@@ -33,12 +33,12 @@ export function createApp() {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Content-Security-Policy', [
       "default-src 'self'",
-      "script-src 'self'",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
+      "script-src 'self' https://accounts.google.com/gsi/client",
+      "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+      "img-src 'self' data: blob: https://*.googleusercontent.com",
       "font-src 'self'",
-      "connect-src 'self'",
-      'frame-src https://www.openstreetmap.org',
+      "connect-src 'self' https://accounts.google.com/gsi/",
+      'frame-src https://www.openstreetmap.org https://accounts.google.com/gsi/',
       "base-uri 'self'",
       "form-action 'self'",
       "object-src 'none'",

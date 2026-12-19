@@ -31,6 +31,7 @@ function smr_api_dispatch($route) {
     $aiLimit = fn() => smr_rate_hit('ai', max(1, $ai['ai_rate']), 15 * MINUTE_IN_SECONDS);
     $formLimit = fn() => smr_rate_hit('form', 10, 15 * MINUTE_IN_SECONDS);
 
+    smr_account_api($route, $method);
     if ($route === 'health' && $method === 'GET') smr_api_send(200, ['ok' => true, 'ai' => smr_ai_configured()]);
     if ($route === 'catalog' && $method === 'GET') smr_api_send(200, smr_public_catalog());
 
@@ -175,6 +176,10 @@ function smr_api_dispatch($route) {
         if (is_wp_error($id)) smr_api_send(500, ['error' => 'ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.']);
         update_post_meta($id, '_smr_order', $order);
         update_post_meta($id, '_smr_status', 'pending');
+        if (get_current_user_id()) {
+            update_post_meta($id, '_smr_user', (string) get_current_user_id());
+            if (!current_user_can('edit_posts')) update_user_meta(get_current_user_id(), '_smr_profile', $customer);
+        }
         smr_notify_admin('سفارش تازه ' . $orderId, "مشتری: {$customer['name']} — {$customer['phone']}\nمبلغ: " . smr_price($order['total']) . "\n\n" . admin_url('post.php?action=edit&post=' . $id));
         smr_api_send(201, ['ok' => true, 'orderId' => $orderId, 'total' => $order['total']]);
     }
