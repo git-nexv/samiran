@@ -93,7 +93,7 @@ function smr_header($s, $active) {
     <div class="island__bar">
       <a class="island__brand" href="/" aria-label="' . $e($s['fullName']) . ' — صفحه اصلی">
         <span class="island__logo" aria-hidden="true">س</span>
-        <span class="island__name">' . $e($s['name']) . '</span>
+        <span class="island__name"><b>' . $e($s['name']) . '</b><i dir="ltr">SAMIRAN</i></span>
       </a>
       <a class="island__phone" href="' . $tel . '" aria-label="تماس تلفنی با فروشگاه: ' . $e(smr_fa_digits($s['phone'])) . '">
         <span class="island__pulse" aria-hidden="true">' . smr_icon('phone') . '</span>
@@ -159,12 +159,25 @@ function smr_address_dialog($s) {
 }
 
 function smr_dock($active) {
+    $nav = [
+        ['home', '/', 'خانه', 'home'], ['products', '/products', 'محصولات', 'sofa'], ['assistant', '/assistant', 'دستیار', 'sparkles'],
+        ['categories', '/categories', 'دسته‌ها', 'grid'], ['cart', '/cart', 'سبد', 'cart'],
+    ];
     $items = '';
-    foreach (smr_nav() as $n) {
-        $items .= '<li><a class="dock__item' . ($n['key'] === 'assistant' ? ' dock__item--ai' : '') . '" href="' . $n['href'] . '"' . ($n['key'] === $active ? ' aria-current="page"' : '') . '>'
-            . '<span class="dock__icon">' . smr_icon($n['icon']) . '</span><span class="dock__label">' . $n['label'] . '</span></a></li>';
+    foreach ($nav as [$k, $href, $label, $ic]) {
+        $items .= '<a class="dock-item" data-key="' . $k . '" href="' . smr_e(smr_url($href)) . '"' . ($k === $active ? ' aria-current="page"' : '') . ' draggable="false">'
+            . smr_icon($ic) . '<span>' . $label . '</span>' . ($k === 'cart' ? '<b class="dock-badge" data-cart-count hidden>0</b>' : '') . '</a>';
     }
-    return '<nav class="dock" aria-label="ناوبری اصلی"><ul class="dock__list">' . $items . "</ul></nav>\n";
+    return '<div class="nexv-dock" id="nexvDock">
+  <nav class="dock-pill dock-glass" id="dockPill" aria-label="ناوبری اصلی"><span class="dock-thumb" id="dockThumb" aria-hidden="true"></span>' . $items . '<button type="button" class="dock-mini" id="dockMini" aria-label="بستن جستجو"></button></nav>
+  <form class="dock-search dock-glass" id="dockSearch" action="' . smr_e(smr_url('/products')) . '" method="get" role="search">
+    <button type="button" class="dock-search-btn" id="dockSearchBtn" aria-label="جستجو"></button>' . smr_icon('search', 'dock-search-ic') . '
+    <input type="search" name="q" id="dockSearchInput" placeholder="جستجوی مبل، تخت، رنگ…" autocomplete="off" enterkeyhint="search" aria-label="جستجوی محصول" tabindex="-1">
+  </form>
+  <button type="button" class="dock-close dock-glass" id="dockSearchClose" aria-label="بستن جستجو" tabindex="-1">' . smr_icon('close') . '</button>
+</div>
+<div id="smrBg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+';
 }
 
 function smr_footer($s) {

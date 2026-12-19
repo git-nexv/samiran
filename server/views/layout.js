@@ -75,6 +75,7 @@ ${o.content}
 </main>
 ${footer(store)}
 ${dock(o.nav)}
+<div id="smrBg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
 ${addressDialog(store)}
 <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 <script type="application/json" id="catalog-data">${safeJson({ ...getPublicCatalog(), store: { name: store.name, phone: store.phone, currency: store.currency, freeShippingThreshold: store.freeShippingThreshold, shippingCost: store.shippingCost } })}</script>
@@ -90,7 +91,7 @@ function header(store, active) {
     <div class="island__bar">
       <a class="island__brand" href="/" aria-label="${esc(store.fullName)} — صفحه اصلی">
         <span class="island__logo" aria-hidden="true">س</span>
-        <span class="island__name">${esc(store.name)}</span>
+        <span class="island__name"><b>${esc(store.name)}</b><i dir="ltr">SAMIRAN</i></span>
       </a>
       <a class="island__phone" href="${esc(telHref(store.phoneIntl || store.phone))}" aria-label="تماس تلفنی با فروشگاه: ${esc(faDigits(store.phone))}">
         <span class="island__pulse" aria-hidden="true">${icon('phone')}</span>
@@ -159,14 +160,28 @@ function addressDialog(store) {
 </dialog>`;
 }
 
-/* ---------- Bottom dock ---------- */
+/* ---------- Bottom dock (liquid glass, draggable lens) ---------- */
+const DOCK = [
+  { key: 'home', href: '/', label: 'خانه', icon: 'home' },
+  { key: 'products', href: '/products', label: 'محصولات', icon: 'sofa' },
+  { key: 'assistant', href: '/assistant', label: 'دستیار', icon: 'sparkles' },
+  { key: 'categories', href: '/categories', label: 'دسته‌ها', icon: 'grid' },
+  { key: 'cart', href: '/cart', label: 'سبد', icon: 'cart' },
+];
 function dock(active) {
-  return `<nav class="dock" aria-label="ناوبری اصلی">
-  <ul class="dock__list">
-    ${NAV.map(n => `<li><a class="dock__item${n.key === 'assistant' ? ' dock__item--ai' : ''}" href="${n.href}"${n.key === active ? ' aria-current="page"' : ''}>
-      <span class="dock__icon">${icon(n.icon)}</span><span class="dock__label">${n.label}</span></a></li>`).join('')}
-  </ul>
-</nav>`;
+  return `<div class="nexv-dock" id="nexvDock">
+  <nav class="dock-pill dock-glass" id="dockPill" aria-label="ناوبری اصلی">
+    <span class="dock-thumb" id="dockThumb" aria-hidden="true"></span>
+    ${DOCK.map(n => `<a class="dock-item" data-key="${n.key}" href="${n.href}"${n.key === active ? ' aria-current="page"' : ''} draggable="false">${icon(n.icon)}<span>${n.label}</span>${n.key === 'cart' ? '<b class="dock-badge" data-cart-count hidden>0</b>' : ''}</a>`).join('')}
+    <button type="button" class="dock-mini" id="dockMini" aria-label="بستن جستجو"></button>
+  </nav>
+  <form class="dock-search dock-glass" id="dockSearch" action="/products" method="get" role="search">
+    <button type="button" class="dock-search-btn" id="dockSearchBtn" aria-label="جستجو"></button>
+    ${icon('search', 'dock-search-ic')}
+    <input type="search" name="q" id="dockSearchInput" placeholder="جستجوی مبل، تخت، رنگ…" autocomplete="off" enterkeyhint="search" aria-label="جستجوی محصول" tabindex="-1">
+  </form>
+  <button type="button" class="dock-close dock-glass" id="dockSearchClose" aria-label="بستن جستجو" tabindex="-1">${icon('close')}</button>
+</div>`;
 }
 
 /* ---------- Footer ---------- */
