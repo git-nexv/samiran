@@ -27,44 +27,18 @@
     if (meta) meta.setAttribute('content', id === 'night' ? '#1A1410' : getComputedStyle(root).getPropertyValue('--cream').trim() || '#F7F0E6');
   }
   function themePicker() {
-    var btn = document.getElementById('smrThemeBtn');
-    if (!btn) return;
-    var pop = document.createElement('div');
-    pop.className = 'smr-theme-pop'; pop.id = 'smrThemePop'; pop.hidden = true;
-    pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', 'تم رنگی');
+    var box = document.getElementById('smrThemes');
+    if (!box) return;
     THEMES.forEach(function (t) {
       var b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.dataset.theme = t.id;
-      b.innerHTML = '<i style="background:' + t.c + '"></i><span>' + t.name + '</span>';
-      b.addEventListener('click', function () {
-        applyTheme(t.id); sync(); close(); btn.focus();
-        if (window.smrToast) window.smrToast(T('تم «' + t.name + '» فعال شد.'));
-      });
-      pop.appendChild(b);
+      b.type = 'button'; b.className = 'smr-theme-swatch'; b.dataset.theme = t.id;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-label', t.name); b.title = t.name;
+      b.style.background = t.c;
+      b.addEventListener('click', function () { applyTheme(t.id); sync(); });
+      box.appendChild(b);
     });
-    document.body.appendChild(pop);
-    btn.setAttribute('aria-controls', pop.id);
-    function sync() { pop.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.theme === current())); }); }
-    function place() {
-      var r = btn.getBoundingClientRect(), w = pop.offsetWidth || 190;
-      pop.style.top = (r.bottom + 10) + 'px';
-      pop.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px';
-    }
-    function open() { sync(); pop.hidden = false; place(); btn.setAttribute('aria-expanded', 'true'); var c = pop.querySelector('[aria-checked="true"]'); (c || pop.firstChild).focus(); }
-    function close() { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); pop.hidden ? open() : close(); });
-    document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) close(); });
-    document.addEventListener('keydown', function (e) {
-      if (pop.hidden) return;
-      if (e.key === 'Escape') { close(); btn.focus(); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        var items = [].slice.call(pop.querySelectorAll('button')), i = items.indexOf(document.activeElement);
-        items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
-      }
-    });
-    addEventListener('resize', function () { if (!pop.hidden) place(); });
-    addEventListener('scroll', function () { if (!pop.hidden) place(); }, { passive: true });
+    function sync() { box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.theme === current())); }); }
+    sync();
   }
 
   /* ---------- Tilt ---------- */
@@ -98,7 +72,8 @@
   function ring() {
     var sec = document.querySelector('[data-ring3d]');
     if (!sec) return;
-    var src = [].slice.call(document.querySelectorAll('.product-grid .product-card')).slice(0, 8);
+    var tpl = sec.querySelector('template[data-ring-src]');
+    var src = [].slice.call((tpl ? tpl.content : document).querySelectorAll(tpl ? '.product-card' : '.product-grid .product-card')).slice(0, 8);
     var ringEl = sec.querySelector('.ring3d__ring'), stage = sec.querySelector('.ring3d__stage');
     if (src.length < 3) { sec.hidden = true; return; }
     var n = src.length, step = 360 / n, items = [];

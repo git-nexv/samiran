@@ -81,7 +81,6 @@ ${jsonLd.map(d => `<script type="application/ld+json">${safeJson(d)}</script>`).
 <body class="${esc(o.bodyClass || '')}">
 <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
 ${header(store, o.nav)}
-${ticker(store)}
 <main id="main" tabindex="-1">
 ${o.content}
 </main>
@@ -106,7 +105,7 @@ function header(store) {
   <a class="nexv-topbar-item" href="${esc(telHref(store.phoneIntl || store.phone))}">${TB_PHONE}<span><span class="nexv-tb-label">تماس با ما: </span><span dir="ltr">${esc(faDigits(store.phone))}</span></span></a>
   ${so.whatsapp ? `<a class="nexv-topbar-item" href="${esc(so.whatsapp)}" target="_blank" rel="noopener">${TB_WA}<span>پیام در واتساپ</span></a>` : ''}
   ${so.instagram ? `<a class="nexv-topbar-item" href="${esc(so.instagram)}" target="_blank" rel="noopener">${TB_IG}<span>اینستاگرام</span></a>` : ''}
-</div></div><button type="button" id="smrThemeBtn" class="nexv-round-btn" aria-label="تغییر تم رنگی" aria-haspopup="true" aria-expanded="false"><span class="smr-swatch-dot" aria-hidden="true"></span></button><button type="button" id="nexvLangBtn" class="nexv-lang-btn nexv-round-btn" lang="en" aria-label="تغییر زبان به انگلیسی" aria-pressed="false">EN</button></div></div>`;
+</div></div><button type="button" id="nexvLangBtn" class="nexv-lang-btn nexv-round-btn" lang="en" aria-label="تغییر زبان به انگلیسی" aria-pressed="false">EN</button></div>${ticker(store)}</div>`;
 }
 
 /* ---------- Address ticker ---------- */
@@ -149,10 +148,10 @@ function addressDialog(store) {
 /* ---------- Bottom dock (liquid glass, draggable lens) ---------- */
 const DOCK = [
   { key: 'home', href: '/', label: 'خانه', icon: 'home' },
-  { key: 'products', href: '/products', label: 'محصولات', icon: 'sofa' },
-  { key: 'assistant', href: '/assistant', label: 'دستیار', icon: 'sparkles' },
   { key: 'categories', href: '/categories', label: 'دسته‌ها', icon: 'grid' },
+  { key: 'assistant', href: '/assistant', label: 'دستیار', icon: 'sparkles' },
   { key: 'cart', href: '/cart', label: 'سبد', icon: 'cart' },
+  { key: 'account', href: '/account', label: 'حساب', icon: 'user' },
 ];
 function dock(active) {
   return `<div class="nexv-dock" id="nexvDock">
@@ -210,7 +209,7 @@ function footer(store) {
     </div>
   </div>
   <div class="container site-footer__bottom">
-    <p>© ${esc(year)} ${esc(store.fullName)} — همه حقوق محفوظ است.</p><p><a href="/images/photos/credits.html">اعتبار عکس‌ها</a></p>
+    <p>© ${esc(year)} ${esc(store.fullName)} — همه حقوق محفوظ است.</p><p><a href="/images/photos/credits.html">اعتبار عکس‌ها</a></p><div class="smr-themes" id="smrThemes" role="radiogroup" aria-label="تم رنگی"><span>تم رنگی:</span></div>
   </div>
 </footer>`;
 }

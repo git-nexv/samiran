@@ -3,6 +3,7 @@ import * as cart from './lib/cart.js';
 import { escapeHtml, faNum } from './lib/catalog.js';
 import { postJson, showFieldErrors, isIranMobile, toLatinDigits } from './lib/ui.js';
 import { renderSummary } from './lib/summary.js';
+import { profile, saveProfile, addOrder } from './lib/account-store.js';
 
 const form = document.getElementById('checkout-form');
 const itemsEl = document.getElementById('checkout-items');
@@ -64,6 +65,9 @@ form.addEventListener('submit', async e => {
     msg.className = 'form-msg is-error';
     return;
   }
+  const t = cart.totals();
+  addOrder({ id: data.orderId, date: Date.now(), count: items.reduce((n, i) => n + i.qty, 0), total: t.total });
+  saveProfile(v);
   done = true;
   cart.clear();
   form.hidden = true;
@@ -86,3 +90,6 @@ form.addEventListener('input', e => {
 
 document.addEventListener('cart:change', render);
 render();
+
+// Prefill from the saved account profile.
+for (const [k, val] of Object.entries(profile())) if (form.elements[k] && !form.elements[k].value) form.elements[k].value = val;

@@ -318,15 +318,19 @@ function initDock() {
   /* lift the dock above the mobile keyboard while typing */
   if (window.visualViewport) {
     const vv = window.visualViewport;
-    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // Put the dock 8px above the keyboard: measure where its bottom would be without the lift.
     const onVV = () => {
       const typing = document.activeElement === sInput;
-      const hidden = window.innerHeight - vv.height - vv.offsetTop;
-      dock.style.setProperty('--kb', (typing && hidden > 120 ? -(hidden + (isIOS ? 34 : 8)) : 0) + 'px');
+      const kbTop = vv.offsetTop + vv.height;
+      const keyboard = window.innerHeight - kbTop > 120;
+      if (!typing || !keyboard) { dock.style.setProperty('--kb', '0px'); return; }
+      const restBottom = window.innerHeight - parseFloat(getComputedStyle(dock).bottom || '0');
+      dock.style.setProperty('--kb', Math.min(0, kbTop - 8 - restBottom) + 'px');
     };
     vv.addEventListener('resize', onVV);
     vv.addEventListener('scroll', onVV);
     sInput.addEventListener('blur', () => setTimeout(onVV, 50));
+    sInput.addEventListener('focus', () => setTimeout(onVV, 300));
   }
 
   /* pause the background blobs while scrolling (saves battery on phones) */

@@ -6,10 +6,10 @@
  */
 defined('ABSPATH') || exit;
 
-const SMR_REWRITE_VERSION = '3';
+const SMR_REWRITE_VERSION = '4';
 
 function smr_pages() {
-    return ['products', 'categories', 'assistant', 'about', 'contact', 'cart', 'checkout'];
+    return ['products', 'categories', 'assistant', 'about', 'contact', 'cart', 'checkout', 'account'];
 }
 
 add_action('init', function () {
@@ -81,6 +81,7 @@ function smr_render_request() {
         case 'contact': smr_output(smr_page_contact($q)); return;
         case 'cart': smr_output(smr_page_cart()); return;
         case 'checkout': smr_output(smr_page_checkout()); return;
+        case 'account': smr_output(smr_page_account()); return;
         case 'product':
             $p = smr_get_product($slug);
             if ($p) { smr_output(smr_page_product($p)); return; }

@@ -18,6 +18,7 @@ import { categoriesPage, categoryPage } from './views/pages/categories.js';
 import { assistantPage } from './views/pages/assistant.js';
 import { aboutPage, contactPage, notFoundPage } from './views/pages/info.js';
 import { cartPage, checkoutPage } from './views/pages/cart.js';
+import { accountPage } from './views/pages/account.js';
 
 export function createApp() {
   const app = express();
@@ -90,6 +91,7 @@ export function createApp() {
   app.get('/contact', (req, res) => html(res, contactPage(req.query)));
   app.get('/cart', (req, res) => html(res, cartPage()));
   app.get('/checkout', (req, res) => html(res, checkoutPage()));
+  app.get('/account', (req, res) => html(res, accountPage()));
 
   /* SEO files */
   app.get('/robots.txt', (req, res) => {

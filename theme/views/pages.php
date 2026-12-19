@@ -18,26 +18,20 @@ function smr_page_home() {
     foreach ($c['categories'] as $k => $cat) $cats .= smr_category_card($cat, count(smr_products_by_category($cat['slug'])), $k === 0 || $k === 3);
     $cards = '';
     foreach ($featured as $k => $p) $cards .= smr_product_card($p, $catMap[$p['category']] ?? null, ['index' => $k]);
+    $cards4 = '';
+    foreach (array_slice($featured, 0, 4) as $k => $p) $cards4 .= smr_product_card($p, $catMap[$p['category']] ?? null, ['index' => $k]);
     $f0 = $featured[0] ?? null;
     $heroCard = $f0 ? '<figcaption class="hero__card"><span class="hero__card-eyebrow">پیشنهاد فصل</span><a href="/products/' . $e($f0['slug']) . '">' . $e($f0['name']) . ' ' . $i('arrowLeft') . '</a></figcaption>' : '';
-    $after = $f0 ? '<div class="band__frame band__frame--after"><img src="' . $e($a($f0['images'][1] ?? $f0['images'][0])) . '" alt="" width="800" height="600" loading="lazy"><span>با ' . $e($f0['name']) . '</span></div>' : '';
+    $after = $f0 ? '<div class="band__frame band__frame--after"><img src="' . $e($a($f0['images'][0])) . '" alt="" width="800" height="600" loading="lazy"><span>با ' . $e($f0['name']) . '</span></div>' : '';
     $tel = $e(smr_tel_href($s['phoneIntl'] ?? $s['phone']));
     $phone = $e(smr_fa_digits($s['phone']));
     $wa = $e($s['social']['whatsapp'] ?? '' ?: '/contact');
     $desc = $e($s['description']);
     $addr = $e($s['address']['full']);
     $hero = $e($a('/images/photos/hero.jpg'));
-    $sofas = $e($a('/images/categories/sofas.svg'));
+    $sofas = $e($a('/images/photos/sofa-aram-3-seater-2.jpg'));
 
     $content = <<<HTML
-<section class="ai-strip container" aria-label="دسترسی سریع به دستیار هوشمند">
-  <a class="ai-strip__link reveal" href="/assistant">
-    <span class="ai-strip__icon">{$i('sparkles')}</span>
-    <span class="ai-strip__text"><strong>دستیار هوشمند سامیران</strong> عکس اتاقت را بفرست و مبل را همان‌جا ببین</span>
-    <span class="ai-strip__go">{$i('arrowLeft')}</span>
-  </a>
-</section>
-
 <section class="hero container">
   <div class="hero__text">
     <p class="eyebrow reveal">مبلمان و تخت‌خواب · ساخت ایران</p>
@@ -78,17 +72,7 @@ function smr_page_home() {
     </div>
     <a class="link-arrow" href="/products">همه محصولات {$i('arrowLeft')}</a>
   </div>
-  <div class="product-grid">$cards</div>
-</section>
-
-<section class="ring3d" data-ring3d aria-labelledby="ring-title">
-  <div class="container ring3d__head">
-    <span class="eyebrow">نمایش سه‌بعدی</span>
-    <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
-    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
-  </div>
-  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><div class="ring3d__floor"></div></div>
-  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
+  <div class="product-grid">$cards4</div>
 </section>
 
 <section class="band" aria-labelledby="tryon-title">
@@ -109,6 +93,16 @@ function smr_page_home() {
       $after
     </div>
   </div>
+</section>
+
+<section class="ring3d" data-ring3d aria-labelledby="ring-title">
+  <div class="container ring3d__head">
+    <p class="eyebrow">نمایش سه‌بعدی</p>
+    <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
+    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
+  </div>
+  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><template data-ring-src>$cards</template><div class="ring3d__floor"></div></div>
+  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
 </section>
 
 <section class="section container" aria-labelledby="values-title">
@@ -504,6 +498,59 @@ HTML;
         'title' => 'تسویه‌حساب', 'description' => 'ثبت اطلاعات ارسال و نهایی کردن سفارش در گالری سامیران.',
         'path' => '/checkout', 'nav' => 'cart', 'noindex' => true, 'content' => $content,
         'scripts' => ['/js/checkout.js'], 'jsonLd' => [smr_schema_breadcrumb($crumbs)],
+    ]);
+}
+
+/* ---------- حساب کاربری ---------- */
+function smr_page_account() {
+    $i = 'smr_icon';
+    $crumbs = smr_crumbs(['name' => 'حساب کاربری', 'path' => '/account']);
+    $head = smr_page_head(['title' => '<strong>حساب</strong> کاربری', 'crumbs' => $crumbs]);
+    $content = <<<HTML
+$head
+<section class="container account" aria-label="حساب کاربری" data-account-page>
+  <div class="account__hello card-form">
+    <span class="account__avatar" id="acc-avatar" aria-hidden="true">{$i('user')}</span>
+    <div>
+      <h2 id="acc-hello">سلام، خوش آمدید</h2>
+      <p class="muted">اطلاعات و سفارش‌های شما فقط روی همین دستگاه نگه‌داری می‌شود تا خرید بعدی سریع‌تر باشد.</p>
+    </div>
+  </div>
+  <div class="account__grid">
+    <form class="card-form" id="account-form" novalidate>
+      <h2>اطلاعات من</h2>
+      <div class="form-grid">
+        <div class="field"><label for="a-name">نام و نام خانوادگی</label><input id="a-name" name="name" maxlength="80" autocomplete="name"></div>
+        <div class="field"><label for="a-phone">شماره موبایل</label><input id="a-phone" name="phone" inputmode="tel" dir="ltr" maxlength="14" placeholder="09xxxxxxxxx" autocomplete="tel"></div>
+        <div class="field"><label for="a-city">شهر</label><input id="a-city" name="city" maxlength="40" autocomplete="address-level2"></div>
+        <div class="field field--full"><label for="a-address">نشانی کامل</label><textarea id="a-address" name="address" rows="3" maxlength="300" autocomplete="street-address"></textarea></div>
+      </div>
+      <div class="account__actions">
+        <button class="btn btn--primary" type="submit">{$i('check')}<span>ذخیره اطلاعات</span></button>
+        <button class="btn btn--ghost" type="button" id="account-clear">{$i('trash')}<span>پاک کردن از این دستگاه</span></button>
+      </div>
+      <p class="form-msg" id="account-msg" role="status"></p>
+    </form>
+    <div class="account__side">
+      <div class="card-form">
+        <h2>سفارش‌های من</h2>
+        <ul class="order-list" id="order-list"></ul>
+        <p class="muted" id="order-empty">هنوز سفارشی ثبت نکرده‌اید.</p>
+      </div>
+      <nav class="card-form account__links" aria-label="میانبرهای حساب">
+        <a href="/cart">{$i('cart')}<span>سبد خرید</span><b class="dock-badge" data-cart-count hidden>0</b></a>
+        <a href="/products">{$i('sofa')}<span>همه محصولات</span></a>
+        <a href="/assistant">{$i('sparkles')}<span>دستیار هوشمند</span></a>
+        <a href="/contact">{$i('phone')}<span>پیگیری سفارش و پشتیبانی</span></a>
+      </nav>
+    </div>
+  </div>
+</section>
+HTML;
+    return smr_layout([
+        'title' => 'حساب کاربری', 'description' => 'اطلاعات ارسال و سفارش‌های شما در گالری سامیران.',
+        'path' => '/account', 'nav' => 'account', 'noindex' => true, 'content' => $content,
+        'scripts' => ['/js/account.js'], 'jsonLd' => [smr_schema_breadcrumb($crumbs)],
     ]);
 }
 

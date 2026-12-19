@@ -13,14 +13,6 @@ export function homePage() {
   const countBy = slug => products.filter(p => p.category === slug).length;
 
   const content = `
-<section class="ai-strip container" aria-label="دسترسی سریع به دستیار هوشمند">
-  <a class="ai-strip__link reveal" href="/assistant">
-    <span class="ai-strip__icon">${icon('sparkles')}</span>
-    <span class="ai-strip__text"><strong>دستیار هوشمند سامیران</strong> عکس اتاقت را بفرست و مبل را همان‌جا ببین</span>
-    <span class="ai-strip__go">${icon('arrowLeft')}</span>
-  </a>
-</section>
-
 <section class="hero container">
   <div class="hero__text">
     <p class="eyebrow reveal">مبلمان و تخت‌خواب · ساخت ایران</p>
@@ -67,18 +59,8 @@ export function homePage() {
     <a class="link-arrow" href="/products">همه محصولات ${icon('arrowLeft')}</a>
   </div>
   <div class="product-grid">
-    ${featured.map((p, i) => productCard(p, catMap[p.category], { index: i })).join('')}
+    ${featured.slice(0, 4).map((p, i) => productCard(p, catMap[p.category], { index: i })).join('')}
   </div>
-</section>
-
-<section class="ring3d" data-ring3d aria-labelledby="ring-title">
-  <div class="container ring3d__head">
-    <span class="eyebrow">نمایش سه‌بعدی</span>
-    <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
-    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
-  </div>
-  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><div class="ring3d__floor"></div></div>
-  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
 </section>
 
 <section class="band" aria-labelledby="tryon-title">
@@ -95,10 +77,20 @@ export function homePage() {
       <a class="btn btn--light btn--lg" href="/assistant">${icon('sparkles')}<span>شروع کن</span></a>
     </div>
     <div class="band__visual reveal" aria-hidden="true">
-      <div class="band__frame band__frame--before"><img src="/images/categories/sofas.svg" alt="" width="800" height="600" loading="lazy"><span>عکس شما</span></div>
-      ${featured[0] ? `<div class="band__frame band__frame--after"><img src="${esc(featured[0].images[1] || featured[0].images[0])}" alt="" width="800" height="600" loading="lazy"><span>با ${esc(featured[0].name)}</span></div>` : ''}
+      <div class="band__frame band__frame--before"><img src="/images/photos/sofa-aram-3-seater-2.jpg" alt="" width="800" height="600" loading="lazy"><span>عکس شما</span></div>
+      ${featured[0] ? `<div class="band__frame band__frame--after"><img src="${esc(featured[0].images[0])}" alt="" width="800" height="600" loading="lazy"><span>با ${esc(featured[0].name)}</span></div>` : ''}
     </div>
   </div>
+</section>
+
+<section class="ring3d" data-ring3d aria-labelledby="ring-title">
+  <div class="container ring3d__head">
+    <p class="eyebrow">نمایش سه‌بعدی</p>
+    <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
+    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
+  </div>
+  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><template data-ring-src>${featured.map((p, i) => productCard(p, catMap[p.category], { index: i })).join('')}</template><div class="ring3d__floor"></div></div>
+  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
 </section>
 
 <section class="section container" aria-labelledby="values-title">
