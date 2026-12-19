@@ -20,7 +20,7 @@ function smr_gemini_call($model, $body, $timeout = 90) {
     }
     try { smr_vpn_prepare(); } catch (Throwable $e) {
         error_log('[samiran vpn] ' . $e->getMessage());
-        throw new SMR_AI_Error('اتصال VPN سرور به سرویس هوش مصنوعی برقرار نشد. مدیر سایت باید بخش VPN را در «دستیار هوشمند» بررسی کند.', 503, $e->getMessage(), true);
+        throw new SMR_AI_Error('اتصال VPN سرور به سرویس هوش مصنوعی برقرار نشد. مدیر سایت باید بخش VPN یا پل را در «دستیار هوشمند» بررسی کند.', 503, $e->getMessage(), true);
     }
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
     $res = wp_remote_post($url, [

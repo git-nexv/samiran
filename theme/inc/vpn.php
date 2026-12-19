@@ -151,7 +151,7 @@ function smr_vpn_stop() {
 function smr_vpn_start($restart = false) {
     if ($restart) smr_vpn_stop();
     if (smr_vpn_alive()) return true;
-    if (!smr_vpn_can_exec()) throw new RuntimeException('هاست اجازه اجرای برنامه را نمی‌دهد (تابع exec یا cURL غیرفعال است). از پشتیبانی هاست بخواهید exec را فعال کند یا از VPS استفاده کنید.');
+    if (!smr_vpn_can_exec()) throw new RuntimeException('هاست اجازه اجرای برنامه را نمی‌دهد (تابع exec یا cURL غیرفعال است). از پشتیبانی هاست بخواهید exec را فعال کند، یا از «پل Cloudflare» در پایین همین صفحه استفاده کنید (نیازی به exec ندارد).');
     $bin = smr_vpn_bin();
     if (!is_file($bin)) throw new RuntimeException('هسته Xray نصب نشده است. در صفحه دستیار هوشمند روی «نصب خودکار هسته» بزنید یا فایل آن را بارگذاری کنید.');
     if (!is_executable($bin)) @chmod($bin, 0755);
@@ -170,6 +170,7 @@ function smr_vpn_start($restart = false) {
 
 /** cURL درخواست‌های Gemini را از پراکسی محلی عبور می‌دهد. */
 function smr_vpn_curl_hook($handle, $args, $url) {
+    if (!empty($args['_smr_relayed']) || !smr_vpn_enabled() || smr_relay_url()) return;
     if (strpos((string) $url, 'googleapis.com') === false && empty($args['smr_vpn'])) return;
     curl_setopt($handle, CURLOPT_PROXY, '127.0.0.1:' . smr_vpn_port());
     curl_setopt($handle, CURLOPT_PROXYTYPE, CURLPROXY_SOCKS5_HOSTNAME);
@@ -178,7 +179,7 @@ add_action('http_api_curl', 'smr_vpn_curl_hook', 10, 3);
 
 /** پیش از هر درخواست Gemini صدا زده می‌شود. */
 function smr_vpn_prepare() {
-    if (!smr_vpn_enabled()) return;
+    if (smr_relay_url() || !smr_vpn_enabled()) return;
     smr_vpn_start();
     // اطمینان از اینکه WordPress از cURL استفاده کند (فقط cURL پراکسی SOCKS دارد)
     add_filter('use_streams_transport', '__return_false');
@@ -212,6 +213,7 @@ function smr_vpn_download() {
 
 /** آزمایش: آی‌پی و کشور خروجی از طریق VPN + دسترسی به Gemini. */
 function smr_vpn_test() {
+    if (smr_relay_url()) return smr_relay_test();
     smr_vpn_start();
     add_filter('use_streams_transport', '__return_false');
     $r = wp_remote_get('https://www.cloudflare.com/cdn-cgi/trace', ['timeout' => 20, 'smr_vpn' => 1]);
@@ -223,6 +225,65 @@ function smr_vpn_test() {
     return sprintf('VPN وصل است — آی‌پی خروجی %s (کشور %s). پاسخ Gemini: %s', trim($ip[1] ?? '?'), trim($loc[1] ?? '?'), $gs);
 }
 
+/* ---------- راه دوم: پل (Relay) — بدون نیاز به exec ----------
+ * یک Cloudflare Worker (یا هر سرور خارج) درخواست‌های سرور به گوگل را جابه‌جا می‌کند.
+ * فقط دو مقصد مجاز است (Gemini و بررسی ورود گوگل) و بدون رمز پل، هیچ درخواستی پذیرفته نمی‌شود. */
+function smr_relay_url() { return rtrim((string) get_option('smr_relay_url', ''), '/'); }
+function smr_relay_secret() {
+    $s = (string) get_option('smr_relay_secret', '');
+    if (strlen($s) < 32) { $s = bin2hex(random_bytes(24)); update_option('smr_relay_secret', $s, false); }
+    return $s;
+}
+function smr_relay_map() { return ['generativelanguage.googleapis.com' => 'gl', 'oauth2.googleapis.com' => 'oauth']; }
+
+/** درخواست‌های وردپرس به گوگل را بی‌صدا به پل می‌فرستد. */
+add_filter('pre_http_request', function ($pre, $args, $url) {
+    $relay = smr_relay_url();
+    if ($pre !== false || !$relay || !empty($args['_smr_relayed'])) return $pre;
+    $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+    $map = smr_relay_map();
+    if (!isset($map[$host])) return $pre;
+    $path = (string) wp_parse_url($url, PHP_URL_PATH);
+    $q = (string) wp_parse_url($url, PHP_URL_QUERY);
+    $args['_smr_relayed'] = 1;
+    $args['headers'] = array_merge((array) ($args['headers'] ?? []), ['x-smr-relay' => smr_relay_secret()]);
+    return wp_remote_request($relay . '/' . $map[$host] . $path . ($q !== '' ? '?' . $q : ''), $args);
+}, 10, 3);
+
+function smr_relay_test() {
+    $g = wp_remote_get('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', ['timeout' => 20, 'headers' => ['x-goog-api-key' => smr_gemini_key()]]);
+    if (is_wp_error($g)) throw new RuntimeException('سرور به پل وصل نشد: ' . $g->get_error_message() . ' — اگر آدرس workers.dev است، در ایران معمولاً بسته است؛ یک دامنه خودتان روی Cloudflare به Worker وصل کنید.');
+    $code = (int) wp_remote_retrieve_response_code($g);
+    $body = (string) wp_remote_retrieve_body($g);
+    if ($code === 403 && str_contains($body, 'forbidden-relay')) throw new RuntimeException('پل درخواست را رد کرد: رمز پل با کد Worker یکی نیست. کد Worker را دوباره از همین صفحه کپی و منتشر کنید.');
+    if ($code === 200) return 'پل کار می‌کند و Gemini پاسخ داد (HTTP 200). ✅';
+    if (str_contains($body, 'location is not supported')) throw new RuntimeException('پل وصل است ولی گوگل موقعیت سرور پل را نمی‌پذیرد (User location is not supported).');
+    if ($code === 400 || $code === 403) return "پل وصل است و Gemini پاسخ داد (HTTP $code) — کلید API را بررسی کنید.";
+    throw new RuntimeException("پل پاسخ غیرمنتظره داد (HTTP $code): " . mb_substr(wp_strip_all_tags($body), 0, 200));
+}
+
+/** کد آماده Cloudflare Worker با رمز همین سایت. */
+function smr_relay_worker_code() {
+    $secret = smr_relay_secret();
+    return <<<JS
+// Samiran relay — فقط Gemini و بررسی ورود گوگل
+const SECRET = '$secret';
+const HOSTS = { gl: 'generativelanguage.googleapis.com', oauth: 'oauth2.googleapis.com' };
+export default {
+  async fetch(req) {
+    if (req.headers.get('x-smr-relay') !== SECRET) return new Response('forbidden-relay', { status: 403 });
+    const u = new URL(req.url);
+    const m = u.pathname.match(/^\/(gl|oauth)(\/.*)$/);
+    if (!m) return new Response('not found', { status: 404 });
+    const h = new Headers();
+    for (const k of ['content-type', 'x-goog-api-key', 'accept']) if (req.headers.get(k)) h.set(k, req.headers.get(k));
+    const hasBody = !['GET', 'HEAD'].includes(req.method);
+    return fetch('https://' + HOSTS[m[1]] + m[2] + u.search, { method: req.method, headers: h, body: hasBody ? await req.arrayBuffer() : undefined });
+  },
+};
+JS;
+}
+
 /* ---------- ذخیره تنظیمات و دکمه‌های مدیریت ---------- */
 function smr_vpn_back($msg, $ok) {
     set_transient('smr_vpn_msg', [$ok, $msg], 120);
@@ -232,6 +293,10 @@ function smr_vpn_back($msg, $ok) {
 
 /** از فرم ذخیره دستیار (smr_save_ai) صدا زده می‌شود. */
 function smr_vpn_save_from_post($p) {
+    $relay = trim((string) ($p['relay_url'] ?? ''));
+    if ($relay === '') delete_option('smr_relay_url');
+    elseif (preg_match('#^https://[a-z0-9.-]+(/[\w./-]*)?$#i', $relay)) update_option('smr_relay_url', rtrim($relay, '/'), false);
+    else throw new RuntimeException('آدرس پل باید با https:// شروع شود، مثل https://relay.example.com');
     $old = smr_vpn_link();
     if (!empty($p['vpn_delete'])) {
         smr_vpn_stop();
@@ -286,7 +351,8 @@ function smr_vpn_box_html() {
         <p style="margin-top:0;color:#50575e">اگر سرور سایت داخل ایران است و به Gemini وصل نمی‌شود، لینک VLESS خود را اینجا بگذارید. فقط درخواست‌های سرور به گوگل از VPN عبور می‌کنند؛ بقیه سایت و بازدیدکننده‌ها دست نمی‌خورند و لینک هرگز به مرورگر نمی‌رسد.</p>
         <?php if ($msg): ?><div class="notice notice-<?php echo $msg[0] ? 'success' : 'error'; ?> inline"><p><?php echo esc_html($msg[1]); ?></p></div><?php endif; ?>
         <table class="widefat striped" style="margin:12px 0"><tbody>
-            <tr><td style="width:180px">لینک VLESS</td><td><?php echo $dot((bool) $link) . esc_html($link ? $info : 'وارد نشده'); ?></td></tr>
+            <tr><td style="width:180px">پل (بدون exec)</td><td><?php echo $dot((bool) smr_relay_url()) . (smr_relay_url() ? '<code dir="ltr">' . esc_html(smr_relay_url()) . '</code> — فعال؛ VPN استفاده نمی‌شود' : 'تنظیم نشده'); ?></td></tr>
+            <tr><td>لینک VLESS</td><td><?php echo $dot((bool) $link) . esc_html($link ? $info : 'وارد نشده'); ?></td></tr>
             <tr><td>اجازه اجرای برنامه در هاست</td><td><?php echo $dot($exec) . ($exec ? 'دارد' : 'ندارد (exec یا cURL غیرفعال است)'); ?></td></tr>
             <tr><td>هسته Xray</td><td><?php echo $dot($bin) . ($bin ? 'نصب شده' : 'نصب نشده'); ?></td></tr>
             <tr><td>وضعیت تونل</td><td><?php echo $dot($alive) . ($alive ? 'فعال روی 127.0.0.1:' . smr_vpn_port() : ($link && !smr_vpn_enabled() ? 'خاموش (تیک استفاده برداشته شده)' : 'غیرفعال — با اولین درخواست یا دکمه «راه‌اندازی» روشن می‌شود')); ?></td></tr>
@@ -295,10 +361,12 @@ function smr_vpn_box_html() {
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <input type="hidden" name="action" value="smr_vpn_action">
             <?php wp_nonce_field('smr_vpn_action'); ?>
-            <?php if (!$bin): ?>
+            <?php if (!$bin && $exec && !smr_relay_url()): ?>
                 <button class="button button-primary" name="do" value="install">نصب خودکار هسته Xray</button>
             <?php endif; ?>
-            <?php if ($link && $bin): ?>
+            <?php if (smr_relay_url()): ?>
+                <button class="button button-primary" name="do" value="test">آزمایش پل و Gemini</button>
+            <?php elseif ($link && $bin): ?>
                 <button class="button button-primary" name="do" value="test">آزمایش VPN و Gemini</button>
                 <button class="button" name="do" value="restart">راه‌اندازی دوباره</button>
                 <?php if ($alive): ?><button class="button" name="do" value="stop">توقف</button><?php endif; ?>
@@ -308,6 +376,17 @@ function smr_vpn_box_html() {
                 <input type="file" name="xray_file" accept=".zip,application/zip,application/octet-stream"> <button class="button" name="do" value="upload">بارگذاری و نصب</button>
             </details>
         </form>
+        <details id="smr-relay" <?php echo !$exec || smr_relay_url() ? 'open' : ''; ?> style="margin-top:16px;padding:14px 16px;border-radius:12px;background:#f6f7f7">
+            <summary style="cursor:pointer;font-weight:600">🌉 هاست اجازه exec نمی‌دهد؟ راه دوم: پل Cloudflare (رایگان، بدون نصب روی هاست)</summary>
+            <ol style="line-height:2">
+                <li>در <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">dash.cloudflare.com</a> (با فیلترشکن) وارد شوید → <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Create Worker</b> → Deploy.</li>
+                <li><b>Edit code</b> را بزنید، همه کد را پاک کنید، کد زیر را بگذارید و <b>Deploy</b> کنید.</li>
+                <li>چون آدرس‌های <code>workers.dev</code> از ایران معمولاً بسته‌اند: در <b>Settings → Domains &amp; Routes → Add → Custom domain</b> یک زیردامنه از دامنه خودتان (مثلاً <code dir="ltr">relay.samiran.ir</code>) بدهید. دامنه باید روی Cloudflare باشد.</li>
+                <li>آن آدرس را در فیلد «آدرس پل» بالای همین صفحه بگذارید، ذخیره کنید و «آزمایش پل و Gemini» را بزنید.</li>
+            </ol>
+            <textarea readonly class="large-text code" rows="18" dir="ltr" onclick="this.select()"><?php echo esc_textarea(smr_relay_worker_code()); ?></textarea>
+            <p class="description">رمز داخل کد مخصوص سایت شماست و فقط مدیر آن را می‌بیند؛ بدون آن، پل به کسی جواب نمی‌دهد. کلید Gemini روی سرور شما می‌ماند و فقط از پل عبور می‌کند.</p>
+        </details>
     </div>
     <?php
 }
@@ -323,6 +402,8 @@ function smr_vpn_fields_html() {
             <?php if ($has): ?><label style="margin-inline-start:14px"><input type="checkbox" name="vpn_delete" value="1"> حذف لینک</label><?php endif; ?>
         </p>
         <p><label>پورت داخلی پراکسی: <input type="number" name="vpn_port" value="<?php echo (int) smr_vpn_port(); ?>" min="1024" max="65535" style="width:90px" dir="ltr"></label></p>
+        <p><label>آدرس پل (اگر هاست exec ندارد): <input class="regular-text" type="url" name="relay_url" value="<?php echo esc_attr(smr_relay_url()); ?>" placeholder="https://relay.your-domain.ir" dir="ltr"></label></p>
+        <p class="description">اگر آدرس پل وارد شود، به جای VPN از پل استفاده می‌شود (راهنما در باکس پایین صفحه).</p>
         <p class="description">انواع پشتیبانی‌شده: TCP، WebSocket، gRPC، HTTPUpgrade، XHTTP با TLS یا Reality. وضعیت و دکمه آزمایش در باکس «اتصال Gemini از طریق VPN» پایین همین صفحه است.</p>
     </td></tr>
     <?php
