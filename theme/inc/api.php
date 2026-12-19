@@ -15,7 +15,10 @@ function smr_api_send($status, $data) {
 
 function smr_api_ai_error(SMR_AI_Error $e) {
     if ($e->detail) error_log('[samiran ai] ' . $e->status . ' ' . $e->detail);
-    smr_api_send($e->status, ['error' => $e->getMessage()]);
+    $msg = $e->getMessage();
+    // فقط مدیر سایت جزئیات فنی را می‌بیند تا عیب‌یابی راحت باشد.
+    if ($e->detail && current_user_can('manage_options')) $msg .= ' [برای مدیر: ' . mb_substr($e->detail, 0, 300) . ']';
+    smr_api_send($e->status, ['error' => $msg]);
 }
 
 function smr_api_json_body() {

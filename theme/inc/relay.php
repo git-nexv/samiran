@@ -24,11 +24,13 @@ add_filter('pre_http_request', function ($pre, $args, $url) {
     $path = (string) wp_parse_url($url, PHP_URL_PATH);
     $q = (string) wp_parse_url($url, PHP_URL_QUERY);
     $args['_smr_relayed'] = 1;
-    $args['headers'] = array_merge((array) ($args['headers'] ?? []), ['x-smr-relay' => smr_relay_secret()]);
+    // Expect خالی: curl برای بدنه‌های بزرگ منتظر «100-continue» نماند (بعضی فایروال‌ها آن را خراب می‌کنند).
+    $args['headers'] = array_merge((array) ($args['headers'] ?? []), ['x-smr-relay' => smr_relay_secret(), 'Expect' => '']);
     $t = microtime(true);
     $res = wp_remote_request($relay . '/' . $map[$host] . $path . ($q !== '' ? '?' . $q : ''), $args);
     $sec = round(microtime(true) - $t, 1);
-    set_transient('smr_relay_last', ['ok' => !is_wp_error($res), 'msg' => is_wp_error($res) ? $res->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code($res), 'sec' => $sec, 'at' => time()], DAY_IN_SECONDS);
+    $kb = round(strlen((string) ($args['body'] ?? '')) / 1024, 1);
+    set_transient('smr_relay_last', ['ok' => !is_wp_error($res), 'msg' => (is_wp_error($res) ? $res->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code($res)) . " — حجم درخواست {$kb}KB", 'sec' => $sec, 'at' => time()], DAY_IN_SECONDS);
     return $res;
 }, 10, 3);
 
