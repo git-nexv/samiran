@@ -60,7 +60,7 @@ export function createApp() {
     index: false,
     setHeaders(res, filePath) {
       if (/\.(woff2|svg|jpe?g|png|webp|avif)$/.test(filePath)) res.setHeader('Cache-Control', `public, max-age=${7 * day}`);
-      else res.setHeader('Cache-Control', 'public, max-age=3600');
+      else res.setHeader('Cache-Control', 'no-cache');
     },
   }));
   // The filter module is shared verbatim between server and browser.

@@ -61,7 +61,7 @@ function smr_layout($o) {
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="' . $e(smr_asset('/fonts/vazirmatn-arabic-400-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="' . $e(smr_asset('/fonts/noto-naskh-arabic-arabic-700-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="' . $e(smr_asset('/css/main.css') . '?v=' . SMR_VERSION) . '">
+<link rel="stylesheet" href="' . $e(smr_asset('/css/main.css') . '?v=' . SMR_ASSET_V) . '">
 <script src="' . $e(smr_asset('/js/boot.js')) . '"></script>
 ';
     foreach ($jsonLd as $d) $h .= '<script type="application/ld+json">' . smr_json($d) . "</script>\n";
@@ -76,7 +76,7 @@ function smr_layout($o) {
 ' . smr_footer($s) . smr_dock($nav) . smr_address_dialog($s) . '
 <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 <script type="application/json" id="catalog-data">' . smr_json($catalog) . "</script>\n";
-    foreach ($scripts as $src) $h .= '<script type="module" src="' . $e(smr_asset($src) . '?v=' . SMR_VERSION) . "\"></script>\n";
+    foreach ($scripts as $src) $h .= '<script type="module" src="' . $e(smr_asset($src) . '?v=' . SMR_ASSET_V) . "\"></script>\n";
     return $h . $wpFooter . "</body>\n</html>";
 }
 

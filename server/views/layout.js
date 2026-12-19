@@ -6,6 +6,16 @@ import { esc, safeJson, telHref, faDigits } from '../lib/utils.js';
 import { absUrl, organizationSchema } from '../lib/seo.js';
 import { getStore, getPublicCatalog } from '../lib/data.js';
 import { icon } from './icons.js';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const ASSET_V = (() => {
+  try {
+    const h = createHash('md5');
+    for (const f of ['css/main.css', 'js/main.js']) h.update(readFileSync(new URL(`../../public/${f}`, import.meta.url)));
+    return h.digest('hex').slice(0, 10);
+  } catch { return String(Date.now()); }
+})();
 
 const NAV = [
   { key: 'home', href: '/', label: 'خانه', icon: 'home' },
@@ -62,7 +72,7 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/noto-naskh-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/main.css?v=${ASSET_V}">
 <script src="/js/boot.js"></script>
 ${jsonLd.map(d => `<script type="application/ld+json">${safeJson(d)}</script>`).join('\n')}
 </head>
@@ -79,7 +89,7 @@ ${dock(o.nav)}
 ${addressDialog(store)}
 <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 <script type="application/json" id="catalog-data">${safeJson({ ...getPublicCatalog(), store: { name: store.name, phone: store.phone, currency: store.currency, freeShippingThreshold: store.freeShippingThreshold, shippingCost: store.shippingCost } })}</script>
-${scripts.map(s => `<script type="module" src="${esc(s)}"></script>`).join('\n')}
+${scripts.map(s => `<script type="module" src="${esc(s)}?v=${ASSET_V}"></script>`).join('\n')}
 </body>
 </html>`;
 }
