@@ -14,7 +14,7 @@ ${pageHead({ eyebrow: 'درباره ما', title: '<strong>داستان</strong>
 
 <section class="container about" aria-labelledby="story-title">
   <figure class="about__media reveal">
-    <img src="/images/about.svg" alt="اتاق خواب آرام با تخت کرم و آباژور کاراملی" width="800" height="600" loading="lazy" decoding="async">
+    <img src="/images/photos/sofa-aram-3-seater-2.jpg" alt="نشیمن روشن با مبل خاکستری و میز جلومبلی" width="800" height="600" loading="lazy" decoding="async">
   </figure>
   <div class="about__text reveal">
     <h2 class="section__title" id="story-title"><strong>از یک کارگاه کوچک</strong> تا خانه‌های شما</h2>

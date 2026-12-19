@@ -26,7 +26,7 @@ function smr_page_home() {
     $wa = $e($s['social']['whatsapp'] ?? '' ?: '/contact');
     $desc = $e($s['description']);
     $addr = $e($s['address']['full']);
-    $hero = $e($a('/images/hero.svg'));
+    $hero = $e($a('/images/photos/hero.jpg'));
     $sofas = $e($a('/images/categories/sofas.svg'));
 
     $content = <<<HTML
@@ -54,7 +54,7 @@ function smr_page_home() {
     </ul>
   </div>
   <figure class="hero__media reveal">
-    <img src="$hero" alt="نشیمن گرم با مبل سه‌نفره کرم، میز جلومبلی و آباژور ایستاده" width="800" height="600" fetchpriority="high">
+    <img src="$hero" alt="نشیمن با مبل ال تیره، کوسن‌های قرمز و میز جلومبلی چوبی" width="800" height="600" fetchpriority="high">
     $heroCard
   </figure>
 </section>
@@ -79,6 +79,16 @@ function smr_page_home() {
     <a class="link-arrow" href="/products">همه محصولات {$i('arrowLeft')}</a>
   </div>
   <div class="product-grid">$cards</div>
+</section>
+
+<section class="ring3d" data-ring3d aria-labelledby="ring-title">
+  <div class="container ring3d__head">
+    <span class="eyebrow">نمایش سه‌بعدی</span>
+    <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
+    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
+  </div>
+  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><div class="ring3d__floor"></div></div>
+  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
 </section>
 
 <section class="band" aria-labelledby="tryon-title">
@@ -653,12 +663,12 @@ function smr_page_about() {
     $i = 'smr_icon';
     $crumbs = smr_crumbs(['name' => 'درباره ما', 'path' => '/about']);
     $head = smr_page_head(['eyebrow' => 'درباره ما', 'title' => '<strong>داستان</strong> سامیران', 'lead' => $s['tagline'] ?? '', 'crumbs' => $crumbs]);
-    $img = smr_e(smr_asset('/images/about.svg'));
+    $img = smr_e(smr_asset('/images/photos/sofa-aram-3-seater-2.jpg'));
     $content = <<<HTML
 $head
 <section class="container about" aria-labelledby="story-title">
   <figure class="about__media reveal">
-    <img src="$img" alt="اتاق خواب آرام با تخت کرم و آباژور کاراملی" width="800" height="600" loading="lazy" decoding="async">
+    <img src="$img" alt="نشیمن روشن با مبل خاکستری و میز جلومبلی" width="800" height="600" loading="lazy" decoding="async">
   </figure>
   <div class="about__text reveal">
     <h2 class="section__title" id="story-title"><strong>از یک کارگاه کوچک</strong> تا خانه‌های شما</h2>

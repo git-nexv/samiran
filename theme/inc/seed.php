@@ -43,3 +43,23 @@ add_action('after_switch_theme', function () {
     smr_seed();
     flush_rewrite_rules(false);
 });
+
+/** نسخه ۱.۲: عکس‌های نمونهٔ SVG محصولات/دسته‌های نمونه را با عکس واقعی جایگزین می‌کند (فقط اگر کاربر عوضشان نکرده). */
+add_action('init', function () {
+    if (get_option('smr_photos_v') === '2') return;
+    $data = smr_seed_json('products.json');
+    $isPlaceholder = fn($s) => $s === '' || preg_match('#^/images/(products|categories)/[a-z0-9-]+\.svg$#', $s);
+    foreach (($data['products'] ?? []) as $p) {
+        $post = get_page_by_path($p['slug'], OBJECT, 'smr_product');
+        if (!$post) continue;
+        $cur = array_filter(array_map('trim', explode("\n", (string) get_post_meta($post->ID, '_smr_images', true))));
+        if ($cur && count(array_filter($cur, $isPlaceholder)) !== count($cur)) continue;
+        update_post_meta($post->ID, '_smr_images', implode("\n", $p['images'] ?? []));
+    }
+    foreach (($data['categories'] ?? []) as $c) {
+        $t = get_term_by('slug', $c['slug'], 'smr_category');
+        if ($t && $isPlaceholder((string) get_term_meta($t->term_id, 'smr_image', true))) update_term_meta($t->term_id, 'smr_image', $c['image'] ?? '');
+    }
+    update_option('smr_photos_v', '2', false);
+    if (function_exists('smr_flush_data_cache')) smr_flush_data_cache();
+}, 20);

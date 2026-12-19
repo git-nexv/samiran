@@ -37,7 +37,7 @@ export function homePage() {
     </ul>
   </div>
   <figure class="hero__media reveal">
-    <img src="/images/hero.svg" alt="نشیمن گرم با مبل سه‌نفره کرم، میز جلومبلی و آباژور ایستاده" width="800" height="600" fetchpriority="high">
+    <img src="/images/photos/hero.jpg" alt="نشیمن با مبل ال تیره، کوسن‌های قرمز و میز جلومبلی چوبی" width="800" height="600" fetchpriority="high">
     ${featured[0] ? `<figcaption class="hero__card">
       <span class="hero__card-eyebrow">پیشنهاد فصل</span>
       <a href="/products/${esc(featured[0].slug)}">${esc(featured[0].name)} ${icon('arrowLeft')}</a>
@@ -69,6 +69,16 @@ export function homePage() {
   <div class="product-grid">
     ${featured.map((p, i) => productCard(p, catMap[p.category], { index: i })).join('')}
   </div>
+</section>
+
+<section class="ring3d" data-ring3d aria-labelledby="ring-title">
+  <div class="container ring3d__head">
+    <span class="eyebrow">نمایش سه‌بعدی</span>
+    <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
+    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
+  </div>
+  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><div class="ring3d__floor"></div></div>
+  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
 </section>
 
 <section class="band" aria-labelledby="tryon-title">

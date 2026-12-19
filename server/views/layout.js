@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 const ASSET_V = (() => {
   try {
     const h = createHash('md5');
-    for (const f of ['css/main.css', 'js/main.js']) h.update(readFileSync(new URL(`../../public/${f}`, import.meta.url)));
+    for (const f of ['css/main.css', 'js/main.js', 'js/boot.js', 'js/i18n.js', 'js/fx3d.js']) h.update(readFileSync(new URL(`../../public/${f}`, import.meta.url)));
     return h.digest('hex').slice(0, 10);
   } catch { return String(Date.now()); }
 })();
@@ -73,7 +73,9 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 <link rel="preload" href="/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/noto-naskh-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/main.css?v=${ASSET_V}">
-<script src="/js/boot.js"></script>
+<script src="/js/boot.js?v=${ASSET_V}"></script>
+<script src="/js/i18n.js?v=${ASSET_V}" defer></script>
+<script src="/js/fx3d.js?v=${ASSET_V}" defer></script>
 ${jsonLd.map(d => `<script type="application/ld+json">${safeJson(d)}</script>`).join('\n')}
 </head>
 <body class="${esc(o.bodyClass || '')}">
@@ -104,7 +106,7 @@ function header(store) {
   <a class="nexv-topbar-item" href="${esc(telHref(store.phoneIntl || store.phone))}">${TB_PHONE}<span><span class="nexv-tb-label">تماس با ما: </span><span dir="ltr">${esc(faDigits(store.phone))}</span></span></a>
   ${so.whatsapp ? `<a class="nexv-topbar-item" href="${esc(so.whatsapp)}" target="_blank" rel="noopener">${TB_WA}<span>پیام در واتساپ</span></a>` : ''}
   ${so.instagram ? `<a class="nexv-topbar-item" href="${esc(so.instagram)}" target="_blank" rel="noopener">${TB_IG}<span>اینستاگرام</span></a>` : ''}
-</div></div><a id="nexvLangBtn" class="nexv-lang-btn" href="/" aria-label="${esc(store.fullName)} — صفحه اصلی">س</a></div></div>`;
+</div></div><button type="button" id="smrThemeBtn" class="nexv-round-btn" aria-label="تغییر تم رنگی" aria-haspopup="true" aria-expanded="false"><span class="smr-swatch-dot" aria-hidden="true"></span></button><button type="button" id="nexvLangBtn" class="nexv-lang-btn nexv-round-btn" lang="en" aria-label="تغییر زبان به انگلیسی" aria-pressed="false">EN</button></div></div>`;
 }
 
 /* ---------- Address ticker ---------- */
@@ -208,7 +210,7 @@ function footer(store) {
     </div>
   </div>
   <div class="container site-footer__bottom">
-    <p>© ${esc(year)} ${esc(store.fullName)} — همه حقوق محفوظ است.</p>
+    <p>© ${esc(year)} ${esc(store.fullName)} — همه حقوق محفوظ است.</p><p><a href="/images/photos/credits.html">اعتبار عکس‌ها</a></p>
   </div>
 </footer>`;
 }

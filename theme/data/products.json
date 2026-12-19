@@ -4,37 +4,37 @@
       "slug": "sofas",
       "name": "مبل راحتی",
       "description": "مبل‌های راحتی سه‌نفره، دونفره و ال با پارچه‌های نرم و اسکلت چوبی مقاوم.",
-      "image": "/images/categories/sofas.svg"
+      "image": "/images/photos/sofa-aram-3-seater-1.jpg"
     },
     {
       "slug": "beds",
       "name": "تخت‌خواب",
       "description": "تخت‌های یک‌نفره و دونفره با تاج پارچه‌ای یا چوبی، برای خوابی آرام.",
-      "image": "/images/categories/beds.svg"
+      "image": "/images/photos/bed-roya-double-1.jpg"
     },
     {
       "slug": "tables",
       "name": "میز",
       "description": "میز ناهارخوری، میز جلومبلی و میز کنار مبل از چوب طبیعی.",
-      "image": "/images/categories/tables.svg"
+      "image": "/images/photos/table-nilufar-coffee-1.jpg"
     },
     {
       "slug": "chairs",
       "name": "صندلی و مبل تک",
       "description": "صندلی ناهارخوری و مبل تک‌نفره برای گوشه‌های دنج خانه.",
-      "image": "/images/categories/chairs.svg"
+      "image": "/images/photos/armchair-golnar-1.jpg"
     },
     {
       "slug": "storage",
       "name": "کمد و کنسول",
       "description": "کنسول، دراور و میز تلویزیون برای نظم و زیبایی بیشتر.",
-      "image": "/images/categories/storage.svg"
+      "image": "/images/photos/console-kahroba-1.jpg"
     },
     {
       "slug": "decor",
       "name": "روشنایی و دکور",
       "description": "آباژور، آینه و اکسسوری‌هایی که خانه را کامل می‌کنند.",
-      "image": "/images/categories/decor.svg"
+      "image": "/images/photos/lamp-shamim-floor-1.jpg"
     }
   ],
   "products": [
@@ -47,14 +47,35 @@
       "oldPrice": 74000000,
       "shortDescription": "مبل سه‌نفره با کوسن‌های پرِ نرم و پایه‌های چوب گردو.",
       "description": "مبل «آرام» با خطوط ساده و نشیمن عمیق طراحی شده تا ساعت‌ها راحت بنشینید. اسکلت از چوب راش خشک‌شده، فوم سرد با تراکم بالا و پارچه کتان مخملی ضدلک دارد.",
-      "images": ["/images/products/sofa-aram-3-seater-1.svg", "/images/products/sofa-aram-3-seater-2.svg", "/images/products/sofa-aram-3-seater-3.svg"],
-      "colors": [
-        { "name": "کرم", "hex": "#E8DCC6" },
-        { "name": "کاراملی", "hex": "#B9814F" },
-        { "name": "قهوه‌ای شکلاتی", "hex": "#5A3A29" }
+      "images": [
+        "/images/photos/sofa-aram-3-seater-1.jpg",
+        "/images/photos/sofa-aram-3-seater-2.jpg"
       ],
-      "features": ["اسکلت چوب راش", "فوم سرد با تراکم بالا", "پارچه ضدلک و قابل شست‌وشو", "پایه چوب گردو"],
-      "dimensions": { "width": 220, "depth": 95, "height": 85 },
+      "colors": [
+        {
+          "name": "کرم",
+          "hex": "#E8DCC6"
+        },
+        {
+          "name": "کاراملی",
+          "hex": "#B9814F"
+        },
+        {
+          "name": "قهوه‌ای شکلاتی",
+          "hex": "#5A3A29"
+        }
+      ],
+      "features": [
+        "اسکلت چوب راش",
+        "فوم سرد با تراکم بالا",
+        "پارچه ضدلک و قابل شست‌وشو",
+        "پایه چوب گردو"
+      ],
+      "dimensions": {
+        "width": 220,
+        "depth": 95,
+        "height": 85
+      },
       "material": "چوب راش، فوم سرد، پارچه کتان مخملی",
       "warranty": "۵ سال ضمانت اسکلت",
       "featured": true,
@@ -68,14 +89,35 @@
       "price": 112000000,
       "shortDescription": "مبل ال بزرگ و ماژولار، مناسب نشیمن‌های جادار.",
       "description": "«مهتاب» یک مبل ال ماژولار است که جهت آن را می‌توانید چپ یا راست انتخاب کنید. پشتی‌ها قابل جداشدن‌اند و روکش‌ها زیپ دارند تا شست‌وشو آسان باشد.",
-      "images": ["/images/products/sofa-mahtab-l-shape-1.svg", "/images/products/sofa-mahtab-l-shape-2.svg", "/images/products/sofa-mahtab-l-shape-3.svg"],
-      "colors": [
-        { "name": "بژ روشن", "hex": "#D9C7A7" },
-        { "name": "طوسی گرم", "hex": "#9C9188" },
-        { "name": "سبز زیتونی", "hex": "#7B7A4F" }
+      "images": [
+        "/images/photos/sofa-mahtab-l-shape-1.jpg",
+        "/images/photos/sofa-mahtab-l-shape-2.jpg"
       ],
-      "features": ["ماژولار، جهت چپ یا راست", "روکش زیپ‌دار قابل شست‌وشو", "پشتی‌های جداشونده", "مناسب ۵ تا ۶ نفر"],
-      "dimensions": { "width": 310, "depth": 180, "height": 82 },
+      "colors": [
+        {
+          "name": "بژ روشن",
+          "hex": "#D9C7A7"
+        },
+        {
+          "name": "طوسی گرم",
+          "hex": "#9C9188"
+        },
+        {
+          "name": "سبز زیتونی",
+          "hex": "#7B7A4F"
+        }
+      ],
+      "features": [
+        "ماژولار، جهت چپ یا راست",
+        "روکش زیپ‌دار قابل شست‌وشو",
+        "پشتی‌های جداشونده",
+        "مناسب ۵ تا ۶ نفر"
+      ],
+      "dimensions": {
+        "width": 310,
+        "depth": 180,
+        "height": 82
+      },
       "material": "چوب روسی، فوم سرد، پارچه بوکله",
       "warranty": "۵ سال ضمانت اسکلت",
       "featured": true,
@@ -89,13 +131,31 @@
       "price": 54000000,
       "shortDescription": "تخت دونفره با تاج پارچه‌ای کاپیتونی و باکس زیر تشک.",
       "description": "تخت «رویا» با تاج بلند کاپیتونی حس یک اتاق هتل گرم را به خانه می‌آورد. زیر تشک یک باکس جادار با جک گازی برای نگهداری ملحفه‌ها دارد.",
-      "images": ["/images/products/bed-roya-double-1.svg", "/images/products/bed-roya-double-2.svg", "/images/products/bed-roya-double-3.svg"],
-      "colors": [
-        { "name": "کرم", "hex": "#E8DCC6" },
-        { "name": "قهوه‌ای", "hex": "#6B4A35" }
+      "images": [
+        "/images/photos/bed-roya-double-1.jpg",
+        "/images/photos/bed-roya-double-2.jpg"
       ],
-      "features": ["تاج کاپیتونی دوخت دستی", "باکس زیر تشک با جک گازی", "مناسب تشک ۱۶۰×۲۰۰", "تخته‌های زیر تشک انعطاف‌پذیر"],
-      "dimensions": { "width": 175, "depth": 215, "height": 120 },
+      "colors": [
+        {
+          "name": "کرم",
+          "hex": "#E8DCC6"
+        },
+        {
+          "name": "قهوه‌ای",
+          "hex": "#6B4A35"
+        }
+      ],
+      "features": [
+        "تاج کاپیتونی دوخت دستی",
+        "باکس زیر تشک با جک گازی",
+        "مناسب تشک ۱۶۰×۲۰۰",
+        "تخته‌های زیر تشک انعطاف‌پذیر"
+      ],
+      "dimensions": {
+        "width": 175,
+        "depth": 215,
+        "height": 120
+      },
       "material": "MDF مقاوم، چوب راش، پارچه مخمل",
       "warranty": "۳ سال ضمانت",
       "featured": true,
@@ -109,13 +169,31 @@
       "price": 47500000,
       "shortDescription": "تخت دونفره تمام‌چوب با خطوط مینیمال اسکاندیناوی.",
       "description": "«شبنم» از چوب بلوط طبیعی ساخته شده و با روغن گیاهی پرداخت شده است. ارتفاع کم و تاج ساده آن، اتاق خواب را بزرگ‌تر و آرام‌تر نشان می‌دهد.",
-      "images": ["/images/products/bed-shabnam-wooden-1.svg", "/images/products/bed-shabnam-wooden-2.svg", "/images/products/bed-shabnam-wooden-3.svg"],
-      "colors": [
-        { "name": "بلوط طبیعی", "hex": "#C49A6C" },
-        { "name": "گردویی", "hex": "#6E4B33" }
+      "images": [
+        "/images/photos/bed-shabnam-wooden-1.jpg",
+        "/images/photos/bed-shabnam-wooden-2.jpg"
       ],
-      "features": ["چوب بلوط طبیعی", "پرداخت روغن گیاهی بی‌خطر", "مونتاژ آسان بدون ابزار خاص", "مناسب تشک ۱۶۰×۲۰۰"],
-      "dimensions": { "width": 170, "depth": 210, "height": 90 },
+      "colors": [
+        {
+          "name": "بلوط طبیعی",
+          "hex": "#C49A6C"
+        },
+        {
+          "name": "گردویی",
+          "hex": "#6E4B33"
+        }
+      ],
+      "features": [
+        "چوب بلوط طبیعی",
+        "پرداخت روغن گیاهی بی‌خطر",
+        "مونتاژ آسان بدون ابزار خاص",
+        "مناسب تشک ۱۶۰×۲۰۰"
+      ],
+      "dimensions": {
+        "width": 170,
+        "depth": 210,
+        "height": 90
+      },
       "material": "چوب بلوط طبیعی",
       "warranty": "۵ سال ضمانت",
       "featured": false,
@@ -129,13 +207,31 @@
       "price": 39800000,
       "shortDescription": "میز ناهارخوری شش‌نفره با صفحه چوب گردو.",
       "description": "میز «سرو» صفحه‌ای یکپارچه از روکش گردو با لبه‌های گرد دارد و پایه‌های مخروطی آن ظاهری سبک و کلاسیک می‌سازد. مناسب شش نفر.",
-      "images": ["/images/products/table-sarv-dining-1.svg", "/images/products/table-sarv-dining-2.svg", "/images/products/table-sarv-dining-3.svg"],
-      "colors": [
-        { "name": "گردویی", "hex": "#6E4B33" },
-        { "name": "بلوط روشن", "hex": "#C9A27A" }
+      "images": [
+        "/images/photos/table-sarv-dining-1.jpg",
+        "/images/photos/table-sarv-dining-2.jpg"
       ],
-      "features": ["مناسب ۶ نفر", "روکش گردوی طبیعی", "لبه‌های گرد و ایمن", "پوشش ضدآب و ضدخش"],
-      "dimensions": { "width": 180, "depth": 90, "height": 76 },
+      "colors": [
+        {
+          "name": "گردویی",
+          "hex": "#6E4B33"
+        },
+        {
+          "name": "بلوط روشن",
+          "hex": "#C9A27A"
+        }
+      ],
+      "features": [
+        "مناسب ۶ نفر",
+        "روکش گردوی طبیعی",
+        "لبه‌های گرد و ایمن",
+        "پوشش ضدآب و ضدخش"
+      ],
+      "dimensions": {
+        "width": 180,
+        "depth": 90,
+        "height": 76
+      },
       "material": "MDF با روکش گردو، پایه چوب راش",
       "warranty": "۲ سال ضمانت",
       "featured": true,
@@ -150,13 +246,30 @@
       "oldPrice": 14200000,
       "shortDescription": "میز جلومبلی گرد با صفحه سنگ مرمر کرم.",
       "description": "«نیلوفر» یک میز گرد با صفحه سنگ مرمر طبیعی و پایه چوبی استوانه‌ای است؛ ترکیبی از گرمای چوب و ظرافت سنگ.",
-      "images": ["/images/products/table-nilufar-coffee-1.svg", "/images/products/table-nilufar-coffee-2.svg", "/images/products/table-nilufar-coffee-3.svg"],
-      "colors": [
-        { "name": "مرمر کرم", "hex": "#EDE4D3" },
-        { "name": "مرمر قهوه‌ای", "hex": "#8A6A55" }
+      "images": [
+        "/images/photos/table-nilufar-coffee-1.jpg",
+        "/images/photos/table-nilufar-coffee-2.jpg"
       ],
-      "features": ["صفحه سنگ مرمر طبیعی", "پایه چوب راش توپر", "قطر ۸۰ سانتی‌متر"],
-      "dimensions": { "width": 80, "depth": 80, "height": 42 },
+      "colors": [
+        {
+          "name": "مرمر کرم",
+          "hex": "#EDE4D3"
+        },
+        {
+          "name": "مرمر قهوه‌ای",
+          "hex": "#8A6A55"
+        }
+      ],
+      "features": [
+        "صفحه سنگ مرمر طبیعی",
+        "پایه چوب راش توپر",
+        "قطر ۸۰ سانتی‌متر"
+      ],
+      "dimensions": {
+        "width": 80,
+        "depth": 80,
+        "height": 42
+      },
       "material": "سنگ مرمر، چوب راش",
       "warranty": "۲ سال ضمانت",
       "featured": false,
@@ -170,14 +283,34 @@
       "price": 21500000,
       "shortDescription": "مبل تک‌نفره با دسته‌های گرد و پایه‌های چوبی کوتاه.",
       "description": "«گلنار» برای گوشه مطالعه یا کنار پنجره ساخته شده؛ پشتی بلند و دسته‌های گرد آن بدن را کاملاً در بر می‌گیرد.",
-      "images": ["/images/products/armchair-golnar-1.svg", "/images/products/armchair-golnar-2.svg", "/images/products/armchair-golnar-3.svg"],
-      "colors": [
-        { "name": "کاراملی", "hex": "#B9814F" },
-        { "name": "کرم", "hex": "#E8DCC6" },
-        { "name": "سبز زیتونی", "hex": "#7B7A4F" }
+      "images": [
+        "/images/photos/armchair-golnar-1.jpg",
+        "/images/photos/armchair-golnar-2.jpg"
       ],
-      "features": ["پشتی بلند ارگونومیک", "پارچه بوکله نرم", "پایه چوب راش"],
-      "dimensions": { "width": 82, "depth": 85, "height": 95 },
+      "colors": [
+        {
+          "name": "کاراملی",
+          "hex": "#B9814F"
+        },
+        {
+          "name": "کرم",
+          "hex": "#E8DCC6"
+        },
+        {
+          "name": "سبز زیتونی",
+          "hex": "#7B7A4F"
+        }
+      ],
+      "features": [
+        "پشتی بلند ارگونومیک",
+        "پارچه بوکله نرم",
+        "پایه چوب راش"
+      ],
+      "dimensions": {
+        "width": 82,
+        "depth": 85,
+        "height": 95
+      },
       "material": "چوب راش، فوم سرد، پارچه بوکله",
       "warranty": "۳ سال ضمانت",
       "featured": true,
@@ -191,13 +324,30 @@
       "price": 6900000,
       "shortDescription": "صندلی ناهارخوری با نشیمن پارچه‌ای و پشتی منحنی.",
       "description": "صندلی «بهار» با پشتی منحنی چوبی و نشیمن پارچه‌ای، هم با میز سرو و هم با میزهای مدرن هماهنگ است.",
-      "images": ["/images/products/chair-bahar-dining-1.svg", "/images/products/chair-bahar-dining-2.svg", "/images/products/chair-bahar-dining-3.svg"],
-      "colors": [
-        { "name": "بژ", "hex": "#D9C7A7" },
-        { "name": "قهوه‌ای شکلاتی", "hex": "#5A3A29" }
+      "images": [
+        "/images/photos/chair-bahar-dining-1.jpg",
+        "/images/photos/chair-bahar-dining-2.jpg"
       ],
-      "features": ["پشتی منحنی چوبی", "نشیمن پارچه‌ای قابل تعویض", "پایه‌های ضدخش"],
-      "dimensions": { "width": 48, "depth": 52, "height": 82 },
+      "colors": [
+        {
+          "name": "بژ",
+          "hex": "#D9C7A7"
+        },
+        {
+          "name": "قهوه‌ای شکلاتی",
+          "hex": "#5A3A29"
+        }
+      ],
+      "features": [
+        "پشتی منحنی چوبی",
+        "نشیمن پارچه‌ای قابل تعویض",
+        "پایه‌های ضدخش"
+      ],
+      "dimensions": {
+        "width": 48,
+        "depth": 52,
+        "height": 82
+      },
       "material": "چوب راش، پارچه کتان",
       "warranty": "۲ سال ضمانت",
       "featured": false,
@@ -211,13 +361,30 @@
       "price": 18700000,
       "shortDescription": "کنسول ورودی با دو کشو و درهای ترکه‌ای.",
       "description": "«کهربا» یک کنسول باریک برای ورودی خانه است؛ درهای ترکه‌ای و دستگیره‌های برنجی، حسی کلاسیک و گرم به فضا می‌دهند.",
-      "images": ["/images/products/console-kahroba-1.svg", "/images/products/console-kahroba-2.svg", "/images/products/console-kahroba-3.svg"],
-      "colors": [
-        { "name": "گردویی", "hex": "#6E4B33" },
-        { "name": "بلوط روشن", "hex": "#C9A27A" }
+      "images": [
+        "/images/photos/console-kahroba-1.jpg",
+        "/images/photos/console-kahroba-2.jpg"
       ],
-      "features": ["دو کشو و دو در", "درهای ترکه‌ای دست‌بافت", "دستگیره برنجی"],
-      "dimensions": { "width": 120, "depth": 38, "height": 80 },
+      "colors": [
+        {
+          "name": "گردویی",
+          "hex": "#6E4B33"
+        },
+        {
+          "name": "بلوط روشن",
+          "hex": "#C9A27A"
+        }
+      ],
+      "features": [
+        "دو کشو و دو در",
+        "درهای ترکه‌ای دست‌بافت",
+        "دستگیره برنجی"
+      ],
+      "dimensions": {
+        "width": 120,
+        "depth": 38,
+        "height": 80
+      },
       "material": "چوب گردو، ترکه طبیعی، برنج",
       "warranty": "۲ سال ضمانت",
       "featured": true,
@@ -231,13 +398,30 @@
       "price": 22900000,
       "shortDescription": "میز تلویزیون کوتاه و پهن با فضای ذخیره‌سازی زیاد.",
       "description": "«دنا» با طول ۱۸۰ سانتی‌متر برای تلویزیون‌های بزرگ مناسب است و سه کمد با درهای نرم‌بسته دارد.",
-      "images": ["/images/products/tv-stand-dena-1.svg", "/images/products/tv-stand-dena-2.svg", "/images/products/tv-stand-dena-3.svg"],
-      "colors": [
-        { "name": "بلوط طبیعی", "hex": "#C49A6C" },
-        { "name": "کرم مات", "hex": "#E8DCC6" }
+      "images": [
+        "/images/photos/tv-stand-dena-1.jpg",
+        "/images/photos/tv-stand-dena-2.jpg"
       ],
-      "features": ["سه کمد با درهای نرم‌بسته", "سوراخ عبور کابل", "تحمل تا ۶۰ کیلوگرم"],
-      "dimensions": { "width": 180, "depth": 42, "height": 50 },
+      "colors": [
+        {
+          "name": "بلوط طبیعی",
+          "hex": "#C49A6C"
+        },
+        {
+          "name": "کرم مات",
+          "hex": "#E8DCC6"
+        }
+      ],
+      "features": [
+        "سه کمد با درهای نرم‌بسته",
+        "سوراخ عبور کابل",
+        "تحمل تا ۶۰ کیلوگرم"
+      ],
+      "dimensions": {
+        "width": 180,
+        "depth": 42,
+        "height": 50
+      },
       "material": "MDF با روکش چوب بلوط",
       "warranty": "۲ سال ضمانت",
       "featured": false,
@@ -251,13 +435,30 @@
       "price": 5800000,
       "shortDescription": "آباژور ایستاده با کلاهک کتانی و پایه چوبی.",
       "description": "«شمیم» نوری گرم و ملایم در فضا پخش می‌کند. کلاهک کتانی کرم و پایه سه‌پایه چوبی آن کنار هر مبلی می‌نشیند.",
-      "images": ["/images/products/lamp-shamim-floor-1.svg", "/images/products/lamp-shamim-floor-2.svg", "/images/products/lamp-shamim-floor-3.svg"],
-      "colors": [
-        { "name": "کرم", "hex": "#EFE6D6" },
-        { "name": "کاراملی", "hex": "#B9814F" }
+      "images": [
+        "/images/photos/lamp-shamim-floor-1.jpg",
+        "/images/photos/lamp-shamim-floor-2.jpg"
       ],
-      "features": ["کلاهک کتان طبیعی", "پایه سه‌پایه چوبی", "سرپیچ E27 با نور گرم"],
-      "dimensions": { "width": 45, "depth": 45, "height": 155 },
+      "colors": [
+        {
+          "name": "کرم",
+          "hex": "#EFE6D6"
+        },
+        {
+          "name": "کاراملی",
+          "hex": "#B9814F"
+        }
+      ],
+      "features": [
+        "کلاهک کتان طبیعی",
+        "پایه سه‌پایه چوبی",
+        "سرپیچ E27 با نور گرم"
+      ],
+      "dimensions": {
+        "width": 45,
+        "depth": 45,
+        "height": 155
+      },
       "material": "چوب راش، پارچه کتان",
       "warranty": "۱ سال ضمانت",
       "featured": false,
@@ -271,13 +472,29 @@
       "price": 9600000,
       "shortDescription": "آینه قدی کمانی با قاب چوب گردو.",
       "description": "آینه «آیه» با فرم کمانی و قاب باریک چوبی، نور را در خانه پخش می‌کند و فضا را بزرگ‌تر نشان می‌دهد.",
-      "images": ["/images/products/mirror-ayeh-arched-1.svg", "/images/products/mirror-ayeh-arched-2.svg", "/images/products/mirror-ayeh-arched-3.svg"],
-      "colors": [
-        { "name": "گردویی", "hex": "#6E4B33" },
-        { "name": "طلایی مات", "hex": "#B89B5E" }
+      "images": [
+        "/images/photos/mirror-ayeh-arched-1.jpg"
       ],
-      "features": ["قاب چوب گردو", "شیشه آینه ۵ میلی‌متری", "قابل نصب روی دیوار یا تکیه به دیوار"],
-      "dimensions": { "width": 70, "depth": 3, "height": 170 },
+      "colors": [
+        {
+          "name": "گردویی",
+          "hex": "#6E4B33"
+        },
+        {
+          "name": "طلایی مات",
+          "hex": "#B89B5E"
+        }
+      ],
+      "features": [
+        "قاب چوب گردو",
+        "شیشه آینه ۵ میلی‌متری",
+        "قابل نصب روی دیوار یا تکیه به دیوار"
+      ],
+      "dimensions": {
+        "width": 70,
+        "depth": 3,
+        "height": 170
+      },
       "material": "چوب گردو، آینه",
       "warranty": "۱ سال ضمانت",
       "featured": false,
