@@ -18,10 +18,6 @@ function smr_gemini_call($model, $body, $timeout = 90) {
     if (!smr_ai_configured()) {
         throw new SMR_AI_Error('دستیار هوشمند هنوز راه‌اندازی نشده است (کلید API تنظیم نشده). لطفاً بعداً دوباره امتحان کنید یا با فروشگاه تماس بگیرید.', 503, 'GEMINI key missing');
     }
-    try { smr_vpn_prepare(); } catch (Throwable $e) {
-        error_log('[samiran vpn] ' . $e->getMessage());
-        throw new SMR_AI_Error('اتصال VPN سرور به سرویس هوش مصنوعی برقرار نشد. مدیر سایت باید بخش VPN یا پل را در «دستیار هوشمند» بررسی کند.', 503, $e->getMessage(), true);
-    }
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
     $res = wp_remote_post($url, [
         'timeout' => $timeout,
@@ -33,7 +29,7 @@ function smr_gemini_call($model, $body, $timeout = 90) {
         if (stripos($msg, 'timed out') !== false || stripos($msg, 'timeout') !== false) {
             throw new SMR_AI_Error('پاسخ سرویس هوش مصنوعی بیش از حد طول کشید. لطفاً دوباره تلاش کنید.', 504, 'timeout', true);
         }
-        throw new SMR_AI_Error('ارتباط با سرویس هوش مصنوعی برقرار نشد. اتصال سرور به اینترنت را بررسی کنید.', 502, $msg);
+        throw new SMR_AI_Error((smr_relay_url() ? 'ارتباط با سرویس هوش مصنوعی از طریق پل برقرار نشد. مدیر سایت باید پل را در «دستیار هوشمند» آزمایش کند.' : 'ارتباط با سرویس هوش مصنوعی برقرار نشد. اگر سرور در ایران است، مدیر سایت باید «پل Cloudflare» را در «دستیار هوشمند» راه بیندازد.'), 502, $msg);
     }
     $code = (int) wp_remote_retrieve_response_code($res);
     $text = (string) wp_remote_retrieve_body($res);

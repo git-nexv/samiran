@@ -1,7 +1,7 @@
 <?php
 /**
  * حساب مشتری با «ورود با گوگل» (همتای server/lib/auth.js).
- * توکن گوگل روی سرور بررسی می‌شود (در صورت فعال بودن، از طریق VPN)، سپس کاربر وردپرس با نقش «مشترک» ساخته و وارد می‌شود.
+ * توکن گوگل روی سرور بررسی می‌شود (در صورت تنظیم، از طریق پل Cloudflare)، سپس کاربر وردپرس با نقش «مشترک» ساخته و وارد می‌شود.
  */
 defined('ABSPATH') || exit;
 
@@ -42,9 +42,8 @@ function smr_google_verify($cred) {
     $cid = smr_google_client_id();
     if (!$cid) throw new RuntimeException('ورود با گوگل هنوز راه‌اندازی نشده است.', 503);
     if (!is_string($cred) || strlen($cred) > 4096 || !preg_match('/^[\w-]+\.[\w-]+\.[\w-]+$/', $cred)) throw new RuntimeException('اطلاعات ورود نامعتبر است.', 400);
-    try { smr_vpn_prepare(); } catch (Throwable $e) { /* بدون VPN هم امتحان می‌کنیم */ }
     $r = wp_remote_get('https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($cred), ['timeout' => 15]);
-    if (is_wp_error($r)) throw new RuntimeException('ارتباط سرور با گوگل برقرار نشد. اگر سرور در ایران است، VPN را در تنظیمات سامیران فعال کنید.', 502);
+    if (is_wp_error($r)) throw new RuntimeException('ارتباط سرور با گوگل برقرار نشد. اگر سرور در ایران است، «پل Cloudflare» را در تنظیمات دستیار هوشمند راه بیندازید.', 502);
     $c = json_decode((string) wp_remote_retrieve_body($r), true);
     $bad = new RuntimeException('ورود با گوگل تأیید نشد. دوباره امتحان کنید.', 401);
     if (wp_remote_retrieve_response_code($r) !== 200 || !is_array($c)) throw $bad;

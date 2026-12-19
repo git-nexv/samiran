@@ -173,7 +173,7 @@ function smr_ai_page_html() {
                 <input class="regular-text" id="google_client_id" name="google_client_id" dir="ltr" value="<?php echo esc_attr(smr_google_client_id()); ?>" placeholder="xxxx.apps.googleusercontent.com">
                 <p class="description">برای «ورود با گوگل» در صفحه حساب کاربری. از Google Cloud Console → Credentials → OAuth client ID (نوع Web) بسازید و آدرس سایت را در Authorized JavaScript origins بگذارید. این شناسه عمومی است و راز نیست.</p>
             </td></tr>
-            <?php smr_vpn_fields_html(); ?>
+            <?php smr_relay_fields_html(); ?>
             <?php
             smr_field('chat_model', 'مدل گفتگو', $ai['chat_model'], ['dir' => 'ltr']);
             smr_field('fallback_models', 'مدل‌های پشتیبان گفتگو', $ai['fallback_models'], ['dir' => 'ltr', 'help' => 'با کاما جدا کنید؛ وقتی مدل اصلی شلوغ است استفاده می‌شوند.']);
@@ -201,7 +201,7 @@ function smr_ai_page_html() {
             <?php wp_nonce_field('smr_test_ai'); ?>
             <?php submit_button('آزمایش اتصال به Gemini', 'secondary', 'submit', false); ?>
         </form>
-        <?php smr_vpn_box_html(); ?>
+        <?php smr_relay_box_html(); ?>
     </div>
     <?php
 }
@@ -223,8 +223,8 @@ add_action('admin_post_smr_save_ai', function () {
     elseif (!empty($p['gemini_key'])) update_option('smr_gemini_key', trim(sanitize_text_field($p['gemini_key'])), false);
     $gcid = trim(sanitize_text_field($p['google_client_id'] ?? ''));
     update_option('smr_google_client_id', preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $gcid) ? $gcid : '');
-    $vpnErr = '';
-    try { smr_vpn_save_from_post($p); } catch (Throwable $e) { $vpnErr = $e->getMessage(); }
+    $relayErr = '';
+    try { smr_relay_save_from_post($p); } catch (Throwable $e) { $relayErr = $e->getMessage(); }
 
     $store = (array) get_option('smr_store', smr_store_defaults());
     $store['assistant'] = [
@@ -235,8 +235,8 @@ add_action('admin_post_smr_save_ai', function () {
         'policies' => smr_lines(sanitize_textarea_field($p['ai_policies'] ?? '')),
     ];
     update_option('smr_store', $store);
-    if ($vpnErr) set_transient('smr_vpn_msg', [false, 'لینک VPN ذخیره نشد: ' . $vpnErr], 120);
-    wp_safe_redirect(admin_url('admin.php?page=samiran-ai&saved=1' . ($vpnErr ? '#smr-vpn' : '')));
+    if ($relayErr) set_transient('smr_relay_msg', [false, 'آدرس پل ذخیره نشد: ' . $relayErr], 120);
+    wp_safe_redirect(admin_url('admin.php?page=samiran-ai&saved=1' . ($relayErr ? '#smr-relay-box' : '')));
     exit;
 });
 
