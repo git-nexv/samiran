@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 150 500 375" width="800" height="600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1E7DA"/><stop offset="1" stop-color="#E6D6C0"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3BC9C"/><stop offset="1" stop-color="#c2ad90"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F3EC"/><stop offset="1" stop-color="#CFC6B8"/></linearGradient>
+    <radialGradient id="shadow"><stop offset="0" stop-color="#3B2A1E" stop-opacity=".28"/><stop offset="1" stop-color="#3B2A1E" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <rect y="430" width="800" height="170" fill="url(#floor)"/>
+  <rect y="428" width="800" height="4" fill="#baa589" opacity=".5"/>
+  
+  <ellipse cx="400" cy="436" rx="300" ry="22" fill="url(#shadow)"/>
+  
+    <path d="M205 322 L222 322 L212 432 L204 432 Z" fill="#5e402b"/>
+    <path d="M578 322 L595 322 L596 432 L588 432 Z" fill="#5e402b"/>
+    <path d="M250 322 L262 322 L258 420 L252 420 Z" fill="#533826"/>
+    <path d="M538 322 L550 322 L548 420 L542 420 Z" fill="#533826"/>
+    <rect x="170" y="298" width="460" height="26" rx="8" fill="#6E4B33"/>
+    <rect x="170" y="318" width="460" height="6" rx="3" fill="#5a3e2a"/>
+    <path d="M385 298 C380 270 388 250 400 240 C412 250 420 270 415 298 Z" fill="#EFE6D6"/>
+    <path d="M400 240 C395 215 405 195 420 185" stroke="#7B7A4F" stroke-width="3" fill="none"/>
+    <ellipse cx="424" cy="186" rx="12" ry="6" fill="#7B7A4F"/>
+</svg>

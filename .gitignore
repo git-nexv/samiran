@@ -1,0 +1,7 @@
+node_modules/
+.env
+.coder/
+data/messages/
+data/orders/
+*.log
+.DS_Store

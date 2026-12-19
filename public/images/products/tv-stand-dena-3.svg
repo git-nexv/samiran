@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 150 500 375" width="800" height="600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1E7DA"/><stop offset="1" stop-color="#E6D6C0"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3BC9C"/><stop offset="1" stop-color="#c2ad90"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F3EC"/><stop offset="1" stop-color="#CFC6B8"/></linearGradient>
+    <radialGradient id="shadow"><stop offset="0" stop-color="#3B2A1E" stop-opacity=".28"/><stop offset="1" stop-color="#3B2A1E" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <rect y="430" width="800" height="170" fill="url(#floor)"/>
+  <rect y="428" width="800" height="4" fill="#baa589" opacity=".5"/>
+  
+  <ellipse cx="400" cy="436" rx="300" ry="22" fill="url(#shadow)"/>
+  
+    <rect x="270" y="150" width="260" height="150" rx="8" fill="#2E2520"/>
+    <rect x="278" y="158" width="244" height="134" rx="4" fill="#3E342D"/>
+    <rect x="150" y="320" width="500" height="88" rx="10" fill="#C49A6C"/>
+    <rect x="164" y="332" width="150" height="64" rx="6" fill="#c9a278"/><rect x="229" y="360" width="20" height="5" rx="2" fill="#896c4c"/><rect x="324" y="332" width="150" height="64" rx="6" fill="#c9a278"/><rect x="389" y="360" width="20" height="5" rx="2" fill="#896c4c"/><rect x="484" y="332" width="150" height="64" rx="6" fill="#c9a278"/><rect x="549" y="360" width="20" height="5" rx="2" fill="#896c4c"/>
+    <rect x="166" y="406" width="12" height="28" fill="#937451"/>
+    <rect x="622" y="406" width="12" height="28" fill="#937451"/>
+    <rect x="560" y="290" width="40" height="30" rx="4" fill="#7B7A4F"/>
+</svg>
