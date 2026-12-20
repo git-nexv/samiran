@@ -1157,3 +1157,5 @@ html.lang-en .ticker__btn{text-align:left;}
 .section__head--center{text-align:center;justify-content:center;}
 .section__head--center .eyebrow::before{display:none;}
 .account .card-form>h2{display:flex;align-items:center;gap:10px;}.account .card-form>h2 .icon{width:24px;height:24px;color:var(--caramel);}
+
+.site-logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; background: #fff; box-shadow: 0 6px 18px -8px rgba(58,35,24,.45), 0 0 0 1px rgba(58,35,24,.08); }

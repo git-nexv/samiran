@@ -68,7 +68,8 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="ro
 <meta name="twitter:title" content="${esc(o.title)}">
 <meta name="twitter:description" content="${esc(o.description)}">
 <meta name="twitter:image" content="${esc(ogImage)}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/vazirmatn-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/noto-naskh-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -175,7 +176,7 @@ function footer(store) {
   return `<footer class="site-footer">
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
-      <a class="site-footer__logo" href="/"><span class="island__logo" aria-hidden="true">س</span>${esc(store.fullName)}</a>
+      <a class="site-footer__logo" href="/"><img class="site-logo" src="/images/logo.png" alt="" width="56" height="56" loading="lazy">${esc(store.fullName)}</a>
       <p>${esc(store.tagline)}</p>
       <div class="site-footer__social">
         ${store.social?.instagram ? `<a href="${esc(store.social.instagram)}" target="_blank" rel="noopener" aria-label="اینستاگرام">${icon('instagram')}</a>` : ''}

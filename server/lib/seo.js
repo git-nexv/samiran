@@ -15,7 +15,7 @@ export function organizationSchema(store) {
     alternateName: store.name,
     description: store.description,
     url: absUrl('/'),
-    logo: absUrl('/favicon.svg'),
+    logo: absUrl('/images/logo.png'),
     image: absUrl('/images/og-image.jpg'),
     telephone: store.phoneIntl || store.phone,
     email: store.email,

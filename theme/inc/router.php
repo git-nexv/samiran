@@ -178,7 +178,7 @@ function smr_manifest() {
     echo wp_json_encode([
         'name' => $s['fullName'], 'short_name' => $s['name'], 'lang' => 'fa', 'dir' => 'rtl', 'start_url' => smr_url('/'),
         'display' => 'standalone', 'background_color' => '#F6EFE4', 'theme_color' => '#F6EFE4',
-        'icons' => [['src' => smr_asset('/favicon.svg'), 'sizes' => 'any', 'type' => 'image/svg+xml']],
+        'icons' => [['src' => smr_asset('/images/logo.png'), 'sizes' => '512x512', 'type' => 'image/png'], ['src' => smr_asset('/images/apple-touch-icon.png'), 'sizes' => '180x180', 'type' => 'image/png']],
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }

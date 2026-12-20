@@ -57,7 +57,8 @@ function smr_layout($o) {
 <meta name="twitter:title" content="' . $e($title) . '">
 <meta name="twitter:description" content="' . $e($desc) . '">
 <meta name="twitter:image" content="' . $e($ogImage) . '">
-<link rel="icon" href="' . $e(smr_asset('/favicon.svg')) . '" type="image/svg+xml">
+<link rel="icon" href="' . $e(smr_asset('/images/favicon-64.png')) . '" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="' . $e(smr_asset('/images/apple-touch-icon.png')) . '">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="' . $e(smr_asset('/fonts/vazirmatn-arabic-400-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="' . $e(smr_asset('/fonts/noto-naskh-arabic-arabic-700-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>
@@ -174,7 +175,7 @@ function smr_footer($s) {
     return '<footer class="site-footer">
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
-      <a class="site-footer__logo" href="/"><span class="island__logo" aria-hidden="true">س</span>' . $e($s['fullName']) . '</a>
+      <a class="site-footer__logo" href="/"><img class="site-logo" src="' . $e(smr_asset('/images/logo.png')) . '" alt="" width="56" height="56" loading="lazy">' . $e($s['fullName']) . '</a>
       <p>' . $e($s['tagline'] ?? '') . '</p>
       <div class="site-footer__social">' . $social . '</div>
     </div>

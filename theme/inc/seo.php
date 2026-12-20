@@ -13,7 +13,7 @@ function smr_schema_org($s) {
     return [
         '@context' => 'https://schema.org', '@type' => 'FurnitureStore', '@id' => smr_url('/#organization'),
         'name' => $s['fullName'] ?: $s['name'], 'alternateName' => $s['name'], 'description' => $s['description'],
-        'url' => smr_url('/'), 'logo' => smr_asset('/favicon.svg'), 'image' => smr_asset('/images/og-image.jpg'),
+        'url' => smr_url('/'), 'logo' => smr_asset('/images/logo.png'), 'image' => smr_asset('/images/og-image.jpg'),
         'telephone' => $s['phoneIntl'] ?: $s['phone'], 'email' => $s['email'], 'priceRange' => '$$', 'currenciesAccepted' => 'IRR',
         'address' => [
             '@type' => 'PostalAddress', 'streetAddress' => $s['address']['full'], 'addressLocality' => $s['address']['city'],

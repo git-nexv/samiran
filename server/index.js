@@ -127,7 +127,7 @@ ${urls.map(u => `  <url>
     res.type('application/manifest+json').json({
       name: store.fullName, short_name: store.name, lang: 'fa', dir: 'rtl', start_url: '/',
       display: 'standalone', background_color: '#F6EFE4', theme_color: '#F6EFE4',
-      icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+      icons: [{ src: '/images/logo.png', sizes: '512x512', type: 'image/png' }, { src: '/images/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     });
   });
 
