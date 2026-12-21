@@ -1,296 +1,17 @@
 /**
- * AI assistant page:
- *  1) "Try it in my home": upload a room photo → /api/try-on → AI image with the chosen product
- *  2) Chat with the store advisor → /api/chat
+ * AI assistant page — one chat for everything:
+ *  - text questions → /api/chat
+ *  - "+" attaches a room photo; the assistant asks which product to place and shows the
+ *    AI image (/api/try-on) right inside the conversation.
  * The Gemini API key never reaches the browser; everything goes through our server.
  */
 import * as cart from './lib/cart.js';
-import { getData, findProduct, escapeHtml, formatPrice, faNum } from './lib/catalog.js';
+import { getData, findProduct, escapeHtml, formatPrice, faNum, categoryName } from './lib/catalog.js';
 import { toast, postJson } from './lib/ui.js';
 
-const { products } = getData();
-
-/* ================= Tabs ================= */
-const tabs = [...document.querySelectorAll('[role=tab]')];
-function selectTab(tab, { focus = false, updateHash = true } = {}) {
-  tabs.forEach(t => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-  });
-  if (focus) tab.focus();
-  if (updateHash) history.replaceState(null, '', `${location.pathname}${location.search}#${tab.getAttribute('aria-controls')}`);
-}
-tabs.forEach((tab, i) => {
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', e => {
-    // RTL: ArrowLeft moves to the next tab.
-    const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
-    if (step) { e.preventDefault(); selectTab(tabs[(i + step + tabs.length) % tabs.length], { focus: true }); }
-    if (e.key === 'Home') { e.preventDefault(); selectTab(tabs[0], { focus: true }); }
-    if (e.key === 'End') { e.preventDefault(); selectTab(tabs[tabs.length - 1], { focus: true }); }
-  });
-});
-const fromHash = () => {
-  const t = tabs.find(x => `#${x.getAttribute('aria-controls')}` === location.hash);
-  if (t) selectTab(t, { updateHash: false });
-};
-fromHash();
-window.addEventListener('hashchange', fromHash);
-// Links like <a href="/assistant#chat"> on this same page.
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[href$="#chat"], a[href$="#try-on"]');
-  if (a && new URL(a.href).pathname === location.pathname) setTimeout(fromHash);
-});
-
-/* ================= AI availability ================= */
-let aiReady = true;
-fetch('/api/health').then(r => r.json()).then(d => {
-  aiReady = Boolean(d.ai);
-  if (!aiReady) {
-    const note = 'دستیار هوشمند هنوز راه‌اندازی نشده است (کلید API تنظیم نشده). لطفاً بعداً امتحان کنید یا با فروشگاه تماس بگیرید.';
-    document.getElementById('tryon-msg').textContent = note;
-    document.getElementById('tryon-msg').classList.add('is-error');
-  }
-}).catch(() => {});
-
-/* ================= Try-on ================= */
-const form = document.getElementById('tryon-form');
-if (form) initTryOn();
-
-function initTryOn() {
-  const maxBytes = Number(form.dataset.maxBytes) || 8 * 1024 * 1024;
-  const maxMb = Math.round(maxBytes / 1024 / 1024);
-  const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
-
-  const fileInput = document.getElementById('tryon-file');
-  const dropzone = document.getElementById('dropzone');
-  const preview = document.getElementById('tryon-preview');
-  const bar = document.getElementById('dropzone-bar');
-  const fileName = document.getElementById('file-name');
-  const msg = document.getElementById('tryon-msg');
-  const catSelect = document.getElementById('tryon-cat');
-  const picker = document.getElementById('product-picker');
-  const colorsBox = document.getElementById('tryon-colors');
-  const colorsList = colorsBox.querySelector('.swatches__list');
-  const colorLabel = colorsBox.querySelector('[data-color-label]');
-  const submitBtn = document.getElementById('tryon-submit');
-
-  const result = document.getElementById('tryon-result');
-  const loading = document.getElementById('tryon-loading');
-  const loadingText = document.getElementById('tryon-loading-text');
-  const output = document.getElementById('tryon-output');
-  const before = document.getElementById('result-before');
-  const after = document.getElementById('result-after');
-  const caption = document.getElementById('result-caption');
-  const quota = document.getElementById('tryon-quota');
-  const note = document.getElementById('result-note');
-  const download = document.getElementById('result-download');
-
-  let photo = null;          // File/Blob actually sent to the server
-  let photoUrl = null;       // object URL for previews
-  let lastResult = null;     // {slug, color}
-  let busy = false;
-
-  const setMsg = (text, type = 'error') => {
-    msg.textContent = text;
-    msg.className = `form-msg${text ? ` is-${type}` : ''}`;
-  };
-
-  /* ---- upload ---- */
-  async function setFile(file) {
-    setMsg('');
-    if (!file) return;
-    if (!ALLOWED.includes(file.type)) {
-      setMsg('فقط عکس با فرمت JPG، PNG یا WebP پذیرفته می‌شود.');
-      fileInput.value = '';
-      return;
-    }
-    if (file.size > maxBytes) {
-      setMsg(`حجم عکس بیشتر از ${maxMb.toLocaleString('fa-IR')} مگابایت است. لطفاً عکس کوچک‌تری انتخاب کنید.`);
-      fileInput.value = '';
-      return;
-    }
-    const prepared = await downscale(file).catch(() => null);
-    if (prepared === null) {
-      setMsg('این فایل قابل خواندن نیست. لطفاً عکس دیگری انتخاب کنید.');
-      fileInput.value = '';
-      return;
-    }
-    photo = prepared;
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = URL.createObjectURL(photo);
-    preview.src = photoUrl;
-    preview.hidden = false;
-    dropzone.classList.add('has-file');
-    fileName.textContent = file.name;
-    bar.hidden = false;
-  }
-
-  /**
-   * Resize large photos in the browser (max 1600px) before upload: faster upload,
-   * fixes phone orientation and strips EXIF metadata such as GPS location.
-   */
-  async function downscale(file) {
-    if (!('createImageBitmap' in window)) return file;
-    const bmp = await createImageBitmap(file);
-    const MAX = 1600;
-    const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size < 1.5 * 1024 * 1024) { bmp.close?.(); return file; }
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    bmp.close?.();
-    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.9));
-    if (!blob) return file;
-    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
-  }
-
-  function clearFile() {
-    photo = null;
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = null;
-    fileInput.value = '';
-    preview.removeAttribute('src');
-    preview.hidden = true;
-    dropzone.classList.remove('has-file');
-    bar.hidden = true;
-  }
-
-  fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
-  document.getElementById('file-clear').addEventListener('click', () => { clearFile(); fileInput.focus(); });
-  ['dragenter', 'dragover'].forEach(t => dropzone.addEventListener(t, e => { e.preventDefault(); dropzone.classList.add('is-dragover'); }));
-  ['dragleave', 'drop'].forEach(t => dropzone.addEventListener(t, e => { e.preventDefault(); dropzone.classList.remove('is-dragover'); }));
-  dropzone.addEventListener('drop', e => setFile(e.dataTransfer?.files?.[0]));
-
-  /* ---- product & colours ---- */
-  const selectedSlug = () => picker.querySelector('input[name=product]:checked')?.value || '';
-  const selectedColor = () => colorsList.querySelector('input:checked')?.value || '';
-
-  function renderColors(preferred) {
-    const p = findProduct(selectedSlug());
-    const colors = p?.colors || [];
-    colorsBox.hidden = !colors.length;
-    const pick = colors.find(c => c.name === preferred)?.name || colors[0]?.name || '';
-    colorsList.innerHTML = colors.map(c => `<label class="swatch" style="--c:${escapeHtml(c.hex)}">
-      <input type="radio" name="color" value="${escapeHtml(c.name)}"${c.name === pick ? ' checked' : ''}>
-      <span class="swatch__dot" aria-hidden="true"></span><span class="visually-hidden">${escapeHtml(c.name)}</span></label>`).join('');
-    colorLabel.textContent = pick;
-  }
-
-  picker.addEventListener('change', e => { if (e.target.name === 'product') renderColors(); });
-  colorsList.addEventListener('change', () => { colorLabel.textContent = selectedColor(); });
-  catSelect.addEventListener('change', () => {
-    const c = catSelect.value;
-    picker.querySelectorAll('.picker__item').forEach(item => { item.hidden = Boolean(c) && item.dataset.category !== c; });
-    // If the selected product is now hidden, select the first visible one.
-    const checked = picker.querySelector('input:checked');
-    if (!checked || checked.closest('.picker__item').hidden) {
-      const first = picker.querySelector('.picker__item:not([hidden]) input');
-      if (first) { first.checked = true; renderColors(); }
-    }
-  });
-
-  // Pre-select from ?product=…&color=… (links from product pages)
-  const checkedItem = picker.querySelector('input:checked');
-  if (checkedItem) {
-    renderColors(form.dataset.color);
-    if (new URLSearchParams(location.search).has('product')) {
-      requestAnimationFrame(() => checkedItem.closest('.picker__item').scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-    }
-  }
-
-  /* ---- generate ---- */
-  const LOADING_STEPS = ['در حال بررسی عکس اتاق شما…', 'در حال پیدا کردن بهترین جا…', 'در حال چیدن محصول در اتاق…', 'در حال هماهنگ کردن نور و سایه…'];
-
-  async function generate() {
-    if (busy) return;
-    setMsg('');
-    if (!photo) {
-      setMsg('لطفاً ابتدا عکس اتاق خود را انتخاب کنید.');
-      fileInput.focus();
-      return;
-    }
-    const slug = selectedSlug();
-    if (!slug) {
-      setMsg('لطفاً یک محصول انتخاب کنید.');
-      return;
-    }
-    const fd = new FormData();
-    fd.append('photo', photo, photo.name || 'room.jpg');
-    fd.append('product', slug);
-    fd.append('color', selectedColor());
-    fd.append('position', form.elements.position.value);
-    fd.append('notes', form.elements.notes.value);
-
-    busy = true;
-    submitBtn.disabled = true;
-    submitBtn.setAttribute('aria-busy', 'true');
-    result.hidden = false;
-    loading.hidden = false;
-    output.hidden = true;
-    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    let step = 0;
-    loadingText.textContent = LOADING_STEPS[0];
-    const timer = setInterval(() => { step = (step + 1) % LOADING_STEPS.length; loadingText.textContent = LOADING_STEPS[step]; }, 4000);
-
-    try {
-      const res = await fetch('/api/try-on', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.image) throw new Error(data.error || 'ساخت تصویر ناموفق بود. لطفاً دوباره تلاش کنید.');
-      before.src = photoUrl;
-      after.src = data.image;
-      const p = findProduct(data.product.slug);
-      caption.textContent = `بعد — ${data.product.name}${data.color ? ` (${data.color})` : ''}`;
-      after.alt = `اتاق شما با ${data.product.name}${data.color ? ` به رنگ ${data.color}` : ''}`;
-      note.textContent = data.note || '';
-      if (Number.isInteger(data.remaining)) {
-        quota.textContent = data.remaining > 0
-          ? `امروز ${faNum(data.remaining)} تصویر دیگر می‌توانید بسازید.`
-          : 'سهمیه امروز شما برای ساخت تصویر تمام شد؛ فردا دوباره امتحان کنید.';
-      }
-      const ext = (data.image.match(/^data:image\/(\w+)/)?.[1] || 'png').replace('jpeg', 'jpg');
-      download.href = data.image;
-      download.download = `samiran-${data.product.slug}.${ext}`;
-      lastResult = { slug: data.product.slug, color: data.color, inStock: p?.inStock !== false };
-      document.getElementById('result-cart').disabled = !lastResult.inStock;
-      loading.hidden = true;
-      output.hidden = false;
-      document.getElementById('result-title').focus?.();
-    } catch (err) {
-      result.hidden = !lastResult; // keep a previous result visible if there was one
-      loading.hidden = true;
-      if (lastResult) output.hidden = false;
-      setMsg(err.message || 'خطایی رخ داد.');
-      msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } finally {
-      clearInterval(timer);
-      busy = false;
-      submitBtn.disabled = false;
-      submitBtn.removeAttribute('aria-busy');
-    }
-  }
-
-  form.addEventListener('submit', e => { e.preventDefault(); generate(); });
-  document.getElementById('result-retry').addEventListener('click', generate);
-  document.getElementById('result-change').addEventListener('click', () => {
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    picker.querySelector('input:checked')?.focus({ preventScroll: true });
-  });
-  document.getElementById('result-cart').addEventListener('click', () => {
-    if (!lastResult) return;
-    const p = findProduct(lastResult.slug);
-    if (!p?.inStock) { toast('این محصول فعلاً ناموجود است.', { type: 'error' }); return; }
-    cart.add(lastResult.slug, lastResult.color);
-    toast(`«${p.name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } });
-  });
-}
-
-/* ================= Chat ================= */
-const chatForm = document.getElementById('chat-form');
-if (chatForm) initChat();
+const { products, categories } = getData();
+const root = document.getElementById('chat');
+if (root) init();
 
 /** Minimal, safe Markdown: escape everything first, then allow **bold**, lists and internal links. */
 function renderMarkdown(text) {
@@ -301,22 +22,55 @@ function renderMarkdown(text) {
   return blocks.map(block => {
     const lines = block.split('\n').filter(l => l.trim());
     if (lines.length && lines.every(l => /^\s*([-*•]|\d+[.)])\s+/.test(l))) {
-      const ordered = /^\s*\d/.test(lines[0]);
-      const tag = ordered ? 'ol' : 'ul';
+      const tag = /^\s*\d/.test(lines[0]) ? 'ol' : 'ul';
       return `<${tag}>${lines.map(l => `<li>${inline(l.replace(/^\s*([-*•]|\d+[.)])\s+/, ''))}</li>`).join('')}</${tag}>`;
     }
     return `<p>${lines.map(l => inline(l.replace(/^#+\s*/, ''))).join('<br>')}</p>`;
   }).join('');
 }
 
-function initChat() {
+/**
+ * Resize large photos in the browser (max 1600px) before upload: faster upload,
+ * fixes phone orientation and strips EXIF metadata such as GPS location.
+ */
+async function downscale(file) {
+  if (!('createImageBitmap' in window)) return file;
+  const bmp = await createImageBitmap(file);
+  const MAX = 1600;
+  const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  if (scale === 1 && file.size < 1.5 * 1024 * 1024) { bmp.close?.(); return file; }
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close?.();
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.9));
+  if (!blob) return file;
+  return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+}
+
+function init() {
   const log = document.getElementById('chat-log');
+  const form = document.getElementById('chat-form');
   const input = document.getElementById('chat-input');
-  const sendBtn = chatForm.querySelector('.chat__send');
-  const history = []; // [{role:'user'|'model', text}]
-  let busy = false;
+  const sendBtn = form.querySelector('.chat__send');
+  const fileInput = document.getElementById('chat-file');
+  const attachBtn = document.getElementById('chat-attach');
+  const preview = document.getElementById('attach-preview');
+  const previewImg = document.getElementById('attach-img');
+  const maxBytes = Number(root.dataset.maxBytes) || 8 * 1024 * 1024;
+  const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
   const avatar = log.querySelector('.msg__avatar')?.innerHTML || '';
 
+  const history = [];        // [{role:'user'|'model', text}]
+  let pending = null;        // photo waiting in the composer {file, url}
+  let room = null;           // last sent room photo {file, url}
+  let preProduct = findProduct(root.dataset.product || '');
+  let preColor = root.dataset.color || '';
+  let busy = false;
+
+  /* ---------- helpers ---------- */
+  const scrollDown = () => { log.scrollTop = log.scrollHeight; };
   const addMsg = (role, html, extra = '') => {
     const el = document.createElement('div');
     el.className = `msg msg--${role}${extra}`;
@@ -324,9 +78,15 @@ function initChat() {
       ? `<div class="msg__bubble">${html}</div>`
       : `<span class="msg__avatar" aria-hidden="true">${avatar}</span><div class="msg__bubble">${html}</div>`;
     log.append(el);
-    log.scrollTop = log.scrollHeight;
+    scrollDown();
+    el.querySelectorAll('img').forEach(img => img.addEventListener('load', scrollDown, { once: true }));
     return el;
   };
+  const botError = text => addMsg('bot', `<p>${escapeHtml(text)}</p>`, ' msg--error');
+  const typing = (label = '') => addMsg('bot', `<span class="typing" aria-label="در حال نوشتن"><i></i><i></i><i></i></span>${label ? `<span class="typing__label">${escapeHtml(label)}</span>` : ''}`);
+  const setBusy = on => { busy = on; sendBtn.disabled = on; root.classList.toggle('is-busy', on); };
+  const autosize = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
+  const updateSend = () => { form.classList.toggle('has-content', Boolean(input.value.trim() || pending)); };
 
   /** Mini product cards for products mentioned by name in the answer. */
   const productCards = text => {
@@ -337,46 +97,194 @@ function initChat() {
       <span><strong>${escapeHtml(p.name)}</strong>${escapeHtml(formatPrice(p.price))}</span></a>`).join('')}</div>`;
   };
 
-  const autosize = () => {
-    input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
-  };
+  /* ---------- AI availability ---------- */
+  fetch('/api/health').then(r => r.json()).then(d => {
+    if (!d.ai) botError('دستیار هوشمند هنوز راه‌اندازی نشده است (کلید API تنظیم نشده). لطفاً بعداً امتحان کنید یا با فروشگاه تماس بگیرید.');
+  }).catch(() => {});
 
+  /* ---------- photo attach ---------- */
+  const openPicker = () => fileInput.click();
+  attachBtn.addEventListener('click', openPicker);
+
+  async function attach(file) {
+    fileInput.value = '';
+    if (!file) return;
+    if (!ALLOWED.includes(file.type)) return botError('فقط عکس با فرمت JPG، PNG یا WebP پذیرفته می‌شود.');
+    if (file.size > maxBytes) return botError(`حجم عکس بیشتر از ${faNum(Math.round(maxBytes / 1048576))} مگابایت است. لطفاً عکس کوچک‌تری انتخاب کنید.`);
+    const prepared = await downscale(file).catch(() => null);
+    if (!prepared) return botError('این فایل قابل خواندن نیست. لطفاً عکس دیگری انتخاب کنید.');
+    if (pending && pending !== room) URL.revokeObjectURL(pending.url);
+    pending = { file: prepared, url: URL.createObjectURL(prepared) };
+    previewImg.src = pending.url;
+    preview.hidden = false;
+    form.classList.add('has-photo');
+    input.placeholder = 'توضیح بدهید (اختیاری)، مثلاً: مبل را کنار پنجره بگذار';
+    updateSend();
+    input.focus();
+  }
+  function clearPending() {
+    if (pending && pending !== room) URL.revokeObjectURL(pending.url);
+    pending = null;
+    preview.hidden = true;
+    previewImg.removeAttribute('src');
+    form.classList.remove('has-photo');
+    input.placeholder = 'سؤالتان را بنویسید…';
+    updateSend();
+  }
+  fileInput.addEventListener('change', () => attach(fileInput.files[0]));
+  document.getElementById('attach-remove').addEventListener('click', () => { clearPending(); input.focus(); });
+  ['dragenter', 'dragover'].forEach(t => root.addEventListener(t, e => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); root.classList.add('is-dragover'); } }));
+  ['dragleave', 'drop'].forEach(t => root.addEventListener(t, e => { e.preventDefault(); root.classList.remove('is-dragover'); }));
+  root.addEventListener('drop', e => attach(e.dataTransfer?.files?.[0]));
+  input.addEventListener('paste', e => {
+    const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
+    if (f) { e.preventDefault(); attach(f); }
+  });
+
+  /* ---------- product picker inside the chat ---------- */
+  function askProduct(notes, suggested) {
+    const cats = categories.filter(c => products.some(p => p.category === c.slug));
+    const el = addMsg('bot', `<p>عالی! کدام محصول را در اتاقتان بچینم؟</p>
+      <div class="pick" data-pick>
+        <div class="pick__cats">${['', ...cats.map(c => c.slug)].map((c, i) => `<button type="button" class="chip${i ? '' : ' is-on'}" data-cat="${escapeHtml(c)}">${escapeHtml(c ? categoryName(c) : 'همه')}</button>`).join('')}</div>
+        <div class="pick__list">${products.map(p => `<button type="button" class="pick__item${suggested?.slug === p.slug ? ' is-on' : ''}" data-slug="${escapeHtml(p.slug)}" data-category="${escapeHtml(p.category)}">
+          <img src="${escapeHtml(p.image)}" alt="" width="120" height="90" loading="lazy"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(formatPrice(p.price))}</span></button>`).join('')}</div>
+        <div class="pick__opts" hidden></div>
+      </div>`);
+    const box = el.querySelector('[data-pick]');
+    const opts = box.querySelector('.pick__opts');
+    const showOpts = p => {
+      box.querySelectorAll('.pick__item').forEach(b => b.classList.toggle('is-on', b.dataset.slug === p.slug));
+      const colors = p.colors || [];
+      const pick = colors.find(c => c.name === preColor)?.name || colors[0]?.name || '';
+      opts.hidden = false;
+      opts.innerHTML = `${colors.length ? `<div class="pick__colors" role="radiogroup" aria-label="رنگ">${colors.map(c => `<button type="button" class="swatch-btn${c.name === pick ? ' is-on' : ''}" style="--c:${escapeHtml(c.hex)}" data-color="${escapeHtml(c.name)}" aria-label="${escapeHtml(c.name)}" title="${escapeHtml(c.name)}"></button>`).join('')}<span class="pick__color-name">${escapeHtml(pick)}</span></div>` : ''}
+        <button type="button" class="btn btn--primary btn--sm" data-go>بچین در اتاق من</button>`;
+      opts.dataset.slug = p.slug;
+      opts.dataset.color = pick;
+      scrollDown();
+    };
+    box.addEventListener('click', e => {
+      const cat = e.target.closest('[data-cat]');
+      if (cat) {
+        box.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('is-on', b === cat));
+        box.querySelectorAll('.pick__item').forEach(b => { b.hidden = Boolean(cat.dataset.cat) && b.dataset.category !== cat.dataset.cat; });
+        return;
+      }
+      const item = e.target.closest('.pick__item');
+      if (item) return showOpts(findProduct(item.dataset.slug));
+      const sw = e.target.closest('[data-color]');
+      if (sw && sw.classList.contains('swatch-btn')) {
+        opts.dataset.color = sw.dataset.color;
+        opts.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('is-on', b === sw));
+        opts.querySelector('.pick__color-name').textContent = sw.dataset.color;
+        return;
+      }
+      if (e.target.closest('[data-go]') && !busy) tryOn(opts.dataset.slug, opts.dataset.color, notes);
+    });
+    if (suggested) showOpts(suggested);
+  }
+
+  /* ---------- try-on ---------- */
+  const STEPS = ['در حال بررسی عکس اتاق شما…', 'در حال پیدا کردن بهترین جا…', 'در حال چیدن محصول در اتاق…', 'در حال هماهنگ کردن نور و سایه…'];
+  async function tryOn(slug, color, notes = '') {
+    if (!room || !slug || busy) return;
+    const p = findProduct(slug);
+    setBusy(true);
+    const t = typing(STEPS[0]);
+    let s = 0;
+    const timer = setInterval(() => { s = (s + 1) % STEPS.length; const l = t.querySelector('.typing__label'); if (l) l.textContent = STEPS[s]; }, 4000);
+    const fd = new FormData();
+    fd.append('photo', room.file, room.file.name || 'room.jpg');
+    fd.append('product', slug);
+    fd.append('color', color || '');
+    fd.append('position', 'auto');
+    fd.append('notes', notes.slice(0, 300));
+    try {
+      const res = await fetch('/api/try-on', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.image) throw new Error(data.error || 'ساخت تصویر ناموفق بود. لطفاً دوباره تلاش کنید.');
+      t.remove();
+      const name = data.product?.name || p?.name || '';
+      const ext = (data.image.match(/^data:image\/(\w+)/)?.[1] || 'png').replace('jpeg', 'jpg');
+      const left = Number.isInteger(data.remaining)
+        ? (data.remaining > 0 ? `امروز ${faNum(data.remaining)} تصویر دیگر می‌توانید بسازید.` : 'سهمیه امروز شما برای ساخت تصویر تمام شد.') : '';
+      const el = addMsg('bot', `<p>این هم <strong>${escapeHtml(name)}</strong>${data.color ? ` به رنگ ${escapeHtml(data.color)}` : ''} در اتاق شما:</p>
+        <a class="msg__image" href="${data.image}" target="_blank" rel="noopener"><img src="${data.image}" alt="اتاق شما با ${escapeHtml(name)}"></a>
+        ${data.note ? `<p class="muted small">${escapeHtml(data.note)}</p>` : ''}
+        <div class="msg__actions">
+          ${p?.inStock !== false ? `<button type="button" class="btn btn--primary btn--sm" data-act="cart">افزودن به سبد</button>` : ''}
+          <button type="button" class="btn btn--ghost btn--sm" data-act="other">محصول دیگر</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-act="retry">دوباره بساز</button>
+          <a class="btn btn--ghost btn--sm" href="${data.image}" download="samiran-${escapeHtml(slug)}.${ext}">دانلود</a>
+        </div>
+        <p class="muted small">${left ? escapeHtml(left) + ' ' : ''}تصویر با هوش مصنوعی ساخته شده و ممکن است با ابعاد و رنگ واقعی کمی فرق کند.</p>`);
+      el.addEventListener('click', e => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'cart') { cart.add(slug, data.color || color); toast(`«${name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } }); }
+        if (act === 'other' && !busy) askProduct(notes);
+        if (act === 'retry' && !busy) tryOn(slug, color, notes);
+      });
+      history.push({ role: 'model', text: `(برای مشتری تصویری از ${name}${data.color ? ` به رنگ ${data.color}` : ''} در اتاقش ساخته شد.)` });
+    } catch (err) {
+      t.remove();
+      botError(err.message || 'خطایی رخ داد.');
+    } finally {
+      clearInterval(timer);
+      setBusy(false);
+    }
+  }
+
+  /* ---------- send ---------- */
   async function send(text) {
     text = text.trim();
-    if (!text || busy) return;
-    busy = true;
-    sendBtn.disabled = true;
+    if (busy || (!text && !pending)) return;
+    if (pending) {
+      room = pending;
+      pending = null;
+      addMsg('user', `<img class="msg__photo" src="${room.url}" alt="عکس اتاق من">${text ? `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>` : ''}`, ' msg--photo');
+      preview.hidden = true; form.classList.remove('has-photo');
+      input.placeholder = 'سؤالتان را بنویسید…';
+      input.value = ''; autosize(); updateSend();
+      const named = products.find(p => text.includes(p.name)) || preProduct;
+      preProduct = null;
+      askProduct(text, named);
+      return;
+    }
+    setBusy(true);
     addMsg('user', escapeHtml(text).replace(/\n/g, '<br>'));
     history.push({ role: 'user', text });
-    input.value = '';
-    autosize();
-    const typing = addMsg('bot', '<span class="typing" aria-label="در حال نوشتن"><i></i><i></i><i></i></span>');
-
+    input.value = ''; autosize(); updateSend();
+    const t = typing();
     const { ok, data } = await postJson('/api/chat', { messages: history.slice(-20) });
-    typing.remove();
+    t.remove();
     if (ok && data.reply) {
       history.push({ role: 'model', text: data.reply });
       addMsg('bot', renderMarkdown(data.reply) + productCards(data.reply));
     } else {
-      history.pop(); // let the user resend the same question
-      addMsg('bot', `<p>${escapeHtml(data.error || 'پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.')}</p>`, ' msg--error');
-      input.value = text;
-      autosize();
+      history.pop();
+      botError(data.error || 'پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.');
+      input.value = text; autosize(); updateSend();
     }
-    busy = false;
-    sendBtn.disabled = false;
+    setBusy(false);
     input.focus();
   }
 
-  chatForm.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
+  form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
   input.addEventListener('keydown', e => {
     // Enter sends, Shift+Enter adds a new line (ignore while composing with an IME).
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
   });
-  input.addEventListener('input', autosize);
+  input.addEventListener('input', () => { autosize(); updateSend(); });
   document.getElementById('chat-suggest')?.addEventListener('click', e => {
+    if (e.target.closest('[data-attach]')) return openPicker();
     const chip = e.target.closest('[data-suggest]');
     if (chip) send(chip.dataset.suggest);
   });
+
+  // Coming from a product page ("امتحان در خانه من"): invite the photo for that product.
+  if (preProduct) {
+    addMsg('bot', `<p>برای دیدن <strong>${escapeHtml(preProduct.name)}</strong> در خانه‌تان، با دکمه <b>+</b> عکس اتاق را بفرستید.</p>`);
+  }
+  if (/^#(try-on|chat)$/.test(location.hash) || preProduct) requestAnimationFrame(() => root.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }

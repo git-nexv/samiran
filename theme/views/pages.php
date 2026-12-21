@@ -617,109 +617,39 @@ function smr_page_assistant($q) {
     }
     $pos = implode('', array_map(fn($x) => '<option value="' . $x['value'] . '"' . ($x['value'] === 'auto' ? ' selected' : '') . '>' . $e($x['label']) . '</option>', smr_positions()));
     $maxMbFa = smr_fa_num($maxMb);
+    $preSlug = $e($want !== '' && $pre && $pre['slug'] === $want ? $want : '');
 
     $content = <<<HTML
 $head
 <section class="container assistant" aria-label="دستیار هوشمند">
-  <div class="tabs" role="tablist" aria-label="بخش‌های دستیار">
-    <button class="tabs__tab" role="tab" id="tab-try-on" aria-controls="try-on" aria-selected="true" tabindex="0" type="button">{$i('image')}<span>امتحان در خانه من</span></button>
-    <button class="tabs__tab" role="tab" id="tab-chat" aria-controls="chat" aria-selected="false" tabindex="-1" type="button">{$i('chat')}<span>گفتگو با مشاور</span></button>
-  </div>
-
-  <div class="tabs__panel" role="tabpanel" id="try-on" aria-labelledby="tab-try-on" tabindex="0">
-    <form class="studio" id="tryon-form" novalidate data-max-bytes="$maxBytes" data-color="$color">
-      <div class="studio__col">
-        <h2 class="studio__step"><span>۱</span>عکس اتاقتان را بارگذاری کنید</h2>
-        <label class="dropzone" id="dropzone" for="tryon-file">
-          <input class="visually-hidden" type="file" id="tryon-file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="upload-hint privacy-note">
-          <span class="dropzone__empty">
-            <span class="dropzone__icon">{$i('upload')}</span>
-            <strong>عکس را اینجا رها کنید یا کلیک کنید</strong>
-            <span id="upload-hint">JPG، PNG یا WebP — حداکثر $maxMbFa مگابایت</span>
-          </span>
-          <img class="dropzone__preview" id="tryon-preview" alt="پیش‌نمایش عکس اتاق شما" hidden>
-        </label>
-        <div class="dropzone__bar" id="dropzone-bar" hidden>
-          <span id="file-name" class="dropzone__name"></span>
-          <button type="button" class="btn btn--ghost btn--sm" id="file-clear">{$i('trash')}<span>حذف عکس</span></button>
-        </div>
-        <p class="privacy" id="privacy-note">{$i('shield')}<span><strong>حریم خصوصی:</strong> عکس شما فقط برای ساخت همین تصویر به سرویس هوش مصنوعی Gemini ارسال می‌شود و روی سرور ما ذخیره نمی‌شود. لطفاً از عکس‌هایی که چهره افراد یا اطلاعات شخصی در آن‌هاست استفاده نکنید.</span></p>
+  <div class="chat" id="chat" data-max-bytes="{$maxBytes}" data-product="{$preSlug}" data-color="{$color}">
+    <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-label="گفتگو با دستیار">
+      <div class="msg msg--bot">
+        <span class="msg__avatar" aria-hidden="true">{$i('sparkles')}</span>
+        <div class="msg__bubble"><p>سلام! من دستیار سامیران هستم 🌿 درباره انتخاب مبل، تخت، رنگ و چیدمان سؤال بپرسید.</p><p>می‌خواهید محصول را <strong>داخل خانه خودتان</strong> ببینید؟ با دکمه <b>+</b> کنار جای نوشتن، عکس اتاقتان را بفرستید تا برایتان بچینم.</p></div>
       </div>
-
-      <div class="studio__col">
-        <h2 class="studio__step"><span>۲</span>محصول و جزئیات را انتخاب کنید</h2>
-        <div class="field">
-          <label for="tryon-cat">دسته‌بندی</label>
-          <select id="tryon-cat"><option value="">همه</option>$catOpts</select>
-        </div>
-        <fieldset class="picker" aria-describedby="picker-hint">
-          <legend>محصول</legend>
-          <p id="picker-hint" class="visually-hidden">یکی از محصولات را انتخاب کنید.</p>
-          <div class="picker__list" id="product-picker">$picker</div>
-        </fieldset>
-        <fieldset class="swatches" id="tryon-colors">
-          <legend>رنگ: <span data-color-label></span></legend>
-          <div class="swatches__list"></div>
-        </fieldset>
-        <div class="field">
-          <label for="tryon-position">موقعیت قرارگیری</label>
-          <select id="tryon-position" name="position">$pos</select>
-        </div>
-        <div class="field">
-          <label for="tryon-notes">توضیح اضافه (اختیاری)</label>
-          <textarea id="tryon-notes" name="notes" rows="2" maxlength="300" placeholder="مثلاً: مبل را کمی دورتر از پنجره بگذار"></textarea>
-        </div>
-        <button class="btn btn--primary btn--lg btn--block" type="submit" id="tryon-submit">{$i('sparkles')}<span>بچین در اتاق من</span></button>
-        <p class="form-msg" id="tryon-msg" role="alert" aria-live="assertive"></p>
-        <p class="tryon-quota" id="tryon-quota" aria-live="polite">هر نفر روزانه تا $daily تصویر می‌تواند بسازد.</p>
-      </div>
-    </form>
-
-    <section class="result" id="tryon-result" aria-labelledby="result-title" hidden>
-      <h2 class="studio__step" id="result-title" tabindex="-1"><span>۳</span>نتیجه</h2>
-      <div class="result__loading" id="tryon-loading" hidden>
-        <span class="spinner" aria-hidden="true"></span>
-        <p id="tryon-loading-text">در حال چیدن محصول در اتاق شما…</p>
-        <p class="muted">این کار معمولاً ۱۰ تا ۳۰ ثانیه طول می‌کشد.</p>
-      </div>
-      <div class="result__body" id="tryon-output" hidden>
-        <div class="compare">
-          <figure><img id="result-before" alt="عکس اصلی اتاق شما" width="800" height="600"><figcaption>قبل</figcaption></figure>
-          <figure><img id="result-after" alt="اتاق شما با محصول انتخاب‌شده" width="800" height="600"><figcaption id="result-caption">بعد</figcaption></figure>
-        </div>
-        <p class="muted result__note" id="result-note"></p>
-        <div class="result__actions">
-          <a class="btn btn--ghost" id="result-download" download="samiran-room.png">{$i('download')}<span>دانلود تصویر</span></a>
-          <button class="btn btn--ghost" type="button" id="result-retry">{$i('refresh')}<span>دوباره بساز</span></button>
-          <button class="btn btn--ghost" type="button" id="result-change">{$i('sofa')}<span>تغییر محصول، رنگ یا موقعیت</span></button>
-          <button class="btn btn--primary" type="button" id="result-cart">{$i('cart')}<span>افزودن به سبد</span></button>
-        </div>
-        <p class="muted small">تصویر ساخته‌شده توسط هوش مصنوعی است و ممکن است با ابعاد و رنگ واقعی کمی تفاوت داشته باشد.</p>
-      </div>
-    </section>
-  </div>
-
-  <div class="tabs__panel" role="tabpanel" id="chat" aria-labelledby="tab-chat" tabindex="0" hidden>
-    <div class="chat">
-      <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-label="گفتگو با دستیار">
-        <div class="msg msg--bot">
-          <span class="msg__avatar" aria-hidden="true">{$i('sparkles')}</span>
-          <div class="msg__bubble"><p>سلام! من دستیار سامیران هستم 🌿 درباره انتخاب مبل، تخت، رنگ‌ها و چیدمان خانه کمکتان می‌کنم. اندازه اتاق، سبک دلخواه و بودجه‌تان را بگویید تا بهترین گزینه‌ها را پیشنهاد بدهم.</p></div>
-        </div>
-      </div>
-      <div class="chat__suggest" id="chat-suggest">
-        <button type="button" class="chip" data-suggest="برای نشیمن ۲۰ متری چه مبلی پیشنهاد می‌کنی؟">نشیمن ۲۰ متری</button>
-        <button type="button" class="chip" data-suggest="یک تخت دونفره با جای وسایل می‌خواهم. کدام را پیشنهاد می‌دهی؟">تخت با باکس</button>
-        <button type="button" class="chip" data-suggest="با بودجه ۵۰ میلیون تومان چه چیزهایی برای پذیرایی بخرم؟">بودجه ۵۰ میلیون</button>
-        <button type="button" class="chip" data-suggest="کدام رنگ مبل با دیوار کرم و کف پارکت قهوه‌ای هماهنگ است؟">هماهنگی رنگ</button>
-      </div>
-      <form class="chat__form" id="chat-form">
-        <label for="chat-input" class="visually-hidden">پیام شما</label>
-        <textarea id="chat-input" rows="1" maxlength="1000" placeholder="سؤالتان را بنویسید…" required></textarea>
-        <button class="btn btn--primary chat__send" type="submit" aria-label="ارسال پیام">{$i('send')}</button>
-      </form>
-      <p class="muted small chat__hint">پاسخ‌ها توسط هوش مصنوعی تولید می‌شوند؛ برای اطلاعات قطعی قیمت و موجودی با فروشگاه تماس بگیرید.</p>
     </div>
+    <div class="chat__suggest" id="chat-suggest">
+      <button type="button" class="chip chip--accent" data-attach>{$i('image')}<span>امتحان در خانه من</span></button>
+      <button type="button" class="chip" data-suggest="برای نشیمن ۲۰ متری چه مبلی پیشنهاد می‌کنی؟">نشیمن ۲۰ متری</button>
+      <button type="button" class="chip" data-suggest="یک تخت دونفره با جای وسایل می‌خواهم. کدام را پیشنهاد می‌دهی؟">تخت با باکس</button>
+      <button type="button" class="chip" data-suggest="با بودجه ۵۰ میلیون تومان چه چیزهایی برای پذیرایی بخرم؟">بودجه ۵۰ میلیون</button>
+      <button type="button" class="chip" data-suggest="کدام رنگ مبل با دیوار کرم و کف پارکت قهوه‌ای هماهنگ است؟">هماهنگی رنگ</button>
+    </div>
+    <form class="chat__form" id="chat-form">
+      <button class="chat__send" type="submit" aria-label="ارسال پیام">{$i('send')}</button>
+      <div class="chat__field">
+        <div class="chat__attach-preview" id="attach-preview" hidden>
+          <img id="attach-img" alt="عکس اتاق شما" width="52" height="52">
+          <button type="button" class="chat__attach-remove" id="attach-remove" aria-label="حذف عکس">{$i('close')}</button>
+        </div>
+        <label for="chat-input" class="visually-hidden">پیام شما</label>
+        <textarea id="chat-input" rows="1" maxlength="1000" placeholder="سؤالتان را بنویسید…"></textarea>
+      </div>
+      <button type="button" class="chat__attach" id="chat-attach" aria-label="افزودن عکس اتاق" title="افزودن عکس اتاق">{$i('plus')}</button>
+      <input class="visually-hidden" type="file" id="chat-file" accept="image/jpeg,image/png,image/webp" tabindex="-1">
+    </form>
+    <p class="muted small chat__hint">پاسخ‌ها و تصویرها با هوش مصنوعی ساخته می‌شوند و عکس شما ذخیره نمی‌شود. برای قیمت و موجودی قطعی با فروشگاه تماس بگیرید.</p>
   </div>
 </section>
 HTML;
