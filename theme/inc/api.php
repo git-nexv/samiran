@@ -16,6 +16,7 @@ function smr_api_send($status, $data) {
 function smr_api_ai_error(SMR_AI_Error $e) {
     if ($e->detail) error_log('[samiran ai] ' . $e->status . ' ' . $e->detail);
     $msg = $e->getMessage();
+    set_transient('smr_ai_last_error', ['msg' => $msg, 'detail' => mb_substr((string) $e->detail, 0, 400), 'status' => $e->status, 'at' => time()], WEEK_IN_SECONDS);
     // فقط مدیر سایت جزئیات فنی را می‌بیند تا عیب‌یابی راحت باشد.
     if ($e->detail && current_user_can('manage_options')) $msg .= ' [برای مدیر: ' . mb_substr($e->detail, 0, 300) . ']';
     smr_api_send($e->status, ['error' => $msg]);

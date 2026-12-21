@@ -137,6 +137,23 @@ function smr_relay_save_from_post($p) {
     update_option('smr_relay_url', rtrim($relay, '/'), false);
 }
 
+/** آزمایش واقعی: همان مسیر چت سایت (پرامپت کامل، مدل چت و مدل‌های جایگزین). */
+add_action('admin_post_smr_chat_test', function () {
+    if (!current_user_can('manage_options')) wp_die('دسترسی غیرمجاز.');
+    check_admin_referer('smr_chat_test');
+    @set_time_limit(120);
+    $t = microtime(true);
+    try {
+        $reply = smr_gemini_chat(smr_chat_system_prompt(smr_get_store(), smr_get_catalog()), [['role' => 'user', 'text' => 'سلام، در یک جمله بگو چه محصولاتی دارید؟']]);
+        delete_transient('smr_ai_last_error');
+        smr_relay_back('چت سایت کار می‌کند (' . round(microtime(true) - $t, 1) . ' ثانیه). پاسخ: ' . mb_substr($reply, 0, 160), true);
+    } catch (SMR_AI_Error $e) {
+        smr_relay_back('چت سایت کار نکرد (' . round(microtime(true) - $t, 1) . ' ثانیه): ' . $e->getMessage() . ' — جزئیات: ' . mb_substr((string) $e->detail, 0, 300), false);
+    } catch (Throwable $e) {
+        smr_relay_back('چت سایت کار نکرد: ' . $e->getMessage(), false);
+    }
+});
+
 add_action('admin_post_smr_relay_test', function () {
     if (!current_user_can('manage_options')) wp_die('دسترسی غیرمجاز.');
     check_admin_referer('smr_relay_test');
@@ -177,6 +194,16 @@ function smr_relay_box_html() {
             <button class="button button-primary">آزمایش پل و Gemini</button>
         </form>
         <?php endif; ?>
+        <?php $le = get_transient('smr_ai_last_error'); if (is_array($le)): ?>
+            <p><b>آخرین خطای چت سایت:</b> <?php echo $dot(false) . esc_html($le['msg'] . ($le['detail'] ? ' — ' . $le['detail'] : '') . ' — ' . human_time_diff($le['at']) . ' پیش'); ?></p>
+        <?php endif; ?>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:8px">
+            <input type="hidden" name="action" value="smr_chat_test">
+            <?php wp_nonce_field('smr_chat_test'); ?>
+            <button class="button">آزمایش واقعی چت سایت</button>
+            <span class="description">همان درخواستی که مشتری می‌فرستد؛ اگر خطا بدهد، علت دقیق را نشان می‌دهد.</span>
+        </form>
+        <?php if ($url): ?><p class="description">اگر هاست سایت خارج از ایران است، به پل نیازی نیست: فیلد «آدرس پل» را خالی کنید و ذخیره کنید.</p><?php endif; ?>
         <details id="smr-relay" <?php echo smr_relay_url() ? '' : 'open'; ?> style="margin-top:16px;padding:14px 16px;border-radius:12px;background:#f6f7f7">
             <summary style="cursor:pointer;font-weight:600">راهنمای ساخت پل (حدود ۵ دقیقه)</summary>
             <ol style="line-height:2">

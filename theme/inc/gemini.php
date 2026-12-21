@@ -74,7 +74,7 @@ function smr_gemini_chat($system, $messages) {
     $json = null;
     foreach ($models as $i => $model) {
         try {
-            $json = smr_gemini_call($model, $body, 40);
+            $json = smr_gemini_call($model, $body, 60);
             break;
         } catch (SMR_AI_Error $e) {
             if (!$e->retryable || $i === count($models) - 1) throw $e;
