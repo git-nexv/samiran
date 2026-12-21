@@ -18,7 +18,7 @@ function smr_api_ai_error(SMR_AI_Error $e) {
     $msg = $e->getMessage();
     set_transient('smr_ai_last_error', ['msg' => $msg, 'detail' => mb_substr((string) $e->detail, 0, 400), 'status' => $e->status, 'at' => time()], WEEK_IN_SECONDS);
     // فقط مدیر سایت جزئیات فنی را می‌بیند تا عیب‌یابی راحت باشد.
-    if ($e->detail && current_user_can('manage_options')) $msg .= ' [برای مدیر: ' . mb_substr($e->detail, 0, 300) . ']';
+    if ($e->detail && current_user_can('manage_options')) $msg .= ' [برای مدیر: ' . mb_substr(strtok($e->detail, "\n"), 0, 140) . ']';
     smr_api_send($e->status, ['error' => $msg]);
 }
 
@@ -56,6 +56,7 @@ function smr_api_dispatch($route) {
         while ($messages && $messages[0]['role'] !== 'user') array_shift($messages);
         if (!$messages || end($messages)['role'] !== 'user') smr_api_send(400, ['error' => 'لطفاً پیام خود را بنویسید.']);
         try {
+            @set_time_limit(100);
             $reply = smr_gemini_chat(smr_chat_system_prompt(smr_get_store(), smr_get_catalog()), $messages);
             smr_api_send(200, ['reply' => $reply]);
         } catch (SMR_AI_Error $e) {

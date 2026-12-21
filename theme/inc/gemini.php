@@ -86,10 +86,10 @@ function smr_gemini_chat($system, $messages) {
             $fast = $body;
             $fast['generationConfig']['thinkingConfig'] = smr_gemini_fast_thinking($model);
             try {
-                $json = smr_gemini_call($model, $fast, 60);
+                $json = smr_gemini_call($model, $fast, 20);
             } catch (SMR_AI_Error $e) {
                 if ($e->status !== 400 || !preg_match('/think/i', (string) $e->detail)) throw $e;
-                $json = smr_gemini_call($model, $body, 60); // مدلی که این تنظیم را نمی‌پذیرد
+                $json = smr_gemini_call($model, $body, 20); // مدلی که این تنظیم را نمی‌پذیرد
             }
             break;
         } catch (SMR_AI_Error $e) {

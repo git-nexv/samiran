@@ -9,9 +9,18 @@ defined('ABSPATH') || exit;
 function smr_ai_settings() {
     $o = get_option('smr_ai', []);
     $o = is_array($o) ? $o : [];
+    // یک‌بار: مدل‌های قدیمی پیش‌فرض (سهمیه رایگان ۲۰ پیام در روز) با زنجیره سریع‌تر و پرسهمیه‌تر عوض می‌شوند.
+    if (!get_option('smr_ai_models_v2')) {
+        if (($o['chat_model'] ?? 'gemini-flash-latest') === 'gemini-flash-latest') {
+            $o['chat_model'] = 'gemini-flash-lite-latest';
+            $o['fallback_models'] = 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash-lite';
+            update_option('smr_ai', $o);
+        }
+        update_option('smr_ai_models_v2', 1, false);
+    }
     return [
-        'chat_model' => $o['chat_model'] ?? 'gemini-flash-latest',
-        'fallback_models' => $o['fallback_models'] ?? 'gemini-flash-lite-latest,gemini-3.8-flash',
+        'chat_model' => $o['chat_model'] ?? 'gemini-flash-lite-latest',
+        'fallback_models' => $o['fallback_models'] ?? 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash-lite',
         'image_model' => $o['image_model'] ?? 'gemini-3.1-flash-lite-image',
         'tryon_daily' => isset($o['tryon_daily']) ? (int) $o['tryon_daily'] : 10,
         'ai_rate' => isset($o['ai_rate']) ? (int) $o['ai_rate'] : 20,
@@ -212,7 +221,7 @@ add_action('admin_post_smr_save_ai', function () {
     $p = wp_unslash($_POST);
     $model = fn($k, $def) => preg_replace('/[^A-Za-z0-9._\-,\s]/', '', (string) ($p[$k] ?? '')) ?: $def;
     update_option('smr_ai', [
-        'chat_model' => trim($model('chat_model', 'gemini-flash-latest')),
+        'chat_model' => trim($model('chat_model', 'gemini-flash-lite-latest')),
         'fallback_models' => trim($model('fallback_models', '')),
         'image_model' => trim($model('image_model', 'gemini-3.1-flash-lite-image')),
         'tryon_daily' => max(0, (int) ($p['tryon_daily'] ?? 10)),

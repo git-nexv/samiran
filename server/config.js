@@ -25,11 +25,11 @@ export const config = {
   publicDir: path.join(root, 'public'),
   gemini: {
     apiKey: (process.env.GEMINI_API_KEY || '').trim(),
-    chatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-flash-latest',
+    chatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-flash-lite-latest',
     // backup chat models, used only when the main one is overloaded (comma separated)
-    chatFallbackModels: (process.env.GEMINI_CHAT_FALLBACK_MODELS ?? 'gemini-flash-lite-latest,gemini-3.8-flash')
+    chatFallbackModels: (process.env.GEMINI_CHAT_FALLBACK_MODELS ?? 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash-lite')
       .split(',').map(s => s.trim()).filter(Boolean),
-    chatTimeoutMs: 40_000,
+    chatTimeoutMs: 20_000,
     imageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-lite-image',
     apiBase: (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
     timeoutMs: 90_000,
