@@ -43,9 +43,9 @@ function smr_gemini_call($model, $body, $timeout = 90) {
         if (preg_match('/location is not supported|FAILED_PRECONDITION/i', $msg)) throw new SMR_AI_Error('سرویس Gemini از محل سرور در دسترس نیست. سرور باید خارج از مناطق محدودشده میزبانی شود.', 503, $msg);
         if ($code === 429 && preg_match('/limit: 0\b/', $msg)) {
             error_log("[samiran gemini] مدل $model روی پلن رایگان سهمیه ندارد. در Google AI Studio حساب پرداخت (Billing) را فعال کنید.");
-            throw new SMR_AI_Error('این قابلیت فعلاً در دسترس نیست. لطفاً بعداً دوباره سر بزنید یا با فروشگاه تماس بگیرید.', 503, $msg);
+            throw new SMR_AI_Error('این قابلیت فعلاً در دسترس نیست. لطفاً بعداً دوباره سر بزنید یا با فروشگاه تماس بگیرید.', 503, $msg, true);
         }
-        if ($code === 429) throw new SMR_AI_Error('ظرفیت دستیار هوشمند موقتاً پر شده است. چند دقیقه دیگر دوباره امتحان کنید.', 429, $msg);
+        if ($code === 429) throw new SMR_AI_Error('ظرفیت دستیار هوشمند موقتاً پر شده است. چند دقیقه دیگر دوباره امتحان کنید.', 429, $msg, true);
         if ($code === 404) throw new SMR_AI_Error('مدل هوش مصنوعی تنظیم‌شده پیدا نشد. مدیر سایت باید نام مدل را در «سامیران ← دستیار هوشمند» بررسی کند.', 503, $msg);
         if ($code === 400) throw new SMR_AI_Error('درخواست توسط سرویس هوش مصنوعی پذیرفته نشد. اگر عکس فرستاده‌اید، عکس دیگری امتحان کنید.', 400, $msg);
         if ($code === 503 || $code === 500) throw new SMR_AI_Error('سرویس هوش مصنوعی در این لحظه شلوغ است. لطفاً چند لحظه دیگر دوباره امتحان کنید.', 503, $msg, true);
@@ -63,6 +63,11 @@ function smr_gemini_parts($json) {
 }
 
 /** @param array $messages [['role'=>'user'|'model','text'=>...]] */
+function smr_gemini_fast_thinking($model) {
+    if (preg_match('/2\.5/', $model)) return ['thinkingBudget' => str_contains($model, 'pro') ? 128 : 0];
+    return ['thinkingLevel' => str_contains($model, 'lite') ? 'minimal' : 'low'];
+}
+
 function smr_gemini_chat($system, $messages) {
     $ai = smr_ai_settings();
     $body = [
@@ -72,11 +77,23 @@ function smr_gemini_chat($system, $messages) {
     ];
     $models = array_values(array_unique(array_filter(array_map('trim', array_merge([$ai['chat_model']], explode(',', $ai['fallback_models']))))));
     $json = null;
+    // مدلی که سهمیه‌اش تمام شده، تا ۳۰ دقیقه کنار گذاشته می‌شود تا هر پیام منتظر خطای آن نماند.
+    $ready = array_values(array_filter($models, fn($m) => !get_transient('smr_ai_cool_' . md5($m))));
+    if ($ready) $models = $ready;
     foreach ($models as $i => $model) {
         try {
-            $json = smr_gemini_call($model, $body, 60);
+            // فکر کردن (thinking) مدل را کم می‌کنیم تا جواب چند برابر سریع‌تر برسد.
+            $fast = $body;
+            $fast['generationConfig']['thinkingConfig'] = smr_gemini_fast_thinking($model);
+            try {
+                $json = smr_gemini_call($model, $fast, 60);
+            } catch (SMR_AI_Error $e) {
+                if ($e->status !== 400 || !preg_match('/think/i', (string) $e->detail)) throw $e;
+                $json = smr_gemini_call($model, $body, 60); // مدلی که این تنظیم را نمی‌پذیرد
+            }
             break;
         } catch (SMR_AI_Error $e) {
+            if ($e->status === 429 || ($e->status === 503 && preg_match('/limit: 0\b|quota/i', (string) $e->detail))) set_transient('smr_ai_cool_' . md5($model), 1, 30 * MINUTE_IN_SECONDS);
             if (!$e->retryable || $i === count($models) - 1) throw $e;
             error_log("[samiran gemini] $model busy → trying " . $models[$i + 1]);
         }

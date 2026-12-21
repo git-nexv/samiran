@@ -55,9 +55,9 @@ async function callGemini(model, body, timeoutMs = config.gemini.timeoutMs) {
     if (res.status === 429 && /limit: 0\b/.test(msg)) {
       // Free-tier projects get zero quota for some models (e.g. image generation): it never resets by waiting.
       console.error(`[gemini] مدل ${model} روی پلن رایگان سهمیه ندارد. در Google AI Studio حساب پرداخت (Billing) را فعال کنید.`);
-      throw new AiError('این قابلیت فعلاً در دسترس نیست. لطفاً بعداً دوباره سر بزنید یا با فروشگاه تماس بگیرید.', 503, msg);
+      throw new AiError('این قابلیت فعلاً در دسترس نیست. لطفاً بعداً دوباره سر بزنید یا با فروشگاه تماس بگیرید.', 503, msg, true);
     }
-    if (res.status === 429) throw new AiError('ظرفیت دستیار هوشمند موقتاً پر شده است. چند دقیقه دیگر دوباره امتحان کنید.', 429, msg);
+    if (res.status === 429) throw new AiError('ظرفیت دستیار هوشمند موقتاً پر شده است. چند دقیقه دیگر دوباره امتحان کنید.', 429, msg, true);
     if (res.status === 404) throw new AiError('مدل هوش مصنوعی تنظیم‌شده پیدا نشد. مدیر سایت باید نام مدل را در فایل .env بررسی کند.', 503, msg);
     if (res.status === 400) throw new AiError('درخواست توسط سرویس هوش مصنوعی پذیرفته نشد. اگر عکس فرستاده‌اید، عکس دیگری امتحان کنید.', 400, msg);
     if (res.status === 503 || res.status === 500) {
@@ -79,6 +79,13 @@ const partsOf = json => json?.candidates?.[0]?.content?.parts || [];
  * @param {string} systemPrompt
  * @param {{role:'user'|'model', text:string}[]} messages already validated, starts with user, ends with user
  */
+const cooldown = new Map();
+
+export function fastThinking(model) {
+  if (/2\.5/.test(model)) return { thinkingBudget: model.includes('pro') ? 128 : 0 };
+  return { thinkingLevel: model.includes('lite') ? 'minimal' : 'low' };
+}
+
 export async function chat(systemPrompt, messages) {
   const body = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -87,12 +94,23 @@ export async function chat(systemPrompt, messages) {
   };
   // When Google reports overload or times out, try the backup models before giving up.
   const models = [...new Set([config.gemini.chatModel, ...config.gemini.chatFallbackModels])];
+  // A model whose quota ran out is skipped for 30 minutes so every message doesn't wait for its error.
+  const ready = models.filter(m => !(cooldown.get(m) > Date.now()));
+  if (ready.length) models.splice(0, models.length, ...ready);
   let json;
   for (let i = 0; i < models.length; i++) {
     try {
-      json = await callGemini(models[i], body, config.gemini.chatTimeoutMs);
+      // Less "thinking" makes replies several times faster; retry plain if a model rejects it.
+      const fast = { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: fastThinking(models[i]) } };
+      try {
+        json = await callGemini(models[i], fast, config.gemini.chatTimeoutMs);
+      } catch (err) {
+        if (!(err instanceof AiError) || err.status !== 400 || !/think/i.test(String(err.detail))) throw err;
+        json = await callGemini(models[i], body, config.gemini.chatTimeoutMs);
+      }
       break;
     } catch (err) {
+      if (err instanceof AiError && (err.status === 429 || /limit: 0\b|quota/i.test(String(err.detail)))) cooldown.set(models[i], Date.now() + 30 * 60e3);
       if (!(err instanceof AiError) || !err.retryable || i === models.length - 1) throw err;
       console.warn(`[gemini] ${models[i]} busy → trying ${models[i + 1]}`);
     }
