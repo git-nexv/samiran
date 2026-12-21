@@ -45,6 +45,10 @@ function smr_layout($o) {
 <link rel="canonical" href="' . $e($canonical) . '">
 ' . (!empty($o['noindex']) ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">') . '
 <meta name="theme-color" content="#F6EFE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سامیران">
 <meta property="og:site_name" content="' . $e($s['fullName']) . '">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:type" content="' . $e($o['ogType'] ?? 'website') . '">

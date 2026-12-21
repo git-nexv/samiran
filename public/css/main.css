@@ -336,7 +336,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .nexv-dock{
   --dock-h:64px; --dock-gap:10px; --dspring:cubic-bezier(.3,1.35,.5,1);
   position:fixed; z-index:90; left:50%;
-  bottom:calc(12px + env(safe-area-inset-bottom));
+  bottom:max(12px, calc(env(safe-area-inset-bottom) - 14px));
   width:min(560px, calc(100vw - 20px));
   transform:translate(-50%, var(--kb, 0px));
   display:flex; align-items:center; gap:var(--dock-gap);
@@ -455,7 +455,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .nexv-dock.searching .dock-close{width:var(--dock-h); margin-left:0; opacity:1; transform:scale(1); pointer-events:auto;}
 .dock-close:active .icon, .dock-mini:active .icon{transform:scale(.88);}
 @media (max-width:520px){
-  .nexv-dock{--dock-h:58px; --dock-gap:8px; width:calc(100vw - 20px); bottom:calc(10px + env(safe-area-inset-bottom));}
+  .nexv-dock{--dock-h:58px; --dock-gap:8px; width:calc(100vw - 20px); bottom:max(10px, calc(env(safe-area-inset-bottom) - 16px));}
   .dock-item{font-size:10px;}
   .dock-item .icon{width:22px; height:22px;}
   .nexv-dock.searching{--dock-h:50px;}
@@ -1159,3 +1159,7 @@ html.lang-en .ticker__btn{text-align:left;}
 .account .card-form>h2{display:flex;align-items:center;gap:10px;}.account .card-form>h2 .icon{width:24px;height:24px;color:var(--caramel);}
 
 .site-logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; background: #fff; box-shadow: 0 6px 18px -8px rgba(58,35,24,.45), 0 0 0 1px rgba(58,35,24,.08); }
+
+/* نسخه نصبی (PWA): پس‌زمینه یکدست زیر نوار وضعیت و تا لبه پایین */
+html { background: var(--cream); min-height: 100%; }
+@media (display-mode: standalone) { body { min-height: 100vh; min-height: 100dvh; } }
