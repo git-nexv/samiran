@@ -105,7 +105,6 @@ function smr_ticker($s) {
     $items = [
         smr_icon('pin') . '<span>' . $e($s['address']['full']) . '</span>',
         smr_icon('clock') . '<span>' . $hours . '</span>',
-        smr_icon('phone') . '<span dir="ltr">' . $e(smr_fa_digits($s['phone'])) . '</span>',
     ];
     $run = implode('', array_map(fn($i) => '<span class="ticker__item">' . $i . '</span>', $items));
     return '<div class="ticker">

@@ -212,3 +212,17 @@ function smr_apply_filters($products, $f, $categories) {
     usort($list, $cmp);
     return array_map(fn($x) => $x['p'], $list);
 }
+
+/* یک‌بار: نشانی و تلفن تازه فروشگاه (۱۴۰۵) را روی تنظیمات ذخیره‌شده قبلی می‌نشاند. */
+add_action('init', function () {
+    if (get_option('smr_contact_v2')) return;
+    $saved = get_option('smr_store');
+    if (is_array($saved)) {
+        $d = smr_store_defaults();
+        foreach (['phone', 'phoneIntl', 'mobile', 'mapUrl', 'neshanUrl'] as $k) $saved[$k] = $d[$k];
+        $saved['address'] = array_replace((array) ($saved['address'] ?? []), $d['address']);
+        $saved['social'] = array_replace((array) ($saved['social'] ?? []), ['whatsapp' => $d['social']['whatsapp']]);
+        update_option('smr_store', $saved);
+    }
+    update_option('smr_contact_v2', 1, false);
+});

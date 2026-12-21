@@ -114,7 +114,6 @@ function ticker(store) {
   const items = [
     `${icon('pin')}<span>${esc(store.address.full)}</span>`,
     `${icon('clock')}<span>${store.hours.map(h => `${esc(h.days)}: ${esc(h.time)}`).join(' — ')}</span>`,
-    `${icon('phone')}<span dir="ltr">${esc(faDigits(store.phone))}</span>`,
   ];
   const run = items.map(i => `<span class="ticker__item">${i}</span>`).join('');
   return `<div class="ticker">

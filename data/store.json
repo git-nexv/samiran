@@ -3,22 +3,22 @@
   "fullName": "سامیران | SAMIRAN",
   "tagline": "خانه‌ای گرم، با مبلمانی که سال‌ها همراهتان می‌ماند",
   "description": "گالری سامیران؛ فروش آنلاین مبل راحتی، تخت‌خواب، میز، صندلی و دکوراسیون با طراحی کلاسیک گرم و مینیمال، ساخت ایران با ضمانت کیفیت.",
-  "phone": "021-12345678",
-  "phoneIntl": "+982112345678",
-  "mobile": "0912-000-0000",
+  "phone": "0910-165-0015",
+  "phoneIntl": "+989101650015",
+  "mobile": "0910-165-0015",
   "email": "info@samiran.example",
   "address": {
-    "full": "تهران، خیابان ولیعصر، بالاتر از پارک ساعی، کوچه نمونه، پلاک ۱۲، گالری سامیران",
-    "short": "تهران، خیابان ولیعصر، پلاک ۱۲",
+    "full": "تهران، کیلومتر ۱۵ جاده خاوران، منطقه صنعتی خاتون‌آباد",
+    "short": "کیلومتر ۱۵ جاده خاوران، خاتون‌آباد",
     "city": "تهران",
     "region": "تهران",
-    "postalCode": "1234567890",
+    "postalCode": "",
     "country": "IR",
-    "lat": 35.7577,
-    "lng": 51.4096
+    "lat": 35.5635,
+    "lng": 51.6035
   },
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=35.7577,51.4096",
-  "neshanUrl": "https://neshan.org/maps/@35.7577,51.4096,16z",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B4%D9%87%D8%B1%DA%A9%20%D8%B5%D9%86%D8%B9%D8%AA%DB%8C%20%D8%AE%D8%A7%D8%AA%D9%88%D9%86%20%D8%A2%D8%A8%D8%A7%D8%AF%20%D8%AC%D8%A7%D8%AF%D9%87%20%D8%AE%D8%A7%D9%88%D8%B1%D8%A7%D9%86%20%D8%AA%D9%87%D8%B1%D8%A7%D9%86",
+  "neshanUrl": "",
   "hours": [
     {
       "days": "شنبه تا چهارشنبه",
@@ -40,7 +40,7 @@
   "social": {
     "instagram": "https://instagram.com/",
     "telegram": "https://t.me/",
-    "whatsapp": "https://wa.me/989120000000"
+    "whatsapp": "https://wa.me/989101650015"
   },
   "currency": "تومان",
   "freeShippingThreshold": 50000000,
