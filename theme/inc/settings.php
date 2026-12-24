@@ -1,7 +1,7 @@
 <?php
 /**
  * منوی «سامیران» در پیشخوان: تنظیمات فروشگاه، دستیار هوشمند و به‌روزرسانی قالب.
- * کلید Gemini در گزینه smr_gemini_key (بدون autoload) یا ثابت SMR_GEMINI_API_KEY در wp-config.php نگه داشته می‌شود
+ * کلید OpenAI در گزینه smr_openai_key (بدون autoload) یا ثابت SMR_OPENAI_API_KEY در wp-config.php نگه داشته می‌شود
  * و هیچ‌وقت در صفحه‌ها یا جاوااسکریپت سایت چاپ نمی‌شود.
  */
 defined('ABSPATH') || exit;
@@ -9,28 +9,29 @@ defined('ABSPATH') || exit;
 function smr_ai_settings() {
     $o = get_option('smr_ai', []);
     $o = is_array($o) ? $o : [];
-    // یک‌بار: مدل‌های قدیمی پیش‌فرض (سهمیه رایگان ۲۰ پیام در روز) با زنجیره سریع‌تر و پرسهمیه‌تر عوض می‌شوند.
-    if (!get_option('smr_ai_models_v2')) {
-        if (($o['chat_model'] ?? 'gemini-flash-latest') === 'gemini-flash-latest') {
-            $o['chat_model'] = 'gemini-flash-lite-latest';
-            $o['fallback_models'] = 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash-lite';
-            update_option('smr_ai', $o);
-        }
-        update_option('smr_ai_models_v2', 1, false);
+    // یک‌بار: جمنای کنار گذاشته شد؛ مدل‌های قدیمی جمنای با مدل‌های OpenAI عوض و کلید قدیمی پاک می‌شود.
+    if (!get_option('smr_ai_openai_v1')) {
+        foreach (['chat_model', 'fallback_models', 'image_model'] as $k) if (isset($o[$k]) && stripos((string) $o[$k], 'gemini') !== false) unset($o[$k]);
+        update_option('smr_ai', $o);
+        delete_option('smr_gemini_key');
+        delete_option('smr_ai_models_v2');
+        update_option('smr_ai_openai_v1', 1, false);
     }
+    $q = $o['image_quality'] ?? 'medium';
     return [
-        'chat_model' => $o['chat_model'] ?? 'gemini-flash-lite-latest',
-        'fallback_models' => $o['fallback_models'] ?? 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash-lite',
-        'image_model' => $o['image_model'] ?? 'gemini-3.1-flash-lite-image',
+        'chat_model' => $o['chat_model'] ?? 'gpt-4.1-mini',
+        'fallback_models' => $o['fallback_models'] ?? 'gpt-4o-mini',
+        'image_model' => $o['image_model'] ?? 'gpt-image-2',
+        'image_quality' => in_array($q, ['low', 'medium', 'high'], true) ? $q : 'medium',
         'tryon_daily' => isset($o['tryon_daily']) ? (int) $o['tryon_daily'] : 10,
         'ai_rate' => isset($o['ai_rate']) ? (int) $o['ai_rate'] : 20,
         'max_mb' => isset($o['max_mb']) ? (int) $o['max_mb'] : 8,
     ];
 }
 
-function smr_gemini_key() {
-    if (defined('SMR_GEMINI_API_KEY') && SMR_GEMINI_API_KEY) return (string) SMR_GEMINI_API_KEY;
-    return (string) get_option('smr_gemini_key', '');
+function smr_openai_key() {
+    if (defined('SMR_OPENAI_API_KEY') && SMR_OPENAI_API_KEY) return (string) SMR_OPENAI_API_KEY;
+    return (string) get_option('smr_openai_key', '');
 }
 
 add_action('admin_menu', function () {
@@ -154,11 +155,11 @@ function smr_ai_page_html() {
     $s = smr_get_store();
     $a = $s['assistant'];
     $ai = smr_ai_settings();
-    $fromConst = defined('SMR_GEMINI_API_KEY') && SMR_GEMINI_API_KEY;
-    $hasKey = smr_gemini_key() !== '';
+    $fromConst = defined('SMR_OPENAI_API_KEY') && SMR_OPENAI_API_KEY;
+    $hasKey = smr_openai_key() !== '';
     ?>
     <div class="wrap">
-        <h1>دستیار هوشمند (Gemini)</h1>
+        <h1>دستیار هوشمند (OpenAI)</h1>
         <?php smr_admin_notice_from_query(); ?>
         <?php if (!empty($_GET['test'])): $ok = $_GET['test'] === 'ok'; ?>
             <div class="notice notice-<?php echo $ok ? 'success' : 'error'; ?>"><p><?php echo esc_html($ok ? 'اتصال برقرار است. دستیار جواب داد: ' . get_transient('smr_ai_test_msg') : 'آزمایش ناموفق بود: ' . get_transient('smr_ai_test_msg')); ?></p></div>
@@ -168,13 +169,13 @@ function smr_ai_page_html() {
             <?php wp_nonce_field('smr_save_ai'); ?>
             <h2>اتصال</h2>
             <table class="form-table"><tbody>
-            <tr><th scope="row"><label for="gemini_key">کلید API جمنای</label></th><td>
+            <tr><th scope="row"><label for="openai_key">کلید API اوپن‌ای‌آی (OpenAI)</label></th><td>
                 <?php if ($fromConst): ?>
-                    <p>کلید در <code>wp-config.php</code> (ثابت <code>SMR_GEMINI_API_KEY</code>) تعریف شده است.</p>
+                    <p>کلید در <code>wp-config.php</code> (ثابت <code>SMR_OPENAI_API_KEY</code>) تعریف شده است.</p>
                 <?php else: ?>
-                    <input class="regular-text" type="password" id="gemini_key" name="gemini_key" value="" placeholder="<?php echo $hasKey ? '•••••••• (ذخیره شده — برای تغییر، کلید تازه را وارد کنید)' : 'کلید را اینجا وارد کنید'; ?>" autocomplete="new-password" dir="ltr">
-                    <?php if ($hasKey): ?><label style="margin-inline-start:12px"><input type="checkbox" name="gemini_key_delete" value="1"> حذف کلید</label><?php endif; ?>
-                    <p class="description">کلید فقط روی سرور نگه داشته می‌شود و هرگز به مرورگر بازدیدکننده نمی‌رسد. دریافت از <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>.</p>
+                    <input class="regular-text" type="password" id="openai_key" name="openai_key" value="" placeholder="<?php echo $hasKey ? '•••••••• (ذخیره شده — برای تغییر، کلید تازه را وارد کنید)' : 'کلید را اینجا وارد کنید'; ?>" autocomplete="new-password" dir="ltr">
+                    <?php if ($hasKey): ?><label style="margin-inline-start:12px"><input type="checkbox" name="openai_key_delete" value="1"> حذف کلید</label><?php endif; ?>
+                    <p class="description">کلید فقط روی سرور نگه داشته می‌شود و هرگز به مرورگر بازدیدکننده نمی‌رسد. دریافت از <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a> — برای کار کردن، حساب باید اعتبار (Billing → Add credit) داشته باشد.</p>
                 <?php endif; ?>
                 <p><b>وضعیت:</b> <?php echo $hasKey ? '✅ کلید تنظیم شده' : '⚠️ کلید تنظیم نشده — دستیار غیرفعال است'; ?></p>
             </td></tr>
@@ -185,8 +186,14 @@ function smr_ai_page_html() {
             <?php smr_relay_fields_html(); ?>
             <?php
             smr_field('chat_model', 'مدل گفتگو', $ai['chat_model'], ['dir' => 'ltr']);
-            smr_field('fallback_models', 'مدل‌های پشتیبان گفتگو', $ai['fallback_models'], ['dir' => 'ltr', 'help' => 'با کاما جدا کنید؛ وقتی مدل اصلی شلوغ است استفاده می‌شوند.']);
-            smr_field('image_model', 'مدل ساخت تصویر', $ai['image_model'], ['dir' => 'ltr', 'help' => 'ساخت تصویر روی پلن رایگان گوگل سهمیه ندارد؛ برای فعال شدن، Billing را در AI Studio روشن کنید.']);
+            smr_field('fallback_models', 'مدل‌های پشتیبان گفتگو', $ai['fallback_models'], ['dir' => 'ltr', 'help' => 'با کاما جدا کنید؛ وقتی مدل اصلی شلوغ یا در دسترس نیست استفاده می‌شوند. پیشنهاد: gpt-4.1-mini (سریع و ارزان).']);
+            smr_field('image_model', 'مدل ساخت تصویر', $ai['image_model'], ['dir' => 'ltr', 'help' => 'مثلاً gpt-image-2']);
+            ?>
+            <tr><th scope="row"><label for="image_quality">کیفیت تصویر</label></th><td>
+                <select id="image_quality" name="image_quality"><?php foreach (['low' => 'کم (ارزان‌ترین)', 'medium' => 'متوسط (پیشنهادی)', 'high' => 'بالا (گران‌تر)'] as $v => $l): ?><option value="<?php echo $v; ?>" <?php selected($ai['image_quality'], $v); ?>><?php echo $l; ?></option><?php endforeach; ?></select>
+                <p class="description">هزینه هر تصویر به کیفیت بستگی دارد.</p>
+            </td></tr>
+            <?php
             smr_field('tryon_daily', 'سقف ساخت تصویر برای هر نفر در روز', $ai['tryon_daily'], ['type' => 'number', 'dir' => 'ltr']);
             smr_field('ai_rate', 'سقف درخواست به دستیار در هر ۱۵ دقیقه', $ai['ai_rate'], ['type' => 'number', 'dir' => 'ltr']);
             smr_field('max_mb', 'حداکثر حجم عکس (مگابایت)', $ai['max_mb'], ['type' => 'number', 'dir' => 'ltr']);
@@ -208,7 +215,7 @@ function smr_ai_page_html() {
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <input type="hidden" name="action" value="smr_test_ai">
             <?php wp_nonce_field('smr_test_ai'); ?>
-            <?php submit_button('آزمایش اتصال به Gemini', 'secondary', 'submit', false); ?>
+            <?php submit_button('آزمایش اتصال به OpenAI', 'secondary', 'submit', false); ?>
         </form>
         <?php smr_relay_box_html(); ?>
     </div>
@@ -221,15 +228,16 @@ add_action('admin_post_smr_save_ai', function () {
     $p = wp_unslash($_POST);
     $model = fn($k, $def) => preg_replace('/[^A-Za-z0-9._\-,\s]/', '', (string) ($p[$k] ?? '')) ?: $def;
     update_option('smr_ai', [
-        'chat_model' => trim($model('chat_model', 'gemini-flash-lite-latest')),
+        'chat_model' => trim($model('chat_model', 'gpt-4.1-mini')),
         'fallback_models' => trim($model('fallback_models', '')),
-        'image_model' => trim($model('image_model', 'gemini-3.1-flash-lite-image')),
+        'image_model' => trim($model('image_model', 'gpt-image-2')),
+        'image_quality' => in_array($p['image_quality'] ?? '', ['low', 'medium', 'high'], true) ? $p['image_quality'] : 'medium',
         'tryon_daily' => max(0, (int) ($p['tryon_daily'] ?? 10)),
         'ai_rate' => max(1, (int) ($p['ai_rate'] ?? 20)),
         'max_mb' => min(20, max(1, (int) ($p['max_mb'] ?? 8))),
     ]);
-    if (!empty($p['gemini_key_delete'])) delete_option('smr_gemini_key');
-    elseif (!empty($p['gemini_key'])) update_option('smr_gemini_key', trim(sanitize_text_field($p['gemini_key'])), false);
+    if (!empty($p['openai_key_delete'])) delete_option('smr_openai_key');
+    elseif (!empty($p['openai_key'])) update_option('smr_openai_key', trim(sanitize_text_field($p['openai_key'])), false);
     $gcid = trim(sanitize_text_field($p['google_client_id'] ?? ''));
     update_option('smr_google_client_id', preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $gcid) ? $gcid : '');
     $relayErr = '';
@@ -253,7 +261,7 @@ add_action('admin_post_smr_test_ai', function () {
     if (!current_user_can('manage_options')) wp_die('دسترسی غیرمجاز.');
     check_admin_referer('smr_test_ai');
     try {
-        $reply = smr_gemini_chat('در یک جمله کوتاه فارسی سلام کن.', [['role' => 'user', 'text' => 'سلام']]);
+        $reply = smr_ai_chat('در یک جمله کوتاه فارسی سلام کن.', [['role' => 'user', 'text' => 'سلام']]);
         set_transient('smr_ai_test_msg', mb_substr($reply, 0, 200), 60);
         $r = 'ok';
     } catch (SMR_AI_Error $e) {

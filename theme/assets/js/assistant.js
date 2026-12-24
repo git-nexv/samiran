@@ -3,7 +3,7 @@
  *  - text questions → /api/chat
  *  - "+" attaches a room photo; the assistant asks which product to place and shows the
  *    AI image (/api/try-on) right inside the conversation.
- * The Gemini API key never reaches the browser; everything goes through our server.
+ * The OpenAI API key never reaches the browser; everything goes through our server.
  */
 import * as cart from './lib/cart.js';
 import { getData, findProduct, escapeHtml, formatPrice, faNum, categoryName } from './lib/catalog.js';

@@ -1,6 +1,6 @@
 /**
  * Central configuration, read once from environment variables (.env).
- * The Gemini key stays on the server only — it is never sent to the browser.
+ * The OpenAI key stays on the server only — it is never sent to the browser.
  */
 import 'dotenv/config';
 import crypto from 'node:crypto';
@@ -23,16 +23,18 @@ export const config = {
   // where contact messages and demo orders are saved (gitignored)
   recordsDir: process.env.RECORDS_DIR ? path.resolve(process.env.RECORDS_DIR) : path.join(root, 'data'),
   publicDir: path.join(root, 'public'),
-  gemini: {
-    apiKey: (process.env.GEMINI_API_KEY || '').trim(),
-    chatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-flash-lite-latest',
-    // backup chat models, used only when the main one is overloaded (comma separated)
-    chatFallbackModels: (process.env.GEMINI_CHAT_FALLBACK_MODELS ?? 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash-lite')
+  openai: {
+    apiKey: (process.env.OPENAI_API_KEY || '').trim(),
+    chatModel: process.env.OPENAI_CHAT_MODEL || 'gpt-4.1-mini',
+    // backup chat models, used only when the main one is busy or unavailable (comma separated)
+    chatFallbackModels: (process.env.OPENAI_CHAT_FALLBACK_MODELS ?? 'gpt-4o-mini')
       .split(',').map(s => s.trim()).filter(Boolean),
-    chatTimeoutMs: 20_000,
-    imageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-lite-image',
-    apiBase: (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
-    timeoutMs: 90_000,
+    chatTimeoutMs: 25_000,
+    imageModel: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2',
+    // low | medium | high — higher costs more per image
+    imageQuality: process.env.OPENAI_IMAGE_QUALITY || 'medium',
+    apiBase: (process.env.OPENAI_API_BASE || 'https://api.openai.com/v1').replace(/\/+$/, ''),
+    timeoutMs: 120_000,
   },
   upload: {
     maxBytes: int(process.env.MAX_UPLOAD_MB, 8) * 1024 * 1024,

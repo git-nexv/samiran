@@ -9,7 +9,7 @@ import multer from 'multer';
 import { config } from '../config.js';
 import { getCatalog, getStore, getPublicCatalog, getProduct, getCategory } from '../lib/data.js';
 import { rateLimit } from '../lib/rateLimit.js';
-import { chat, generateRoomImage, AiError, isAiConfigured } from '../lib/gemini.js';
+import { chat, generateRoomImage, AiError, isAiConfigured } from '../lib/ai.js';
 import { buildChatSystemPrompt, buildTryOnPrompt } from '../lib/prompts.js';
 import { sessionSub, getUser, saveUser, setSession, clearSession, verifyGoogleToken, AuthError } from '../lib/auth.js';
 import { cleanText, isIranMobile, normalizePhone, sniffImageType, toLatinDigits } from '../lib/validate.js';

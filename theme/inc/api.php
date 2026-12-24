@@ -57,7 +57,7 @@ function smr_api_dispatch($route) {
         if (!$messages || end($messages)['role'] !== 'user') smr_api_send(400, ['error' => 'لطفاً پیام خود را بنویسید.']);
         try {
             @set_time_limit(100);
-            $reply = smr_gemini_chat(smr_chat_system_prompt(smr_get_store(), smr_get_catalog()), $messages);
+            $reply = smr_ai_chat(smr_chat_system_prompt(smr_get_store(), smr_get_catalog()), $messages);
             smr_api_send(200, ['reply' => $reply]);
         } catch (SMR_AI_Error $e) {
             smr_api_ai_error($e);
@@ -101,7 +101,7 @@ function smr_api_dispatch($route) {
         try {
             $cat = smr_get_category($product['category']);
             $prompt = smr_tryon_prompt($product, $cat['name'] ?? '', $color, $position, $notes, count($images) > 1);
-            $out = smr_gemini_room_image($prompt, $images);
+            $out = smr_ai_room_image($prompt, $images);
             smr_api_send(200, [
                 'image' => 'data:' . $out['mimeType'] . ';base64,' . $out['base64'],
                 'product' => ['slug' => $product['slug'], 'name' => $product['name']],

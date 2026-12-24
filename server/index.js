@@ -155,6 +155,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const app = createApp();
   app.listen(config.port, () => {
     console.log(`\n  سامیران آماده است → http://localhost:${config.port}`);
-    console.log(`  دستیار هوشمند: ${config.gemini.apiKey ? 'فعال ✔' : 'غیرفعال — GEMINI_API_KEY را در .env قرار دهید'}\n`);
+    console.log(`  دستیار هوشمند: ${config.openai.apiKey ? 'فعال ✔' : 'غیرفعال — OPENAI_API_KEY را در .env قرار دهید'}\n`);
   });
 }

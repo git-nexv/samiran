@@ -1,5 +1,5 @@
 /**
- * Prompt builders for the Gemini assistant.
+ * Prompt builders for the AI assistant.
  * The chat system prompt is rebuilt from data/products.json on every request,
  * so the assistant always knows the current catalog.
  */
