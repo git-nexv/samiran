@@ -98,6 +98,7 @@ function smr_product_box_html($post) {
     echo '</div><button type="button" class="button" id="smr_gallery_btn">انتخاب عکس‌های گالری</button> <button type="button" class="button-link" id="smr_gallery_clear">پاک کردن گالری</button></div>';
     echo '<p><label><input type="checkbox" name="smr[featured]" value="1"' . checked($g('featured'), '1', false) . '> محصول منتخب (در صفحه اصلی نمایش داده شود)</label></p>';
     echo '<p><label><input type="checkbox" name="smr[in_stock]" value="1"' . checked($g('in_stock') !== '0', true, false) . '> موجود در انبار</label></p>';
+    echo '<p><label><input type="checkbox" name="smr[white_bg]" value="1"' . checked($g('white_bg'), '1', false) . '> عکس‌ها پس‌زمینه سفید دارند (کامل و بدون برش روی زمینه سفید نمایش داده شوند)</label></p>';
     echo '</div><p class="description">دسته‌بندی را از جعبه «دسته‌بندی‌ها» و توضیح کوتاه را از جعبه «توضیح کوتاه» انتخاب کنید. ترتیب نمایش: «ویژگی‌های برگه ← ترتیب».</p>';
     ?>
     <script>
@@ -133,6 +134,7 @@ add_action('save_post_smr_product', function ($post_id) {
     }
     update_post_meta($post_id, '_smr_gallery', implode(',', array_filter(array_map('intval', explode(',', (string) ($in['gallery'] ?? ''))))));
     update_post_meta($post_id, '_smr_featured', empty($in['featured']) ? '0' : '1');
+    update_post_meta($post_id, '_smr_white_bg', empty($in['white_bg']) ? '0' : '1');
     update_post_meta($post_id, '_smr_in_stock', empty($in['in_stock']) ? '0' : '1');
     smr_flush_data_cache();
 }, 20);

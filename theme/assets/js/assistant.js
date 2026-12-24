@@ -147,7 +147,7 @@ function init() {
     const el = addMsg('bot', `<p>عالی! کدام محصول را در اتاقتان بچینم؟</p>
       <div class="pick" data-pick>
         <div class="pick__cats">${['', ...cats.map(c => c.slug)].map((c, i) => `<button type="button" class="chip${i ? '' : ' is-on'}" data-cat="${escapeHtml(c)}">${escapeHtml(c ? categoryName(c) : 'همه')}</button>`).join('')}</div>
-        <div class="pick__list">${products.map(p => `<button type="button" class="pick__item${suggested?.slug === p.slug ? ' is-on' : ''}" data-slug="${escapeHtml(p.slug)}" data-category="${escapeHtml(p.category)}">
+        <div class="pick__list">${products.map(p => `<button type="button" class="pick__item${p.whiteBg ? ' is-whitebg' : ''}${suggested?.slug === p.slug ? ' is-on' : ''}" data-slug="${escapeHtml(p.slug)}" data-category="${escapeHtml(p.category)}">
           <img src="${escapeHtml(p.image)}" alt="" width="120" height="90" loading="lazy"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(formatPrice(p.price))}</span></button>`).join('')}</div>
         <div class="pick__opts" hidden></div>
       </div>`);

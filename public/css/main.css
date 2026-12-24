@@ -1218,3 +1218,7 @@ html { background: var(--cream); min-height: 100%; }
 .pick__opts { padding-top: 10px; border-top: 1px dashed rgba(58,35,24,.15); }
 .msg__image img { max-width: 100%; }
 @media (max-width:560px){ .chat__log { padding: 14px 10px; } .msg { max-width: 94%; } .pick__item { flex-basis: 112px; } .pick__item img { height: 76px; } }
+/* product photos shot on a white background: show whole, no crop, no stripes */
+.is-whitebg .product-card__media, .is-whitebg .gallery__stage, .is-whitebg .gallery__thumb, .pick__item.is-whitebg img { background: #fff; }
+.is-whitebg .product-card__media img, .is-whitebg .gallery__img, .is-whitebg .gallery__thumb img, .pick__item.is-whitebg img { object-fit: contain; }
+.is-whitebg .product-card__media img { padding: 4%; }

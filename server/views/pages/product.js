@@ -26,7 +26,7 @@ export function productPage(product) {
 <div class="container">${breadcrumb(crumbs)}</div>
 
 <section class="container pdp" aria-labelledby="product-title">
-  <div class="gallery" data-gallery>
+  <div class="gallery${product.whiteBg ? ' is-whitebg' : ''}" data-gallery>
     <div class="gallery__stage">
       ${product.images.map((src, i) => `<img class="gallery__img${i === 0 ? ' is-active' : ''}" src="${esc(src)}"
         alt="${esc(`${product.name} — تصویر ${faDigits(i + 1)}`)}" width="800" height="600" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${i === 0 ? '' : ' hidden'}>`).join('')}

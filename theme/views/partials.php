@@ -10,7 +10,7 @@ function smr_product_card($p, $category, $o = []) {
     $e = 'smr_e';
     $slug = $e($p['slug']);
     $name = $e($p['name']);
-    $html = '<article class="product-card reveal" data-product-card data-slug="' . $slug . '"'
+    $html = '<article class="product-card reveal' . (!empty($p['whiteBg']) ? ' is-whitebg' : '') . '" data-product-card data-slug="' . $slug . '"'
         . ' data-name="' . $e($p['name'] . ' ' . $p['shortDescription'] . ' ' . ($category['name'] ?? '')) . '"'
         . ' data-category="' . $e($p['category']) . '" data-price="' . (int) $p['price'] . '" data-stock="' . ($p['inStock'] ? 1 : 0) . '"'
         . ' data-featured="' . ($p['featured'] ? 1 : 0) . '" data-index="' . $index . '">'

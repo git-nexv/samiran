@@ -108,7 +108,7 @@ describe('pages', () => {
   test('server-side filtering works without JavaScript', async () => {
     const html = await (await get('/products?q=%D8%AA%D8%AE%D8%AA')).text(); // q=تخت
     const visible = [...html.matchAll(/<article class="product-card[^"]*" data-product-card data-slug="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual(visible.sort(), ['bed-roya-double', 'bed-shabnam-wooden']);
+    assert.deepEqual(visible.sort(), ['bed-roya-double', 'bed-shabnam-wooden', 'sofabed-eldora']);
     assert.match(html, /<meta name="robots" content="noindex, follow">/);
   });
 
@@ -122,7 +122,7 @@ describe('pages', () => {
     assert.match(robots, /Sitemap: https:\/\/example\.test\/sitemap\.xml/);
     const sm = await (await get('/sitemap.xml')).text();
     assert.ok(sm.includes('<loc>https://example.test/products/bed-roya-double</loc>'));
-    assert.equal((sm.match(/<url>/g) || []).length, 3 + 6 + 12 + 3);
+    assert.equal((sm.match(/<url>/g) || []).length, 3 + 6 + 13 + 3);
   });
 
   test('security headers are set', async () => {
@@ -139,7 +139,7 @@ describe('api', () => {
     assert.deepEqual(await (await get('/api/health')).json(), { ok: true, ai: true });
     const cat = await (await get('/api/catalog')).json();
     assert.equal(cat.categories.length, 6);
-    assert.equal(cat.products.length, 12);
+    assert.equal(cat.products.length, 13);
   });
 
   test('chat proxies to OpenAI with the key in a header and the store system prompt', async () => {

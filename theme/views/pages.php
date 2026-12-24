@@ -331,10 +331,11 @@ function smr_page_product($p) {
     $desc = $e($p['description']);
     $slug = $e($p['slug']);
 
+    $wbCls = !empty($p['whiteBg']) ? ' is-whitebg' : '';
     $content = <<<HTML
 <div class="container">$bc</div>
 <section class="container pdp" aria-labelledby="product-title">
-  <div class="gallery" data-gallery>
+  <div class="gallery$wbCls" data-gallery>
     <div class="gallery__stage">$imgs $navBtns $offTag</div>
     $thumbs
   </div>

@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 export function productCard(p, category, { eager = false, index = 0, headingLevel = 3 } = {}) {
   const off = discountPercent(p.price, p.oldPrice);
   const h = `h${headingLevel}`;
-  return `<article class="product-card reveal" data-product-card data-slug="${esc(p.slug)}"
+  return `<article class="product-card reveal${p.whiteBg ? ' is-whitebg' : ''}" data-product-card data-slug="${esc(p.slug)}"
     data-name="${esc(p.name + ' ' + p.shortDescription + ' ' + (category?.name || ''))}"
     data-category="${esc(p.category)}" data-price="${p.price}" data-stock="${p.inStock ? 1 : 0}"
     data-featured="${p.featured ? 1 : 0}" data-index="${index}">

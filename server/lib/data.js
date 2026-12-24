@@ -78,7 +78,7 @@ export function getPublicCatalog() {
     categories: categories.map(({ slug, name }) => ({ slug, name })),
     products: products.map(p => ({
       id: p.id, slug: p.slug, name: p.name, category: p.category, price: p.price,
-      oldPrice: p.oldPrice, image: p.images[0], colors: p.colors, inStock: p.inStock,
+      oldPrice: p.oldPrice, image: p.images[0], whiteBg: Boolean(p.whiteBg), colors: p.colors, inStock: p.inStock,
       featured: p.featured, shortDescription: p.shortDescription, material: p.material,
     })),
   };

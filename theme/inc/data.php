@@ -89,6 +89,7 @@ function smr_product_from_post(WP_Post $post) {
         'material' => (string) $m('material'),
         'warranty' => (string) $m('warranty'),
         'featured' => (bool) $m('featured'),
+        'whiteBg' => $m('white_bg') === '1',
         'inStock' => $m('in_stock') !== '0',
         'postId' => $post->ID,
     ];
@@ -140,7 +141,7 @@ function smr_public_catalog() {
         'categories' => array_map(fn($x) => ['slug' => $x['slug'], 'name' => $x['name']], $c['categories']),
         'products' => array_map(fn($p) => [
             'id' => $p['id'], 'slug' => $p['slug'], 'name' => $p['name'], 'category' => $p['category'], 'price' => $p['price'],
-            'oldPrice' => $p['oldPrice'], 'image' => smr_asset($p['images'][0]), 'colors' => $p['colors'], 'inStock' => $p['inStock'],
+            'oldPrice' => $p['oldPrice'], 'image' => smr_asset($p['images'][0]), 'whiteBg' => !empty($p['whiteBg']), 'colors' => $p['colors'], 'inStock' => $p['inStock'],
             'featured' => $p['featured'], 'shortDescription' => $p['shortDescription'], 'material' => $p['material'],
         ], $c['products']),
     ];
