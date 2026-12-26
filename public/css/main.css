@@ -1078,6 +1078,8 @@ html[data-theme="night"] .ai-strip__go{background:var(--caramel);color:#1A1410;}
 .account__perks .icon{width:20px;height:20px;color:var(--caramel);flex:none;}
 .account__login-action{display:grid;justify-items:center;gap:8px;min-width:280px;}
 .account__gbtn{min-height:44px;}
+.account__otp{display:grid;gap:10px;width:100%;max-width:300px;}
+.account__otp[hidden]{display:none;}
 .account__gnote{margin:0;max-width:300px;text-align:center;font-size:.85rem;}
 .account__stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
 .account__stats .stat{display:grid;justify-items:center;gap:2px;padding:14px 8px;border-radius:16px;background:var(--cream-2);text-align:center;}

@@ -26,7 +26,7 @@ function head() {
   const u = me.user;
   const name = u ? (me.profile?.name || u.name || '') : (localProfile().name || '');
   $('acc-hello').textContent = name ? T('سلام') + '، ' + name.split(' ')[0] : T('سلام، خوش آمدید');
-  $('acc-sub').textContent = u ? u.email : T('برای پیگیری سفارش‌ها و ذخیره نشانی روی همه دستگاه‌ها، با گوگل وارد شوید.');
+  $('acc-sub').textContent = u ? (u.email || me.phone || '') : T('برای پیگیری سفارش‌ها و ذخیره نشانی روی همه دستگاه‌ها، با گوگل وارد شوید.');
   $('acc-sub').dir = u ? 'ltr' : '';
   $('acc-avatar').innerHTML = u?.picture ? `<img src="${escapeHtml(u.picture)}" alt="" referrerpolicy="no-referrer" width="56" height="56">` : $('acc-avatar').innerHTML;
   $('acc-logout').hidden = !u;
@@ -55,11 +55,51 @@ function renderOrders() {
 
 function render() { head(); fill(); renderOrders(); }
 
+/* از تسویه‌حساب آمده: بعد از ورود برگرد همان‌جا */
+const toCheckout = new URLSearchParams(location.search).get('next') === 'checkout';
+function backToCheckout() {
+  if (!toCheckout) return false;
+  if (me.user) { location.replace('/checkout'); return true; }
+  say('برای ثبت سفارش وارد شوید. سبد خرید شما محفوظ است.');
+  return false;
+}
+
 function googleNote(text) { const n = $('g-note'); n.textContent = T(text); n.hidden = !text; }
 
+/* ورود با کد پیامکی (فقط وقتی سرور otpEnabled بدهد) */
+const otp = $('otp-form');
+let codeSent = false;
+const otpSay = (text, cls = '') => { const m = $('o-msg'); m.textContent = T(text); m.className = 'form-msg' + (cls ? ' ' + cls : ''); };
+function otpStep(sent) {
+  codeSent = sent;
+  $('o-code-field').hidden = !sent;
+  $('o-again').hidden = !sent;
+  $('o-phone').readOnly = sent;
+  $('o-submit').textContent = T(sent ? 'ورود' : 'دریافت کد');
+  $('o-code').value = '';
+}
+if (otp) {
+  $('o-again').addEventListener('click', () => { otpStep(false); otpSay(''); });
+  otp.addEventListener('submit', async e => {
+    e.preventDefault();
+    const phone = $('o-phone').value.trim();
+    $('o-submit').disabled = true;
+    const r = await post(codeSent ? '/api/auth/otp/verify' : '/api/auth/otp/send', { phone, code: $('o-code').value }).catch(() => null);
+    $('o-submit').disabled = false;
+    if (!r || !r.ok) return otpSay(r?.data?.error || 'ارتباط برقرار نشد. دوباره تلاش کنید.', 'is-error');
+    if (!codeSent) { otpStep(true); $('o-code').focus(); return otpSay('کد برای شما پیامک شد.', 'is-success'); }
+    me = r.data;
+    otpStep(false); otpSay('');
+    if (backToCheckout()) return;
+    render();
+    say('با موفقیت وارد شدید.', 'is-success');
+  });
+}
+
 function setupGoogle() {
+  if (otp) otp.hidden = !me.otpEnabled;
   if (me.user) return;
-  if (!me.googleClientId) { googleNote('ورود با گوگل به‌زودی فعال می‌شود. فعلاً اطلاعات شما روی همین دستگاه ذخیره می‌شود.'); return; }
+  if (!me.googleClientId) { if (!me.otpEnabled) googleNote('ورود با گوگل به‌زودی فعال می‌شود. فعلاً اطلاعات شما روی همین دستگاه ذخیره می‌شود.'); return; }
   const start = () => {
     try {
       window.google.accounts.id.initialize({ client_id: me.googleClientId, callback: onCredential, ux_mode: 'popup', context: 'signin' });
@@ -85,6 +125,7 @@ async function onCredential(resp) {
     const lp = localProfile();
     if (Object.keys(lp).length) { const s = await post('/api/me/profile', lp).catch(() => null); if (s?.ok) me.profile = s.data.profile; }
   }
+  if (backToCheckout()) return;
   render();
   say('با موفقیت وارد شدید.', 'is-success');
 }
@@ -126,5 +167,6 @@ $('acc-logout').addEventListener('click', async () => {
 render();
 fetch('/api/me', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(d => {
   if (d) me = d;
+  if (backToCheckout()) return;
   render(); setupGoogle();
 }).catch(() => setupGoogle());

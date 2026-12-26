@@ -27,12 +27,18 @@ function smr_account_orders($uid) {
     return $out;
 }
 
+/** ورود فقط وقتی اجباری است که دست‌کم یک روش ورود راه‌اندازی شده باشد. */
+function smr_login_required() { return smr_otp_enabled() || smr_google_client_id() !== ''; }
+
 function smr_account_me() {
     $u = smr_account_user();
     $prof = $u ? get_user_meta($u->ID, '_smr_profile', true) : null;
     return [
         'googleClientId' => smr_google_client_id() ?: null,
         'user' => $u ? ['name' => $u->display_name, 'email' => $u->user_email, 'picture' => (string) get_user_meta($u->ID, '_smr_picture', true), 'since' => $u->user_registered] : null,
+        'loginRequired' => (bool) smr_login_required(),
+        'otpEnabled' => (bool) smr_otp_enabled(),
+        'phone' => $u ? (string) get_user_meta($u->ID, '_smr_phone', true) : '',
         'profile' => is_array($prof) && $prof ? $prof : null,
         'orders' => $u ? smr_account_orders($u->ID) : [],
     ];
@@ -76,8 +82,21 @@ function smr_account_login($g) {
 function smr_account_api($route, $method) {
     $isPost = $method === 'POST';
     if ($route === 'me' && $method === 'GET') smr_api_send(200, smr_account_me());
-    if (!in_array($route, ['auth/google', 'auth/logout', 'me/profile'], true) || !$isPost) return;
+    if (!in_array($route, ['auth/google', 'auth/otp/send', 'auth/otp/verify', 'auth/logout', 'me/profile'], true) || !$isPost) return;
     if (($_SERVER['HTTP_X_SMR'] ?? '') !== '1') smr_api_send(403, ['error' => 'درخواست نامعتبر.']);
+
+    if ($route === 'auth/otp/send') {
+        [$status, $data] = smr_otp_request((string) (smr_api_json_body()['phone'] ?? ''));
+        smr_api_send($status, $data);
+    }
+
+    if ($route === 'auth/otp/verify') {
+        if (!smr_rate_hit('otpverify', 30, 15 * MINUTE_IN_SECONDS)['ok']) smr_api_send(429, ['error' => 'تعداد تلاش‌ها زیاد بوده است. کمی بعد دوباره امتحان کنید.']);
+        $b = smr_api_json_body();
+        try { smr_otp_verify((string) ($b['phone'] ?? ''), (string) ($b['code'] ?? '')); }
+        catch (RuntimeException $e) { smr_api_send($e->getCode() ?: 500, ['error' => $e->getMessage()]); }
+        smr_api_send(200, smr_account_me());
+    }
 
     if ($route === 'auth/google') {
         if (!smr_rate_hit('auth', 30, 15 * MINUTE_IN_SECONDS)['ok']) smr_api_send(429, ['error' => 'تعداد تلاش‌ها زیاد بوده است. کمی بعد دوباره امتحان کنید.']);

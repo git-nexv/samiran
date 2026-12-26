@@ -529,6 +529,13 @@ $head
       </ul>
     </div>
     <div class="account__login-action">
+      <form id="otp-form" class="account__otp" novalidate hidden>
+        <div class="field"><label for="o-phone">ورود با شماره موبایل</label><input id="o-phone" name="phone" inputmode="tel" dir="ltr" maxlength="14" placeholder="09xxxxxxxxx" autocomplete="tel"></div>
+        <div class="field" id="o-code-field" hidden><label for="o-code">کد پیامک‌شده</label><input id="o-code" name="code" inputmode="numeric" dir="ltr" maxlength="5" autocomplete="one-time-code"></div>
+        <button class="btn btn--primary" type="submit" id="o-submit">دریافت کد</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="o-again" hidden>تغییر شماره یا ارسال دوباره</button>
+        <p class="form-msg" id="o-msg" role="status"></p>
+      </form>
       <div id="g-btn" class="account__gbtn"></div>
       <p class="muted account__gnote" id="g-note" hidden></p>
     </div>

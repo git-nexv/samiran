@@ -136,10 +136,12 @@ function smr_api_dispatch($route) {
         if (is_wp_error($id)) smr_api_send(500, ['error' => 'ذخیره پیام ناموفق بود. لطفاً تماس بگیرید.']);
         update_post_meta($id, '_smr_message', $data);
         smr_notify_admin('پیام تازه از سایت: ' . $data['name'], "نام: {$data['name']}\nموبایل: {$data['phone']}\nموضوع: {$data['subject']}\n\n{$data['message']}\n\n" . admin_url('post.php?action=edit&post=' . $id));
+        smr_sms_contact($data);
         $isForm ? $back('sent=1') : smr_api_send(200, ['ok' => true, 'message' => 'پیام شما دریافت شد. به‌زودی با شما تماس می‌گیریم.']);
     }
 
     if ($route === 'orders' && $method === 'POST') {
+        if (smr_login_required() && !get_current_user_id()) smr_api_send(401, ['error' => 'برای ثبت سفارش ابتدا وارد حساب شوید.']);
         if (!$formLimit()['ok']) smr_api_send(429, ['error' => 'تعداد ارسال‌ها زیاد بوده است. لطفاً کمی بعد دوباره تلاش کنید.']);
         $store = smr_get_store();
         $b = smr_api_json_body();
@@ -186,6 +188,7 @@ function smr_api_dispatch($route) {
             if (!current_user_can('edit_posts')) update_user_meta(get_current_user_id(), '_smr_profile', $customer);
         }
         smr_notify_admin('سفارش تازه ' . $orderId, "مشتری: {$customer['name']} — {$customer['phone']}\nمبلغ: " . smr_price($order['total']) . "\n\n" . admin_url('post.php?action=edit&post=' . $id));
+        smr_sms_order($order);
         smr_api_send(201, ['ok' => true, 'orderId' => $orderId, 'total' => $order['total']]);
     }
 

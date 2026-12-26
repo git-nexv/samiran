@@ -12,6 +12,8 @@ const submit = document.getElementById('checkout-submit');
 const success = document.getElementById('checkout-success');
 const side = document.querySelector('.checkout__side');
 let done = false;
+// سبد در localStorage می‌ماند و بعد از ورود به همین صفحه برمی‌گردیم
+const toLogin = () => location.replace('/account?next=checkout');
 
 function render() {
   if (done) return;
@@ -56,8 +58,9 @@ form.addEventListener('submit', async e => {
   submit.disabled = true;
   submit.setAttribute('aria-busy', 'true');
   const items = cart.getItems().map(({ slug, color, qty }) => ({ slug, color, qty }));
-  const { ok, data } = await postJson('/api/orders', { items, customer: v });
+  const { ok, status, data } = await postJson('/api/orders', { items, customer: v });
   submit.removeAttribute('aria-busy');
+  if (status === 401) return toLogin();
   if (!ok) {
     submit.disabled = false;
     if (data.errors) showFieldErrors(form, data.errors);
@@ -95,5 +98,6 @@ render();
 for (const [k, val] of Object.entries(profile())) if (form.elements[k] && !form.elements[k].value) form.elements[k].value = val;
 // Signed-in customers: prefill from the server profile (overrides nothing the user already typed).
 fetch('/api/me', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(me => {
+  if (me?.loginRequired && !me.user && cart.getItems().length) return toLogin();
   for (const [k, val] of Object.entries(me?.profile || {})) if (val && form.elements[k] && !form.elements[k].value) form.elements[k].value = val;
 }).catch(() => {});
