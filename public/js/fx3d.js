@@ -17,7 +17,7 @@
     if (dark) root.setAttribute('data-theme', 'night'); else root.removeAttribute('data-theme');
     try { localStorage.setItem('smr-theme', dark ? 'night' : 'cream'); } catch (e) { /* ignore */ }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0B2124' : '#F1FAF8');
+    if (meta) meta.setAttribute('content', dark ? '#0B2124' : '#FFFFFF');
   }
   function themePicker() {
     var box = document.getElementById('smrMode');
@@ -69,13 +69,10 @@
     };
     const left = button('مدل سمت چپ', () => move(1));
     left.className = 'turn-left';
-    const toggle = button('پخش خودکار', () => { playing = !playing; refresh(); });
     const right = button('مدل سمت راست', () => move(-1));
     right.className = 'turn-right';
     function refresh() {
       clearTimeout(timer);
-      toggle.setAttribute('aria-label', playing ? 'مکث نمایش' : 'پخش خودکار');
-      toggle.className = playing ? 'turn-pause' : 'turn-play';
       if (playing && visible && !document.hidden && !start) {
         timer = setTimeout(() => move(1, true), 5500);
       }
@@ -83,7 +80,7 @@
     function move(delta, automatic) {
       if (!automatic) playing = false;
       index = (index + delta + count) % count;
-      draw(index);
+      draw(index, delta);
       refresh();
     }
     box.addEventListener('keydown', e => {
@@ -118,7 +115,7 @@
         refresh();
       }, { threshold: [0, 0.35] }).observe(surface);
     } else visible = true;
-    draw(0);
+    draw(0, 0);
     refresh();
   }
 
@@ -163,13 +160,19 @@
     const cards = [...sec.querySelector('template[data-ring-src]').content.querySelectorAll('.product-card')];
     showroom(cards);
     if (cards.length < 3) { sec.hidden = true; return; }
-    cards.forEach(card => {
+    const mobile = matchMedia('(max-width: 760px)');
+    const step = 360 / cards.length;
+    let rotation = 0;
+    cards.forEach((card, i) => {
+      card.style.setProperty('--slot', (-i * step) + 'deg');
       card.classList.remove('reveal', 'is-visible');
       card.removeAttribute('data-product-card');
-      card.querySelectorAll('[data-add-to-cart],.product-card__alt,.product-card__desc,.product-card__cat').forEach(el => el.remove());
+      card.querySelectorAll('[data-add-to-cart],.product-card__alt').forEach(el => el.remove());
       track.append(card);
     });
-    controls(sec, stage, sec.querySelector('.ring3d__nav'), cards.length, current => {
+    controls(sec, stage, sec.querySelector('.ring3d__nav'), cards.length, (current, delta) => {
+      rotation += delta * step;
+      track.style.setProperty('--rotation', rotation + 'deg');
       cards.forEach((card, i) => {
         const offset = (i - current + cards.length) % cards.length;
         const pos = offset === 0 ? 'center' : offset === 1 ? 'left' : offset === cards.length - 1 ? 'right' : 'back';
@@ -177,7 +180,7 @@
         card.inert = offset !== 0;
         card.setAttribute('aria-hidden', String(offset !== 0));
       });
-    }, false);
+    }, mobile.matches);
   }
 
   function start() {
