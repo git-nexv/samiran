@@ -30,7 +30,7 @@ fs.writeFileSync(productsJs, fs.readFileSync(productsJs, 'utf8').replace("'/js/s
 
 // Seed data used when the theme is activated for the first time.
 fs.mkdirSync(path.join(theme, 'data'), { recursive: true });
-for (const f of ['store.json', 'products.json']) fs.copyFileSync(path.join(root, 'data', f), path.join(theme, 'data', f));
+for (const f of ['store.json', 'products.json', 'location.json']) fs.copyFileSync(path.join(root, 'data', f), path.join(theme, 'data', f));
 
 // Icons → PHP array.
 const { icon } = await import(path.join(root, 'server', 'views', 'icons.js'));

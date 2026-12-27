@@ -27,7 +27,11 @@ function readJson(name) {
 }
 
 export function getStore() {
-  return readJson('store.json');
+  const store = readJson('store.json');
+  const point = readJson('location.json');
+  return { ...store, address: { ...store.address, ...point },
+    mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}` };
+
 }
 
 export function getCatalog() {

@@ -49,7 +49,7 @@ function smr_page_home() {
       <li>{$i('leaf')}<span>چوب و پارچه مرغوب</span></li>
     </ul>
   </div>
-  <figure class="hero__media hero-showroom reveal">
+  <figure class="hero__media hero-showroom">
     <img src="$hero" alt="$heroAlt" width="800" height="600" fetchpriority="high">
     $heroCard
   </figure>
@@ -101,10 +101,10 @@ function smr_page_home() {
   <div class="container ring3d__head">
     <p class="eyebrow">نمایش سه‌بعدی</p>
     <h2 class="section__title" id="ring-title">محصولات را بچرخانید</h2>
-    <p class="muted">بکشید تا بچرخد؛ روی هر محصول بزنید تا باز شود.</p>
+    <p class="muted">برای دیدن مدل بعدی، کارت را به چپ یا راست بکشید.</p>
   </div>
-  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><template data-ring-src>$cards</template><div class="ring3d__floor"></div></div>
-  <div class="ring3d__nav"><button type="button" data-ring-prev aria-label="چرخش به راست">›</button><button type="button" data-ring-next aria-label="چرخش به چپ">‹</button></div>
+  <div class="ring3d__stage" role="region" aria-label="گالری سه‌بعدی محصولات"><div class="ring3d__ring"></div><template data-ring-src>$cards</template></div>
+  <div class="ring3d__nav"></div>
 </section>
 
 <section class="section container" aria-labelledby="values-title">

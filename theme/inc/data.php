@@ -16,7 +16,14 @@ function smr_seed_json($file) {
 
 function smr_store_defaults() {
     static $d = null;
-    if ($d === null) $d = smr_seed_json('store.json');
+    if ($d === null) {
+        $d = smr_seed_json('store.json');
+        $point = smr_seed_json('location.json');
+        if (isset($point['lat'], $point['lng'])) {
+            $d['address'] = array_replace($d['address'], $point);
+            $d['mapUrl'] = 'https://www.google.com/maps/dir/?api=1&destination=' . $point['lat'] . ',' . $point['lng'];
+        }
+    }
     return $d;
 }
 
@@ -228,3 +235,17 @@ add_action('init', function () {
     }
     update_option('smr_contact_v2', 1, false);
 });
+
+/** Set the new destination once, preserving later edits in the dashboard. */
+add_action('init', function () {
+    if (get_option('smr_destination_v1')) return;
+    $saved = get_option('smr_store');
+    $point = smr_seed_json('location.json');
+    if (!isset($point['lat'], $point['lng'])) return;
+    if (is_array($saved)) {
+        $saved['address'] = array_replace((array) ($saved['address'] ?? []), $point);
+        $saved['mapUrl'] = smr_store_defaults()['mapUrl'];
+        update_option('smr_store', $saved);
+    }
+    update_option('smr_destination_v1', 1, false);
+}, 12);

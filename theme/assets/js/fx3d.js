@@ -1,7 +1,7 @@
 /**
  * 3D effects + colour-theme picker (classic deferred script, shared by the Node site and the WordPress theme).
- * - Pointer tilt with glare on product / category cards and the hero photo
- * - A draggable, auto-rotating 3D ring of the home page's featured products ([data-ring3d])
+ * - Pointer tilt with glare on product / category cards
+ * - A swipeable 3D gallery of the home page's featured products ([data-ring3d])
  * - Light/dark toggle (#smrMode) — saved in localStorage "smr-theme", applied early by boot.js
  * Everything respects prefers-reduced-motion and only uses pointer tilt on devices with a fine pointer.
  */
@@ -50,74 +50,134 @@
   }
   function tilts(scope) {
     if (reduce || !fine) return;
-    (scope || document).querySelectorAll('.product-grid .product-card, .cat-card, .hero__media').forEach(function (el) {
-      tilt(el, el.classList.contains('hero__media') ? 7 : 10);
+    (scope || document).querySelectorAll('.product-grid .product-card, .cat-card').forEach(function (el) {
+      tilt(el, 4);
     });
   }
 
-  /* ---------- 3D ring ---------- */
-  function ring() {
-    var sec = document.querySelector('[data-ring3d]');
-    if (!sec) return;
-    var tpl = sec.querySelector('template[data-ring-src]');
-    var src = [].slice.call((tpl ? tpl.content : document).querySelectorAll(tpl ? '.product-card' : '.product-grid .product-card')).slice(0, 8);
-    var ringEl = sec.querySelector('.ring3d__ring'), stage = sec.querySelector('.ring3d__stage');
-    if (src.length < 3) { sec.hidden = true; return; }
-    var n = src.length, step = 360 / n, items = [];
-    src.forEach(function (card, i) {
-      var c = card.cloneNode(true);
-      c.classList.remove('reveal', 'is-visible', 'fx-tilt', 'is-tilting'); c.removeAttribute('data-fx-tilt'); c.style.transform = '';
-      c.querySelectorAll('.fx-glare,[data-add-to-cart]').forEach(function (x) { x.remove(); });
-      c.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); });
-      c.removeAttribute('data-product-card');
-      var w = document.createElement('div'); w.className = 'ring3d__item'; w.appendChild(c);
-      ringEl.appendChild(w); items.push(w);
-    });
-    var angle = 0, vel = 0, drag = null, moved = 0, last = performance.now(), visible = true;
-    function radius() { var cw = Math.min(220, Math.max(150, stage.clientWidth * 0.42)); sec.style.setProperty('--card-w', cw + 'px'); return Math.max(cw * 1.05, (cw + 26) / (2 * Math.tan(Math.PI / n))); }
-    var R = radius();
-    addEventListener('resize', function () { R = radius(); render(); });
-    function render() {
-      items.forEach(function (w, i) {
-        var a = i * step + angle, rad = a * Math.PI / 180, front = Math.cos(rad);
-        w.style.transform = 'rotateY(' + a + 'deg) translateZ(' + R + 'px)';
-        w.style.opacity = (0.35 + 0.65 * Math.max(0, (front + 1) / 2)).toFixed(3);
-        w.style.zIndex = Math.round(front * 100) + 100;
-        w.style.pointerEvents = front > 0.6 ? 'auto' : 'none';
-        w.setAttribute('aria-hidden', String(front <= 0.6));
-        w.querySelectorAll('a,button').forEach(function (a) { a.tabIndex = front > 0.6 ? 0 : -1; });
-      });
-      ringEl.style.transform = 'translateZ(' + (-R) + 'px)';
-    }
-    function tick(now) {
-      var dt = Math.min(50, now - last); last = now;
-      if (!drag && visible) {
-        if (Math.abs(vel) > 0.002) { angle += vel * dt; vel *= Math.pow(0.94, dt / 16); }
-        else if (!reduce && !sec.matches(':hover') && !sec.contains(document.activeElement)) angle -= 0.006 * dt;
-        render();
+  // Each gallery owns its timer. Vertical gestures always belong to the page.
+  function controls(box, surface, nav, count, draw, autoplay) {
+    let index = 0, timer, start, swiped = false, visible = false;
+    let playing = autoplay && !reduce;
+    const button = (label, action) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.setAttribute('aria-label', label);
+      el.addEventListener('click', action);
+      nav.append(el);
+      return el;
+    };
+    const left = button('مدل سمت چپ', () => move(1));
+    left.className = 'turn-left';
+    const toggle = button('پخش خودکار', () => { playing = !playing; refresh(); });
+    const right = button('مدل سمت راست', () => move(-1));
+    right.className = 'turn-right';
+    function refresh() {
+      clearTimeout(timer);
+      toggle.setAttribute('aria-label', playing ? 'مکث نمایش' : 'پخش خودکار');
+      toggle.className = playing ? 'turn-pause' : 'turn-play';
+      if (playing && visible && !document.hidden && !start) {
+        timer = setTimeout(() => move(1, true), 5500);
       }
-      requestAnimationFrame(tick);
     }
-    stage.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, a: angle, t: performance.now() }; moved = 0; vel = 0; });
-    addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
-      var na = drag.a + dx * 0.35, now = performance.now();
-      vel = (na - angle) / Math.max(1, now - drag.t); drag.t = now; angle = na; render();
+    function move(delta, automatic) {
+      if (!automatic) playing = false;
+      index = (index + delta + count) % count;
+      draw(index);
+      refresh();
+    }
+    box.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      move(e.key === 'ArrowLeft' ? 1 : -1);
     });
-    addEventListener('pointerup', function () { drag = null; });
-    addEventListener('pointercancel', function () { drag = null; });
-    stage.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
-    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    function snap(dir) { vel = 0; var target = Math.round(angle / step) * step + dir * step; var from = angle, t0 = performance.now();
-      (function an(now) { var k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); angle = from + (target - from) * e; render(); if (k < 1) requestAnimationFrame(an); })(t0); }
-    sec.querySelector('[data-ring-next]').addEventListener('click', function () { snap(-1); });
-    sec.querySelector('[data-ring-prev]').addEventListener('click', function () { snap(1); });
-    stage.tabIndex = 0;
-    stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') snap(-1); if (e.key === 'ArrowRight') snap(1); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(sec);
-    render(); requestAnimationFrame(tick);
-    sec.dataset.ready = '1';
+    surface.addEventListener('focusin', e => { if (!nav.contains(e.target)) { playing = false; refresh(); } });
+    surface.addEventListener('dragstart', e => e.preventDefault());
+    surface.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0 || nav.contains(e.target)) return;
+      swiped = false;
+      start = { x:e.clientX, y:e.clientY, id:e.pointerId };
+      clearTimeout(timer);
+    });
+    window.addEventListener('pointerup', e => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      start = null;
+      swiped = Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      if (swiped) move(dx > 0 ? 1 : -1);
+      else refresh();
+    });
+    window.addEventListener('pointercancel', () => { start = null; refresh(); });
+    surface.addEventListener('click', e => {
+      if (swiped && e.detail && !nav.contains(e.target)) { e.preventDefault(); swiped = false; }
+    }, true);
+    document.addEventListener('visibilitychange', refresh);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= 0.35;
+        refresh();
+      }, { threshold: [0, 0.35] }).observe(surface);
+    } else visible = true;
+    draw(0);
+    refresh();
+  }
+
+  function showroom(cards) {
+    const hero = document.querySelector('.hero-showroom');
+    const link = hero?.querySelector('.hero__card a');
+    if (!link) return;
+    const img = hero.querySelector('img');
+    const slides = [{ img, url:link.href, name:img.alt }];
+    for (const card of cards) {
+      const source = card.querySelector('.product-card__media img');
+      const target = card.querySelector('.product-card__title a');
+      if (!source || !target || target.href === link.href) continue;
+      const photo = source.cloneNode(false);
+      photo.setAttribute('aria-hidden', 'true');
+      hero.insertBefore(photo, link.parentNode);
+      slides.push({img:photo, url:target.href, name:target.textContent.trim()});
+      if (slides.length === 4) break;
+    }
+    if (slides.length < 2) return;
+    const nav = document.createElement('div');
+    nav.className = 'showroom-nav';
+    hero.append(nav);
+    const label = document.createElement('span');
+    link.replaceChildren(label, link.querySelector('svg') || '');
+    controls(hero, hero, nav, slides.length, index => {
+      slides.forEach((s,i) => {
+        s.img.classList.toggle('is-current', i === index);
+        s.img.setAttribute('aria-hidden', String(i !== index));
+      });
+      link.href = slides[index].url;
+      label.textContent = slides[index].name;
+    }, true);
+    hero.classList.add('is-rotating');
+  }
+
+  function ring() {
+    const sec = document.querySelector('[data-ring3d]');
+    if (!sec) return;
+    const stage = sec.querySelector('.ring3d__stage');
+    const track = sec.querySelector('.ring3d__ring');
+    const cards = [...sec.querySelector('template[data-ring-src]').content.querySelectorAll('.product-card')];
+    showroom(cards);
+    if (cards.length < 3) { sec.hidden = true; return; }
+    cards.forEach(card => {
+      card.classList.remove('reveal', 'is-visible');
+      card.removeAttribute('data-product-card');
+      card.querySelectorAll('[data-add-to-cart],.product-card__alt,.product-card__desc,.product-card__cat').forEach(el => el.remove());
+      track.append(card);
+    });
+    controls(sec, stage, sec.querySelector('.ring3d__nav'), cards.length, current => {
+      cards.forEach((card, i) => {
+        const offset = (i - current + cards.length) % cards.length;
+        const pos = offset === 0 ? 'center' : offset === 1 ? 'left' : offset === cards.length - 1 ? 'right' : 'back';
+        card.dataset.position = pos;
+        card.inert = offset !== 0;
+        card.setAttribute('aria-hidden', String(offset !== 0));
+      });
+    }, false);
   }
 
   function start() {
