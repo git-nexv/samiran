@@ -47,7 +47,7 @@ function renderOrders() {
     const status = x.status ? `<span class="chip chip--${escapeHtml(x.status)}">${escapeHtml(T(x.statusLabel || ''))}</span>` : '';
     return `<li class="order">
     <div><strong dir="ltr">${escapeHtml(x.id)}</strong>${status}<span class="muted">${escapeHtml(new Date(x.date).toLocaleDateString(en() ? 'en-GB' : 'fa-IR'))}</span></div>
-    <div><span>${faNum(x.count)} ${T('کالا')}</span><b>${faNum(x.total)} ${T('تومان')}</b></div>
+    <div><span>${faNum(x.count)} ${T('کالا')}</span><b>${x.total ? faNum(x.total) + ' ' + T('تومان') : 'استعلام قیمت'}</b></div>
     ${items ? `<ul class="order__items">${items}</ul>` : ''}
   </li>`;
   }).join('');

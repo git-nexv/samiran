@@ -44,7 +44,7 @@ function normalizeProduct(p) {
     slug: String(p.slug),
     name: p.name || 'محصول',
     category: p.category || '',
-    price: Number(p.price) || 0,
+    price: Number(p.price) || null,
     oldPrice: Number(p.oldPrice) > Number(p.price) ? Number(p.oldPrice) : null,
     shortDescription: p.shortDescription || '',
     description: p.description || p.shortDescription || '',

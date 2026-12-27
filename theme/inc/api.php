@@ -172,13 +172,13 @@ function smr_api_dispatch($route) {
             if (!$p['inStock']) smr_api_send(409, ['error' => '«' . $p['name'] . '» در حال حاضر ناموجود است. لطفاً آن را از سبد حذف کنید.']);
             $color = $p['colors'][0]['name'] ?? null;
             foreach ($p['colors'] as $x) if ($x['name'] === ($it['color'] ?? null)) $color = $x['name'];
-            $items[] = ['slug' => $p['slug'], 'name' => $p['name'], 'color' => $color, 'qty' => $qty, 'unitPrice' => $p['price'], 'lineTotal' => $p['price'] * $qty];
+            $items[] = ['slug' => $p['slug'], 'name' => $p['name'], 'color' => $color, 'qty' => $qty, 'unitPrice' => $p['price'], 'lineTotal' => $p['price'] ? $p['price'] * $qty : null];
         }
         if (!$items) smr_api_send(400, ['error' => 'سبد خرید خالی است.']);
-        $subtotal = array_sum(array_column($items, 'lineTotal'));
-        $shipping = $subtotal >= $store['freeShippingThreshold'] ? 0 : $store['shippingCost'];
+        $subtotal = in_array(null, array_column($items, 'lineTotal'), true) ? null : array_sum(array_column($items, 'lineTotal'));
+        $shipping = $subtotal === null ? null : ($subtotal >= $store['freeShippingThreshold'] ? 0 : $store['shippingCost']);
         $orderId = 'SM-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
-        $order = ['id' => $orderId, 'createdAt' => gmdate('Y-m-d H:i:s'), 'customer' => $customer, 'items' => $items, 'subtotal' => $subtotal, 'shipping' => $shipping, 'total' => $subtotal + $shipping];
+        $order = ['id' => $orderId, 'createdAt' => gmdate('Y-m-d H:i:s'), 'customer' => $customer, 'items' => $items, 'subtotal' => $subtotal, 'shipping' => $shipping, 'total' => $subtotal === null ? null : $subtotal + $shipping];
         $id = wp_insert_post(['post_type' => 'smr_order', 'post_status' => 'publish', 'post_title' => $orderId . ' — ' . $customer['name']], true);
         if (is_wp_error($id)) smr_api_send(500, ['error' => 'ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.']);
         update_post_meta($id, '_smr_order', $order);

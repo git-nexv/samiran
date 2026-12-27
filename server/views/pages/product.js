@@ -120,7 +120,7 @@ ${related.length ? `<section class="container section" aria-labelledby="related-
   const firstRaster = product.images.find(src => !src.endsWith('.svg'));
   return layout({
     title: `${product.name}${category ? ` | ${category.name}` : ''}`,
-    description: `${product.shortDescription} قیمت ${formatPrice(product.price, store.currency)}${product.material ? `، جنس: ${product.material}` : ''}. خرید آنلاین از گالری سامیران.`,
+    description: `${product.shortDescription}${product.material ? `، جنس: ${product.material}` : ''}. خرید آنلاین از گالری سامیران.`,
     path: `/products/${product.slug}`,
     nav: 'products',
     ogType: 'product',

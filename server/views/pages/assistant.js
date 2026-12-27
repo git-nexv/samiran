@@ -36,7 +36,7 @@ ${pageHead({ eyebrow: 'دستیار هوشمند سامیران', title: '<stron
       <button type="button" class="chip chip--accent" data-attach>${icon('image')}<span>امتحان در خانه من</span></button>
       <button type="button" class="chip" data-suggest="برای نشیمن ۲۰ متری چه مبلی پیشنهاد می‌کنی؟">نشیمن ۲۰ متری</button>
       <button type="button" class="chip" data-suggest="یک تخت دونفره با جای وسایل می‌خواهم. کدام را پیشنهاد می‌دهی؟">تخت با باکس</button>
-      <button type="button" class="chip" data-suggest="با بودجه ۵۰ میلیون تومان چه چیزهایی برای پذیرایی بخرم؟">بودجه ۵۰ میلیون</button>
+      <button type="button" class="chip" data-suggest="برای مبل تخت‌خواب‌شو با نشیمن ۱۴۰ چه مدل‌هایی دارید؟">نشیمن ۱۴۰ سانتی‌متری</button>
       <button type="button" class="chip" data-suggest="کدام رنگ مبل با دیوار کرم و کف پارکت قهوه‌ای هماهنگ است؟">هماهنگی رنگ</button>
     </div>
     <form class="chat__form" id="chat-form">

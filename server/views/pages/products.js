@@ -1,7 +1,7 @@
 import { esc } from '../../lib/utils.js';
 import { breadcrumbSchema, itemListSchema } from '../../lib/seo.js';
 import { getCatalog } from '../../lib/data.js';
-import { parseFilters, applyFilters, SORTS, PRICE_RANGES } from '../../lib/filter.js';
+import { parseFilters, applyFilters, SORTS } from '../../lib/filter.js';
 import { layout } from '../layout.js';
 import { productCard, pageHead } from '../partials.js';
 import { icon } from '../icons.js';
@@ -18,7 +18,7 @@ export function productsPage(query) {
   const crumbs = [{ name: 'خانه', path: '/' }, { name: 'محصولات', path: '/products' }];
 
   const content = `
-${pageHead({ eyebrow: 'فروشگاه', title: '<strong>همه</strong> محصولات', lead: 'مبل، تخت‌خواب، میز و دکور؛ جستجو کنید، فیلتر بزنید و محصول دلخواهتان را پیدا کنید.', crumbs })}
+${pageHead({ eyebrow: 'فروشگاه', title: '<strong>همه</strong> محصولات', lead: 'مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی؛ جستجو کنید، فیلتر بزنید و محصول دلخواهتان را پیدا کنید.', crumbs })}
 
 <section class="container shop" aria-label="فهرست محصولات">
   <form class="filters" id="filters" action="/products" method="get" role="search" aria-label="جستجو و فیلتر محصولات">
@@ -35,15 +35,9 @@ ${pageHead({ eyebrow: 'فروشگاه', title: '<strong>همه</strong> محصو
       </select>
     </div>
     <div class="field">
-      <label for="f-price">محدوده قیمت</label>
-      <select id="f-price" name="price">
-        ${PRICE_RANGES.map(r => `<option value="${r.value}"${r.value === f.price ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}
-      </select>
-    </div>
-    <div class="field">
       <label for="f-sort">مرتب‌سازی</label>
       <select id="f-sort" name="sort">
-        ${SORTS.map(s => `<option value="${s.value}"${s.value === f.sort ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}
+        ${SORTS.filter(s => !s.value.startsWith('price-')).map(s => `<option value="${s.value}"${s.value === f.sort ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}
       </select>
     </div>
     <label class="check">
@@ -77,8 +71,8 @@ ${pageHead({ eyebrow: 'فروشگاه', title: '<strong>همه</strong> محصو
 </section>`;
 
   return layout({
-    title: hasFilters && f.q ? `جستجوی «${f.q}» در محصولات` : 'محصولات — خرید مبل، تخت‌خواب، میز و دکور',
-    description: 'فهرست کامل محصولات گالری سامیران: مبل راحتی، مبل ال، تخت‌خواب دونفره، میز ناهارخوری، صندلی، کنسول و آباژور با بهترین قیمت و ضمانت.',
+    title: hasFilters && f.q ? `جستجوی «${f.q}» در محصولات` : 'محصولات — خرید مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی',
+    description: 'فهرست کامل محصولات گالری سامیران: مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی.',
     path: '/products',
     nav: 'products',
     noindex: hasFilters, // filtered variants shouldn't compete with the main listing

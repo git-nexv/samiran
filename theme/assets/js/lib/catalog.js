@@ -19,7 +19,7 @@ export const categoryName = slug => getData().categories.find(c => c.slug === sl
 
 const nf = new Intl.NumberFormat('fa-IR');
 export const faNum = n => nf.format(n);
-export const formatPrice = n => `${nf.format(n)} ${getData().store.currency || 'تومان'}`;
+export const formatPrice = n => !n ? 'استعلام قیمت' : `${nf.format(n)} ${getData().store.currency || 'تومان'}`;
 
 /** Escape text for safe insertion into HTML strings. */
 export function escapeHtml(s) {

@@ -16,6 +16,7 @@ function smr_fa_num($n) {
 }
 
 function smr_price($v, $currency = 'تومان') {
+    if (!$v) return 'استعلام قیمت';
     return smr_fa_num(round((float) $v)) . ' ' . $currency;
 }
 

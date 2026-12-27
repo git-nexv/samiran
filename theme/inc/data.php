@@ -69,7 +69,7 @@ function smr_product_from_post(WP_Post $post) {
     }
     $w = (int) $m('width'); $d = (int) $m('depth'); $h = (int) $m('height');
     $terms = get_the_terms($post, 'smr_category');
-    $price = (int) $m('price');
+    $price = (int) $m('price') ?: null;
     $old = (int) $m('old_price');
     $short = (string) $post->post_excerpt;
     $desc = trim(wp_strip_all_tags((string) $post->post_content));

@@ -1,547 +1,410 @@
 {
   "categories": [
     {
-      "slug": "sofas",
+      "slug": "sofa-beds",
+      "name": "مبل تخت‌خواب‌شو",
+      "description": "مدل‌های تاشو در اندازه‌های مختلف نشیمن",
+      "image": "/images/catalog/aldora-1.jpg"
+    },
+    {
+      "slug": "sectionals",
+      "name": "مبل ال",
+      "description": "مبل ال تخت‌خواب‌شو با نشیمن ۲۴۰ سانتی‌متری",
+      "image": "/images/catalog/baroque-l-0.jpg"
+    },
+    {
+      "slug": "lounge",
       "name": "مبل راحتی",
-      "description": "مبل‌های راحتی سه‌نفره، دونفره و ال با پارچه‌های نرم و اسکلت چوبی مقاوم.",
-      "image": "/images/photos/sofa-aram-3-seater-1.jpg"
+      "description": "مبل توگو در دو اندازهٔ تک‌نفره و دونفره",
+      "image": "/images/catalog/togo-0.jpg"
     },
     {
-      "slug": "beds",
-      "name": "تخت‌خواب",
-      "description": "تخت‌های یک‌نفره و دونفره با تاج پارچه‌ای یا چوبی، برای خوابی آرام.",
-      "image": "/images/photos/bed-roya-double-1.jpg"
+      "slug": "guest-beds",
+      "name": "تخت مهمان",
+      "description": "اکسترا بد کاوردار تک‌نفره و دونفره",
+      "image": "/images/catalog/extra-bed-2.jpg"
     },
     {
-      "slug": "tables",
-      "name": "میز",
-      "description": "میز ناهارخوری، میز جلومبلی و میز کنار مبل از چوب طبیعی.",
-      "image": "/images/photos/table-nilufar-coffee-1.jpg"
-    },
-    {
-      "slug": "chairs",
-      "name": "صندلی و مبل تک",
-      "description": "صندلی ناهارخوری و مبل تک‌نفره برای گوشه‌های دنج خانه.",
-      "image": "/images/photos/armchair-golnar-1.jpg"
-    },
-    {
-      "slug": "storage",
-      "name": "کمد و کنسول",
-      "description": "کنسول، دراور و میز تلویزیون برای نظم و زیبایی بیشتر.",
-      "image": "/images/photos/console-kahroba-1.jpg"
-    },
-    {
-      "slug": "decor",
-      "name": "روشنایی و دکور",
-      "description": "آباژور، آینه و اکسسوری‌هایی که خانه را کامل می‌کنند.",
-      "image": "/images/photos/lamp-shamim-floor-1.jpg"
+      "slug": "cushions",
+      "name": "کوسن و پشتی",
+      "description": "پشتی فومی و انواع کوسن به همراه متراژ پارچه",
+      "image": "/images/catalog/foam-back-0.jpg"
     }
   ],
   "products": [
     {
-      "id": "p101",
-      "slug": "sofa-aram-3-seater",
-      "name": "مبل سه‌نفره آرام",
-      "category": "sofas",
-      "price": 68500000,
-      "oldPrice": 74000000,
-      "shortDescription": "مبل سه‌نفره با کوسن‌های پرِ نرم و پایه‌های چوب گردو.",
-      "description": "مبل «آرام» با خطوط ساده و نشیمن عمیق طراحی شده تا ساعت‌ها راحت بنشینید. اسکلت از چوب راش خشک‌شده، فوم سرد با تراکم بالا و پارچه کتان مخملی ضدلک دارد.",
-      "images": [
-        "/images/photos/sofa-aram-3-seater-1.jpg",
-        "/images/photos/sofa-aram-3-seater-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "کرم",
-          "hex": "#E8DCC6"
-        },
-        {
-          "name": "کاراملی",
-          "hex": "#B9814F"
-        },
-        {
-          "name": "قهوه‌ای شکلاتی",
-          "hex": "#5A3A29"
-        }
-      ],
+      "id": "smr-aldora",
+      "slug": "aldora",
+      "name": "مبل تخت‌خواب‌شو آلدورا",
+      "category": "sofa-beds",
+      "shortDescription": "دستهٔ ۲۰ سانتی‌متری با لمسه در بغل دسته. برای لمسه ۱٫۳۰ متر به پارچهٔ دسته اضافه می‌شود.",
+      "description": "دستهٔ ۲۰ سانتی‌متری با لمسه در بغل دسته. برای لمسه ۱٫۳۰ متر به پارچهٔ دسته اضافه می‌شود. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل آلدورا",
       "features": [
-        "اسکلت چوب راش",
-        "فوم سرد با تراکم بالا",
-        "پارچه ضدلک و قابل شست‌وشو",
-        "پایه چوب گردو"
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۱٫۳۰+۴٫۳۰⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۴٫۴۵+۱٫۳۰⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۴٫۹+۱٫۳۰⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۵٫۰۵+۱٫۳۰⁩ متر"
       ],
-      "dimensions": {
-        "width": 220,
-        "depth": 95,
-        "height": 85
-      },
-      "material": "چوب راش، فوم سرد، پارچه کتان مخملی",
-      "warranty": "۵ سال ضمانت اسکلت",
-      "featured": true,
-      "inStock": true
-    },
-    {
-      "id": "p102",
-      "slug": "sofa-mahtab-l-shape",
-      "name": "مبل ال مهتاب",
-      "category": "sofas",
-      "price": 112000000,
-      "shortDescription": "مبل ال بزرگ و ماژولار، مناسب نشیمن‌های جادار.",
-      "description": "«مهتاب» یک مبل ال ماژولار است که جهت آن را می‌توانید چپ یا راست انتخاب کنید. پشتی‌ها قابل جداشدن‌اند و روکش‌ها زیپ دارند تا شست‌وشو آسان باشد.",
       "images": [
-        "/images/photos/sofa-mahtab-l-shape-1.jpg",
-        "/images/photos/sofa-mahtab-l-shape-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "بژ روشن",
-          "hex": "#D9C7A7"
-        },
-        {
-          "name": "طوسی گرم",
-          "hex": "#9C9188"
-        },
-        {
-          "name": "سبز زیتونی",
-          "hex": "#7B7A4F"
-        }
-      ],
-      "features": [
-        "ماژولار، جهت چپ یا راست",
-        "روکش زیپ‌دار قابل شست‌وشو",
-        "پشتی‌های جداشونده",
-        "مناسب ۵ تا ۶ نفر"
-      ],
-      "dimensions": {
-        "width": 310,
-        "depth": 180,
-        "height": 82
-      },
-      "material": "چوب روسی، فوم سرد، پارچه بوکله",
-      "warranty": "۵ سال ضمانت اسکلت",
-      "featured": true,
-      "inStock": true
-    },
-    {
-      "id": "p103",
-      "slug": "sofabed-eldora",
-      "name": "مبل تخت‌شو الدورا",
-      "category": "sofas",
-      "price": 46500000,
-      "shortDescription": "مبل تک تخت‌خواب‌شو با پارچه مخمل بژ و دستهٔ کپیتونی.",
-      "description": "«الدورا» در روز یک مبل پهن و راحت است و در شب با یک حرکت به تخت‌خواب یک‌نفره تبدیل می‌شود. نشیمن سه‌تکه، پایه فلزی تاشو، پارچه مخمل ضدلک و دسته‌های کپیتونی دوخت دست دارد؛ انتخابی عالی برای اتاق مهمان و خانه‌های کوچک.",
-      "images": [
-        "/images/photos/sofabed-eldora-1.jpg",
-        "/images/photos/sofabed-eldora-2.jpg"
+        "/images/catalog/aldora-1.jpg",
+        "/images/catalog/aldora-0.jpg"
       ],
       "whiteBg": true,
-      "colors": [
-        {
-          "name": "بژ و یاسی",
-          "hex": "#D9B98F"
-        },
-        {
-          "name": "کرم",
-          "hex": "#E8DCC6"
-        },
-        {
-          "name": "طوسی",
-          "hex": "#9A9592"
-        }
-      ],
-      "features": [
-        "تبدیل آسان به تخت یک‌نفره",
-        "پایه فلزی تاشوی محکم",
-        "پارچه مخمل ضدلک",
-        "دسته کپیتونی دوخت دست"
-      ],
-      "dimensions": {
-        "width": 130,
-        "depth": 100,
-        "height": 85
-      },
-      "material": "اسکلت چوب و فلز، فوم سرد، پارچه مخمل",
-      "warranty": "۳ سال ضمانت مکانیزم",
-      "featured": true,
-      "inStock": true
+      "featured": true
     },
     {
-      "id": "p201",
-      "slug": "bed-roya-double",
-      "name": "تخت دونفره رویا",
-      "category": "beds",
-      "price": 54000000,
-      "shortDescription": "تخت دونفره با تاج پارچه‌ای کاپیتونی و باکس زیر تشک.",
-      "description": "تخت «رویا» با تاج بلند کاپیتونی حس یک اتاق هتل گرم را به خانه می‌آورد. زیر تشک یک باکس جادار با جک گازی برای نگهداری ملحفه‌ها دارد.",
-      "images": [
-        "/images/photos/bed-roya-double-1.jpg",
-        "/images/photos/bed-roya-double-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "کرم",
-          "hex": "#E8DCC6"
-        },
-        {
-          "name": "قهوه‌ای",
-          "hex": "#6B4A35"
-        }
-      ],
+      "id": "smr-baroque",
+      "slug": "baroque",
+      "name": "مبل تخت‌خواب‌شو باروک",
+      "category": "sofa-beds",
+      "shortDescription": "دستهٔ ۱۸ سانتی‌متری با دوخت بغل و قوس روی دسته.",
+      "description": "دستهٔ ۱۸ سانتی‌متری با دوخت بغل و قوس روی دسته. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل باروک",
       "features": [
-        "تاج کاپیتونی دوخت دستی",
-        "باکس زیر تشک با جک گازی",
-        "مناسب تشک ۱۶۰×۲۰۰",
-        "تخته‌های زیر تشک انعطاف‌پذیر"
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۴٫۱۲⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۴٫۳۲⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۴٫۸⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۴٫۹⁩ متر"
       ],
-      "dimensions": {
-        "width": 175,
-        "depth": 215,
-        "height": 120
-      },
-      "material": "MDF مقاوم، چوب راش، پارچه مخمل",
-      "warranty": "۳ سال ضمانت",
-      "featured": true,
-      "inStock": true
+      "images": [
+        "/images/catalog/baroque-0.jpg",
+        "/images/catalog/baroque-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": true
     },
     {
-      "id": "p202",
-      "slug": "bed-shabnam-wooden",
-      "name": "تخت چوبی شبنم",
-      "category": "beds",
-      "price": 47500000,
-      "shortDescription": "تخت دونفره تمام‌چوب با خطوط مینیمال اسکاندیناوی.",
-      "description": "«شبنم» از چوب بلوط طبیعی ساخته شده و با روغن گیاهی پرداخت شده است. ارتفاع کم و تاج ساده آن، اتاق خواب را بزرگ‌تر و آرام‌تر نشان می‌دهد.",
-      "images": [
-        "/images/photos/bed-shabnam-wooden-1.jpg",
-        "/images/photos/bed-shabnam-wooden-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "بلوط طبیعی",
-          "hex": "#C49A6C"
-        },
-        {
-          "name": "گردویی",
-          "hex": "#6E4B33"
-        }
-      ],
+      "id": "smr-diana",
+      "slug": "diana",
+      "name": "مبل تخت‌خواب‌شو دیانا",
+      "category": "sofa-beds",
+      "shortDescription": "دستهٔ فلزی مشکی.",
+      "description": "دستهٔ فلزی مشکی. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل دیانا",
       "features": [
-        "چوب بلوط طبیعی",
-        "پرداخت روغن گیاهی بی‌خطر",
-        "مونتاژ آسان بدون ابزار خاص",
-        "مناسب تشک ۱۶۰×۲۰۰"
+        "۸۰ سانتی‌متر، کف ۳٫۴۰ متر، پشتی ۱ متر",
+        "۱۰۰ سانتی‌متر، کف ۴ متر، پشتی ۱٫۱ متر",
+        "۱۴۰ سانتی‌متر، کف ۵٫۲۰ متر، پشتی ۱٫۵ متر"
       ],
-      "dimensions": {
-        "width": 170,
-        "depth": 210,
-        "height": 90
-      },
-      "material": "چوب بلوط طبیعی",
-      "warranty": "۵ سال ضمانت",
-      "featured": false,
-      "inStock": true
+      "images": [
+        "/images/catalog/diana-1.jpg",
+        "/images/catalog/diana-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
     },
     {
-      "id": "p301",
-      "slug": "table-sarv-dining",
-      "name": "میز ناهارخوری سرو",
-      "category": "tables",
-      "price": 39800000,
-      "shortDescription": "میز ناهارخوری شش‌نفره با صفحه چوب گردو.",
-      "description": "میز «سرو» صفحه‌ای یکپارچه از روکش گردو با لبه‌های گرد دارد و پایه‌های مخروطی آن ظاهری سبک و کلاسیک می‌سازد. مناسب شش نفر.",
-      "images": [
-        "/images/photos/table-sarv-dining-1.jpg",
-        "/images/photos/table-sarv-dining-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "گردویی",
-          "hex": "#6E4B33"
-        },
-        {
-          "name": "بلوط روشن",
-          "hex": "#C9A27A"
-        }
-      ],
+      "id": "smr-rio",
+      "slug": "rio",
+      "name": "مبل تخت‌خواب‌شو ریو",
+      "category": "sofa-beds",
+      "shortDescription": "مبل تخت‌خواب‌شو ریو",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل ریو",
       "features": [
-        "مناسب ۶ نفر",
-        "روکش گردوی طبیعی",
-        "لبه‌های گرد و ایمن",
-        "پوشش ضدآب و ضدخش"
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۳٫۷⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۳٫۹⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۴٫۳⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۴٫۴⁩ متر"
       ],
-      "dimensions": {
-        "width": 180,
-        "depth": 90,
-        "height": 76
-      },
-      "material": "MDF با روکش گردو، پایه چوب راش",
-      "warranty": "۲ سال ضمانت",
-      "featured": true,
-      "inStock": true
+      "images": [
+        "/images/catalog/rio-1.jpg",
+        "/images/catalog/rio-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
     },
     {
-      "id": "p302",
-      "slug": "table-nilufar-coffee",
-      "name": "میز جلومبلی نیلوفر",
-      "category": "tables",
-      "price": 12400000,
-      "oldPrice": 14200000,
-      "shortDescription": "میز جلومبلی گرد با صفحه سنگ مرمر کرم.",
-      "description": "«نیلوفر» یک میز گرد با صفحه سنگ مرمر طبیعی و پایه چوبی استوانه‌ای است؛ ترکیبی از گرمای چوب و ظرافت سنگ.",
-      "images": [
-        "/images/photos/table-nilufar-coffee-1.jpg",
-        "/images/photos/table-nilufar-coffee-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "مرمر کرم",
-          "hex": "#EDE4D3"
-        },
-        {
-          "name": "مرمر قهوه‌ای",
-          "hex": "#8A6A55"
-        }
-      ],
+      "id": "smr-sapta",
+      "slug": "sapta",
+      "name": "مبل تخت‌خواب‌شو ساپتا",
+      "category": "sofa-beds",
+      "shortDescription": "مدل پایه بدون دسته و کاور است. دستهٔ متکایی بدون پارچه و دستهٔ فلزی بدون کاور هم ارائه می‌شوند.",
+      "description": "مدل پایه بدون دسته و کاور است. دستهٔ متکایی بدون پارچه و دستهٔ فلزی بدون کاور هم ارائه می‌شوند. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل ساپتا",
       "features": [
-        "صفحه سنگ مرمر طبیعی",
-        "پایه چوب راش توپر",
-        "قطر ۸۰ سانتی‌متر"
+        "۸۰ سانتی‌متر، کف ۴٫۹ متر، دستهٔ متکایی ۱٫۳۰ متر، کاور دسته ۰٫۹ متر",
+        "۱۰۰ سانتی‌متر، کف ۵٫۶ متر، دستهٔ متکایی ۱٫۳۰ متر، کاور دسته ۰٫۹ متر",
+        "۱۴۰ سانتی‌متر، کف ۶٫۸ متر، دستهٔ متکایی ۱٫۳۰ متر، کاور دسته ۰٫۹ متر",
+        "۱۶۰ سانتی‌متر، کف ۷٫۴ متر، دستهٔ متکایی ۱٫۳۰ متر، کاور دسته ۰٫۹ متر"
       ],
-      "dimensions": {
-        "width": 80,
-        "depth": 80,
-        "height": 42
-      },
-      "material": "سنگ مرمر، چوب راش",
-      "warranty": "۲ سال ضمانت",
-      "featured": false,
-      "inStock": true
+      "images": [
+        "/images/catalog/sapta-0.jpg",
+        "/images/catalog/sapta-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
     },
     {
-      "id": "p401",
-      "slug": "armchair-golnar",
-      "name": "مبل تک گلنار",
-      "category": "chairs",
-      "price": 21500000,
-      "shortDescription": "مبل تک‌نفره با دسته‌های گرد و پایه‌های چوبی کوتاه.",
-      "description": "«گلنار» برای گوشه مطالعه یا کنار پنجره ساخته شده؛ پشتی بلند و دسته‌های گرد آن بدن را کاملاً در بر می‌گیرد.",
-      "images": [
-        "/images/photos/armchair-golnar-1.jpg",
-        "/images/photos/armchair-golnar-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "کاراملی",
-          "hex": "#B9814F"
-        },
-        {
-          "name": "کرم",
-          "hex": "#E8DCC6"
-        },
-        {
-          "name": "سبز زیتونی",
-          "hex": "#7B7A4F"
-        }
-      ],
+      "id": "smr-sandra",
+      "slug": "sandra",
+      "name": "مبل تخت‌خواب‌شو ساندرا",
+      "category": "sofa-beds",
+      "shortDescription": "مبل تخت‌خواب‌شو ساندرا",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل ساندرا",
       "features": [
-        "پشتی بلند ارگونومیک",
-        "پارچه بوکله نرم",
-        "پایه چوب راش"
+        "۲۰۰ سانتی‌متر، کف و پشت ۵ متر، دسته ۳٫۵ متر، پشتی ۲ متر"
       ],
-      "dimensions": {
-        "width": 82,
-        "depth": 85,
-        "height": 95
-      },
-      "material": "چوب راش، فوم سرد، پارچه بوکله",
-      "warranty": "۳ سال ضمانت",
-      "featured": true,
-      "inStock": true
+      "images": [
+        "/images/catalog/sandra-0.jpg",
+        "/images/catalog/sandra-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
     },
     {
-      "id": "p402",
-      "slug": "chair-bahar-dining",
-      "name": "صندلی ناهارخوری بهار",
-      "category": "chairs",
-      "price": 6900000,
-      "shortDescription": "صندلی ناهارخوری با نشیمن پارچه‌ای و پشتی منحنی.",
-      "description": "صندلی «بهار» با پشتی منحنی چوبی و نشیمن پارچه‌ای، هم با میز سرو و هم با میزهای مدرن هماهنگ است.",
-      "images": [
-        "/images/photos/chair-bahar-dining-1.jpg",
-        "/images/photos/chair-bahar-dining-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "بژ",
-          "hex": "#D9C7A7"
-        },
-        {
-          "name": "قهوه‌ای شکلاتی",
-          "hex": "#5A3A29"
-        }
-      ],
+      "id": "smr-katrin-wheels",
+      "slug": "katrin-wheels",
+      "name": "مبل تخت‌خواب‌شو کاترین چرخ‌دار",
+      "category": "sofa-beds",
+      "shortDescription": "مبل تخت‌خواب‌شو کاترین چرخ‌دار",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل کاترین چرخ‌دار",
       "features": [
-        "پشتی منحنی چوبی",
-        "نشیمن پارچه‌ای قابل تعویض",
-        "پایه‌های ضدخش"
+        "۸۰ سانتی‌متر، دسته ۴٫۵ متر، کف و کوسن ۳٫۵ متر",
+        "۱۰۰ سانتی‌متر، دسته ۵٫۶ متر، کف و کوسن ۴٫۱ متر",
+        "۱۴۰ سانتی‌متر، دسته ۶ متر، کف و کوسن ۵٫۶ متر",
+        "۱۶۰ سانتی‌متر، دسته ۶٫۳ متر، کف و کوسن ۶٫۱ متر"
       ],
-      "dimensions": {
-        "width": 48,
-        "depth": 52,
-        "height": 82
-      },
-      "material": "چوب راش، پارچه کتان",
-      "warranty": "۲ سال ضمانت",
-      "featured": false,
-      "inStock": true
+      "images": [
+        "/images/catalog/katrin-wheels-1.jpg",
+        "/images/catalog/katrin-wheels-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": true
     },
     {
-      "id": "p501",
-      "slug": "console-kahroba",
-      "name": "کنسول کهربا",
-      "category": "storage",
-      "price": 18700000,
-      "shortDescription": "کنسول ورودی با دو کشو و درهای ترکه‌ای.",
-      "description": "«کهربا» یک کنسول باریک برای ورودی خانه است؛ درهای ترکه‌ای و دستگیره‌های برنجی، حسی کلاسیک و گرم به فضا می‌دهند.",
-      "images": [
-        "/images/photos/console-kahroba-1.jpg",
-        "/images/photos/console-kahroba-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "گردویی",
-          "hex": "#6E4B33"
-        },
-        {
-          "name": "بلوط روشن",
-          "hex": "#C9A27A"
-        }
-      ],
+      "id": "smr-baroque-l",
+      "slug": "baroque-l",
+      "name": "مبل تخت‌خواب‌شو ال باروک",
+      "category": "sectionals",
+      "shortDescription": "مبل تخت‌خواب‌شو ال باروک",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل ال باروک",
       "features": [
-        "دو کشو و دو در",
-        "درهای ترکه‌ای دست‌بافت",
-        "دستگیره برنجی"
+        "۲۴۰ سانتی‌متر، کف ۸٫۵ متر، پشتی ۲٫۷ متر، دسته ۷٫۵ متر"
       ],
-      "dimensions": {
-        "width": 120,
-        "depth": 38,
-        "height": 80
-      },
-      "material": "چوب گردو، ترکه طبیعی، برنج",
-      "warranty": "۲ سال ضمانت",
-      "featured": true,
-      "inStock": true
+      "images": [
+        "/images/catalog/baroque-l-0.jpg",
+        "/images/catalog/baroque-l-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": true
     },
     {
-      "id": "p502",
-      "slug": "tv-stand-dena",
-      "name": "میز تلویزیون دنا",
-      "category": "storage",
-      "price": 22900000,
-      "shortDescription": "میز تلویزیون کوتاه و پهن با فضای ذخیره‌سازی زیاد.",
-      "description": "«دنا» با طول ۱۸۰ سانتی‌متر برای تلویزیون‌های بزرگ مناسب است و سه کمد با درهای نرم‌بسته دارد.",
-      "images": [
-        "/images/photos/tv-stand-dena-1.jpg",
-        "/images/photos/tv-stand-dena-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "بلوط طبیعی",
-          "hex": "#C49A6C"
-        },
-        {
-          "name": "کرم مات",
-          "hex": "#E8DCC6"
-        }
-      ],
+      "id": "smr-laviz",
+      "slug": "laviz",
+      "name": "مبل تخت‌خواب‌شو لاویز",
+      "category": "sofa-beds",
+      "shortDescription": "عرض دسته ۲۰ سانتی‌متر.",
+      "description": "عرض دسته ۲۰ سانتی‌متر. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل لاویز",
       "features": [
-        "سه کمد با درهای نرم‌بسته",
-        "سوراخ عبور کابل",
-        "تحمل تا ۶۰ کیلوگرم"
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۴٫۳۰⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۴٫۴۵⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۴٫۹⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۵٫۰۵⁩ متر"
       ],
-      "dimensions": {
-        "width": 180,
-        "depth": 42,
-        "height": 50
-      },
-      "material": "MDF با روکش چوب بلوط",
-      "warranty": "۲ سال ضمانت",
-      "featured": false,
-      "inStock": false
+      "images": [
+        "/images/catalog/laviz-0.jpg",
+        "/images/catalog/laviz-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
     },
     {
-      "id": "p601",
-      "slug": "lamp-shamim-floor",
-      "name": "آباژور ایستاده شمیم",
-      "category": "decor",
-      "price": 5800000,
-      "shortDescription": "آباژور ایستاده با کلاهک کتانی و پایه چوبی.",
-      "description": "«شمیم» نوری گرم و ملایم در فضا پخش می‌کند. کلاهک کتانی کرم و پایه سه‌پایه چوبی آن کنار هر مبلی می‌نشیند.",
-      "images": [
-        "/images/photos/lamp-shamim-floor-1.jpg",
-        "/images/photos/lamp-shamim-floor-2.jpg"
-      ],
-      "colors": [
-        {
-          "name": "کرم",
-          "hex": "#EFE6D6"
-        },
-        {
-          "name": "کاراملی",
-          "hex": "#B9814F"
-        }
-      ],
+      "id": "smr-katrin",
+      "slug": "katrin",
+      "name": "مبل تخت‌خواب‌شو کاترین",
+      "category": "sofa-beds",
+      "shortDescription": "دستهٔ ۲۰ سانتی‌متری بدون دوخت بغل.",
+      "description": "دستهٔ ۲۰ سانتی‌متری بدون دوخت بغل. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل کاترین",
       "features": [
-        "کلاهک کتان طبیعی",
-        "پایه سه‌پایه چوبی",
-        "سرپیچ E27 با نور گرم"
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۴٫۱۲⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۴٫۳۲⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۴٫۸⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۴٫۹⁩ متر"
       ],
-      "dimensions": {
-        "width": 45,
-        "depth": 45,
-        "height": 155
-      },
-      "material": "چوب راش، پارچه کتان",
-      "warranty": "۱ سال ضمانت",
-      "featured": false,
-      "inStock": true
+      "images": [
+        "/images/catalog/katrin-1.jpg",
+        "/images/catalog/katrin-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
     },
     {
-      "id": "p602",
-      "slug": "mirror-ayeh-arched",
-      "name": "آینه قدی آیه",
-      "category": "decor",
-      "price": 9600000,
-      "shortDescription": "آینه قدی کمانی با قاب چوب گردو.",
-      "description": "آینه «آیه» با فرم کمانی و قاب باریک چوبی، نور را در خانه پخش می‌کند و فضا را بزرگ‌تر نشان می‌دهد.",
-      "images": [
-        "/images/photos/mirror-ayeh-arched-1.jpg"
-      ],
-      "colors": [
-        {
-          "name": "گردویی",
-          "hex": "#6E4B33"
-        },
-        {
-          "name": "طلایی مات",
-          "hex": "#B89B5E"
-        }
-      ],
+      "id": "smr-togo",
+      "slug": "togo",
+      "name": "مبل توگو",
+      "category": "lounge",
+      "shortDescription": "مبل توگو",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل مبل توگو",
       "features": [
-        "قاب چوب گردو",
-        "شیشه آینه ۵ میلی‌متری",
-        "قابل نصب روی دیوار یا تکیه به دیوار"
+        "تک‌نفره، ۴٫۵ متر",
+        "دونفره، ۷٫۵ متر"
       ],
-      "dimensions": {
-        "width": 70,
-        "depth": 3,
-        "height": 170
-      },
-      "material": "چوب گردو، آینه",
-      "warranty": "۱ سال ضمانت",
-      "featured": false,
-      "inStock": true
+      "images": [
+        "/images/catalog/togo-0.jpg",
+        "/images/catalog/togo-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": true
+    },
+    {
+      "id": "smr-hospital",
+      "slug": "hospital",
+      "name": "مبل تخت‌خواب‌شو بیمارستانی",
+      "category": "sofa-beds",
+      "shortDescription": "مبل تخت‌خواب‌شو بیمارستانی",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل بیمارستانی",
+      "features": [
+        "۵۶ سانتی‌متر، ۴٫۲ متر"
+      ],
+      "images": [
+        "/images/catalog/hospital-0.jpg",
+        "/images/catalog/hospital-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-arka",
+      "slug": "arka",
+      "name": "مبل تخت‌خواب‌شو آرکا",
+      "category": "sofa-beds",
+      "shortDescription": "دستهٔ جیب‌دار.",
+      "description": "دستهٔ جیب‌دار. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل آرکا",
+      "features": [
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۵٫۱۰⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۵٫۳۵⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۵٫۷۵⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۵٫۹⁩ متر"
+      ],
+      "images": [
+        "/images/catalog/arka-0.jpg",
+        "/images/catalog/arka-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": true
+    },
+    {
+      "id": "smr-extra-bed",
+      "slug": "extra-bed",
+      "name": "اکسترا بد",
+      "category": "guest-beds",
+      "shortDescription": "دارای کاور.",
+      "description": "دارای کاور. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل اکسترا بد",
+      "features": [
+        "تک‌نفره ۷۰ سانتی‌متر، ۴٫۵ متر",
+        "دونفره ۱۴۰ سانتی‌متر، ۷٫۵ متر"
+      ],
+      "images": [
+        "/images/catalog/extra-bed-2.jpg",
+        "/images/catalog/extra-bed-1.jpg",
+        "/images/catalog/extra-bed-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-pyramid",
+      "slug": "pyramid",
+      "name": "مبل تخت‌خواب‌شو پیرامید",
+      "category": "sofa-beds",
+      "shortDescription": "مبل تخت‌خواب‌شو پیرامید",
+      "description": "اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل پیرامید",
+      "features": [
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۲٫۲⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۲٫۲⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۲٫۷⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۲٫۸⁩ متر"
+      ],
+      "images": [
+        "/images/catalog/pyramid-0.jpg",
+        "/images/catalog/pyramid-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-sida",
+      "slug": "sida",
+      "name": "مبل تخت‌خواب‌شو سیدا",
+      "category": "sofa-beds",
+      "shortDescription": "دستهٔ ۱۵ سانتی‌متری با دوخت بغل.",
+      "description": "دستهٔ ۱۵ سانتی‌متری با دوخت بغل. اندازهٔ نشیمن و متراژ پارچهٔ مورد نیاز برای مدل سیدا",
+      "features": [
+        "۸۰ سانتی‌متر، کف ۲٫۸ متر، پشتی ۱ متر، دسته ⁦۴٫۱۰⁩ متر",
+        "۱۰۰ سانتی‌متر، کف ۳٫۵ متر، پشتی ۱٫۱۰ متر، دسته ⁦۴٫۳۵⁩ متر",
+        "۱۴۰ سانتی‌متر، کف ۴٫۶ متر، پشتی ۱٫۷۰ متر، دسته ⁦۴٫۷۵⁩ متر",
+        "۱۶۰ سانتی‌متر، کف ۵٫۴ متر، پشتی ۱٫۸۰ متر، دسته ⁦۴٫۹⁩ متر"
+      ],
+      "images": [
+        "/images/catalog/sida-1.jpg",
+        "/images/catalog/sida-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-foam-back",
+      "slug": "foam-back",
+      "name": "پشت فومی مثلثی",
+      "category": "cushions",
+      "shortDescription": "بدون پارچه.",
+      "description": "بدون پارچه. سایز و پارچهٔ مورد نیاز برای پشت فومی مثلثی",
+      "features": [
+        "سایز ۸۰، پارچه ۱۰۰ سانتی‌متر",
+        "سایز ۱۰۰، پارچه ۱۱۰ سانتی‌متر"
+      ],
+      "images": [
+        "/images/catalog/foam-back-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-diana-cushion",
+      "slug": "diana-cushion",
+      "name": "کوسن دیانایی",
+      "category": "cushions",
+      "shortDescription": "بدون پارچه.",
+      "description": "بدون پارچه. سایز و پارچهٔ مورد نیاز برای کوسن دیانایی",
+      "features": [
+        "سایز ۸۰، پارچه ۹۰ سانتی‌متر",
+        "سایز ۱۰۰، پارچه ۱۱۰ سانتی‌متر"
+      ],
+      "images": [
+        "/images/catalog/diana-cushion-1.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-split-cushion",
+      "slug": "split-cushion",
+      "name": "کوسن دوتکه",
+      "category": "cushions",
+      "shortDescription": "بدون پارچه.",
+      "description": "بدون پارچه. سایز و پارچهٔ مورد نیاز برای کوسن دوتکه",
+      "features": [
+        "سایز ۸۰، پارچه ۹۰ سانتی‌متر",
+        "سایز ۱۰۰، پارچه ۱۱۰ سانتی‌متر"
+      ],
+      "images": [
+        "/images/catalog/split-cushion-0.jpg"
+      ],
+      "whiteBg": true,
+      "featured": false
+    },
+    {
+      "id": "smr-square-cushion",
+      "slug": "square-cushion",
+      "name": "کوسن ۴۰×۴۰",
+      "category": "cushions",
+      "shortDescription": "بدون پارچه.",
+      "description": "بدون پارچه. سایز و پارچهٔ مورد نیاز برای کوسن ۴۰×۴۰",
+      "features": [
+        "سایز ۴۰×۴۰، پارچه ۵۰ سانتی‌متر"
+      ],
+      "images": [
+        "/images/catalog/no-photo.svg"
+      ],
+      "whiteBg": true,
+      "featured": false
     }
   ]
 }

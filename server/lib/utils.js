@@ -11,6 +11,7 @@ const faNumber = new Intl.NumberFormat('fa-IR');
 
 /** 68500000 → «۶۸٬۵۰۰٬۰۰۰ تومان» */
 export function formatPrice(value, currency = 'تومان') {
+  if (!Number(value)) return 'استعلام قیمت';
   return `${faNumber.format(Math.round(Number(value) || 0))} ${currency}`;
 }
 

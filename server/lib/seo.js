@@ -85,7 +85,7 @@ export function productSchema(product, category, store) {
       depth: { '@type': 'QuantitativeValue', value: product.dimensions.depth, unitCode: 'CMT' },
       height: { '@type': 'QuantitativeValue', value: product.dimensions.height, unitCode: 'CMT' },
     } : {}),
-    offers: {
+    offers: product.price > 0 ? {
       '@type': 'Offer',
       url: absUrl(`/products/${product.slug}`),
       priceCurrency: 'IRR',
@@ -93,7 +93,7 @@ export function productSchema(product, category, store) {
       availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@id': absUrl('/#organization') },
-    },
+    } : undefined,
   };
 }
 

@@ -38,7 +38,7 @@ function smr_sms_send($to, $bodyId, array $args) {
 function smr_sms_order(array $order) {
     $s = smr_sms_settings();
     if ($s['body_customer']) smr_sms_send($order['customer']['phone'], $s['body_customer'], [$order['customer']['name'], $order['id']]);
-    if ($s['body_store']) smr_sms_send($s['store_mobile'], $s['body_store'], [$order['id'], number_format((float) $order['total'])]);
+    if ($s['body_store']) smr_sms_send($s['store_mobile'], $s['body_store'], [$order['id'], $order['total'] === null ? 'استعلام قیمت' : number_format((float) $order['total'])]);
 }
 
 function smr_sms_contact(array $data) {

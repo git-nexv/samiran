@@ -52,7 +52,7 @@ function smr_schema_product($p, $cat, $s) {
     if ($p['material']) $out['material'] = $p['material'];
     if ($p['colors']) $out['color'] = implode('، ', array_column($p['colors'], 'name'));
     if ($d) foreach (['width', 'depth', 'height'] as $k) $out[$k] = ['@type' => 'QuantitativeValue', 'value' => $d[$k], 'unitCode' => 'CMT'];
-    $out['offers'] = [
+    if ($p['price'] > 0) $out['offers'] = [
         '@type' => 'Offer', 'url' => smr_url('/products/' . $p['slug']), 'priceCurrency' => 'IRR', 'price' => $p['price'] * 10,
         'availability' => $p['inStock'] ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         'itemCondition' => 'https://schema.org/NewCondition', 'seller' => ['@id' => smr_url('/#organization')],

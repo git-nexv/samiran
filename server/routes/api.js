@@ -203,15 +203,15 @@ api.post('/orders', formLimiter, async (req, res) => {
     if (!p) continue;
     if (!p.inStock) return res.status(409).json({ error: `«${p.name}» در حال حاضر ناموجود است. لطفاً آن را از سبد حذف کنید.` });
     const color = p.colors.find(x => x.name === it.color)?.name || p.colors[0]?.name || null;
-    items.push({ slug: p.slug, name: p.name, color, qty, unitPrice: p.price, lineTotal: p.price * qty });
+    items.push({ slug: p.slug, name: p.name, color, qty, unitPrice: p.price, lineTotal: p.price ? p.price * qty : null });
   }
   if (!items.length) return res.status(400).json({ error: 'سبد خرید خالی است.' });
 
-  const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
-  const shipping = subtotal >= store.freeShippingThreshold ? 0 : store.shippingCost;
+  const subtotal = items.some(i => !i.unitPrice) ? null : items.reduce((s, i) => s + i.lineTotal, 0);
+  const shipping = subtotal === null ? null : subtotal >= store.freeShippingThreshold ? 0 : store.shippingCost;
   const id = `SM-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
   const sub = sessionSub(req);
-  const order = { id, createdAt: new Date().toISOString(), status: 'pending', customer, items, subtotal, shipping, total: subtotal + shipping, ...(sub ? { userSub: sub } : {}) };
+  const order = { id, createdAt: new Date().toISOString(), status: 'pending', customer, items, subtotal, shipping, total: subtotal === null ? null : subtotal + shipping, ...(sub ? { userSub: sub } : {}) };
   try {
     await saveRecord('orders', order);
   } catch (err) {

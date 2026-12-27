@@ -22,7 +22,7 @@ const mock = http.createServer((req, res) => {
     calls.push({ url: req.url, auth: req.headers.authorization, type: req.headers['content-type'], raw, body: isJson ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null });
     res.setHeader('Content-Type', 'application/json');
     if (req.url.endsWith('/images/edits')) return res.end(JSON.stringify({ data: [{ b64_json: PNG_1x1 }], output_format: 'png' }));
-    return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'سلام! **مبل سه‌نفره آرام** گزینه خوبی است.' }, finish_reason: 'stop' }] }));
+    return res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'سلام! **مبل تخت‌خواب‌شو آلدورا** گزینه خوبی است.' }, finish_reason: 'stop' }] }));
   });
 });
 
@@ -56,7 +56,7 @@ const get = (p, headers = {}) => fetch(base + p, { redirect: 'manual', headers }
 const postJson = (p, body) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /* ---------- pages & SEO ---------- */
-const PAGES = ['/', '/products', '/products/sofa-aram-3-seater', '/categories', '/categories/beds', '/assistant', '/about', '/contact', '/cart', '/checkout'];
+const PAGES = ['/', '/products', '/products/aldora', '/categories', '/categories/cushions', '/assistant', '/about', '/contact', '/cart', '/checkout'];
 
 describe('pages', () => {
   test('all pages return 200 with RTL Persian markup', async () => {
@@ -86,14 +86,14 @@ describe('pages', () => {
   });
 
   test('product page has Product + BreadcrumbList + Organization schema', async () => {
-    const html = await (await get('/products/sofa-aram-3-seater')).text();
+    const html = await (await get('/products/aldora')).text();
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
     const types = blocks.map(b => b['@type']);
     assert.ok(types.includes('Product'));
     assert.ok(types.includes('BreadcrumbList'));
     assert.ok(types.includes('FurnitureStore'));
     const product = blocks.find(b => b['@type'] === 'Product');
-    assert.equal(product.offers.priceCurrency, 'IRR');
+    assert.equal(product.offers, undefined);
   });
 
   test('no inline executable scripts (CSP-safe) and API key never in HTML', async () => {
@@ -106,9 +106,9 @@ describe('pages', () => {
   });
 
   test('server-side filtering works without JavaScript', async () => {
-    const html = await (await get('/products?q=%D8%AA%D8%AE%D8%AA')).text(); // q=تخت
+    const html = await (await get('/products?q=کاترین')).text(); // q=کاترین
     const visible = [...html.matchAll(/<article class="product-card[^"]*" data-product-card data-slug="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual(visible.sort(), ['bed-roya-double', 'bed-shabnam-wooden', 'sofabed-eldora']);
+    assert.deepEqual(visible.sort(), ['katrin', 'katrin-wheels']);
     assert.match(html, /<meta name="robots" content="noindex, follow">/);
   });
 
@@ -121,8 +121,8 @@ describe('pages', () => {
     const robots = await (await get('/robots.txt')).text();
     assert.match(robots, /Sitemap: https:\/\/example\.test\/sitemap\.xml/);
     const sm = await (await get('/sitemap.xml')).text();
-    assert.ok(sm.includes('<loc>https://example.test/products/bed-roya-double</loc>'));
-    assert.equal((sm.match(/<url>/g) || []).length, 3 + 6 + 13 + 3);
+    assert.ok(sm.includes('<loc>https://example.test/products/rio</loc>'));
+    assert.equal((sm.match(/<url>/g) || []).length, 3 + 5 + 20 + 3);
   });
 
   test('security headers are set', async () => {
@@ -138,19 +138,28 @@ describe('api', () => {
   test('health and public catalog', async () => {
     assert.deepEqual(await (await get('/api/health')).json(), { ok: true, ai: true });
     const cat = await (await get('/api/catalog')).json();
-    assert.equal(cat.categories.length, 6);
-    assert.equal(cat.products.length, 13);
+    assert.equal(cat.categories.length, 5);
+    assert.equal(cat.products.length, 20);
+    for (const p of cat.products) {
+      assert.equal(p.price, null);
+      assert.ok(cat.categories.some(c => c.slug === p.category));
+      const page = await get('/products/' + p.slug);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.match(html, /استعلام قیمت/);
+      assert.doesNotMatch(html, /"offers":/);
+    }
   });
 
   test('chat proxies to OpenAI with the key in a header and the store system prompt', async () => {
     calls.length = 0;
     const res = await postJson('/api/chat', { messages: [{ role: 'model', text: 'hi' }, { role: 'user', text: 'یک مبل می‌خواهم' }] });
     assert.equal(res.status, 200);
-    assert.match((await res.json()).reply, /مبل سه‌نفره آرام/);
+    assert.match((await res.json()).reply, /مبل تخت‌خواب‌شو آلدورا/);
     assert.equal(calls[0].url, '/v1/chat/completions');
     assert.equal(calls[0].auth, 'Bearer test-key');
     assert.equal(calls[0].body.messages[0].role, 'system');
-    assert.match(calls[0].body.messages[0].content, /مبل سه‌نفره آرام/);
+    assert.match(calls[0].body.messages[0].content, /مبل تخت‌خواب‌شو آلدورا/);
     assert.equal(calls[0].body.messages[1].role, 'user', 'leading model turn dropped');
   });
 
@@ -171,7 +180,7 @@ describe('api', () => {
     }
   });
 
-  const photoForm = (buf, type = 'image/png', name = 'room.png', product = 'sofa-aram-3-seater') => {
+  const photoForm = (buf, type = 'image/png', name = 'room.png', product = 'aldora') => {
     const fd = new FormData();
     fd.append('photo', new Blob([buf], { type }), name);
     fd.append('product', product);
@@ -187,7 +196,7 @@ describe('api', () => {
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.match(data.image, /^data:image\/png;base64,/);
-    assert.equal(data.product.slug, 'sofa-aram-3-seater');
+    assert.equal(data.product.slug, 'aldora');
     assert.equal(calls[0].url, '/v1/images/edits');
     assert.match(calls[0].type, /multipart\/form-data/);
     assert.match(calls[0].raw, /name="image\[\]"; filename="room\.png"/, 'room photo sent');
@@ -197,7 +206,7 @@ describe('api', () => {
 
   test('try-on rejects missing file, wrong type, fake image, unknown product and big files', async () => {
     const noFile = new FormData();
-    noFile.append('product', 'sofa-aram-3-seater');
+    noFile.append('product', 'aldora');
     assert.equal((await fetch(base + '/api/try-on', { method: 'POST', body: noFile })).status, 400);
     assert.equal((await fetch(base + '/api/try-on', { method: 'POST', body: photoForm(Buffer.from('hello'), 'text/plain', 'a.txt') })).status, 415);
     assert.equal((await fetch(base + '/api/try-on', { method: 'POST', body: photoForm(Buffer.from('not really a png file'), 'image/png') })).status, 415);
@@ -228,19 +237,20 @@ describe('api', () => {
     assert.equal(res.headers.get('location'), '/contact?sent=1');
   });
 
-  test('orders: server recalculates prices, rejects out-of-stock and invalid data', async () => {
+  test('orders: server ignores client prices, rejects removed items and invalid data', async () => {
     const customer = { name: 'علی', phone: '09121234567', city: 'تهران', address: 'خیابان نمونه، پلاک ۱۲', payment: 'cod' };
-    const res = await postJson('/api/orders', { items: [{ slug: 'sofa-aram-3-seater', qty: 2, price: 1 }], customer });
+    const res = await postJson('/api/orders', { items: [{ slug: 'aldora', qty: 2, price: 1 }], customer });
     assert.equal(res.status, 201);
     const data = await res.json();
     assert.match(data.orderId, /^SM-\d{6}-[0-9A-F]{4}$/);
     const catalog = await (await get('/api/catalog')).json();
-    const price = catalog.products.find(p => p.slug === 'sofa-aram-3-seater').price;
-    assert.equal(data.total, price * 2, 'free shipping above threshold, browser price ignored');
+    const price = catalog.products.find(p => p.slug === 'aldora').price;
+    assert.equal(price, null);
+    assert.equal(data.total, null, 'unpriced items require a quote');
 
-    assert.equal((await postJson('/api/orders', { items: [{ slug: 'tv-stand-dena', qty: 1 }], customer })).status, 409);
+    assert.equal((await postJson('/api/orders', { items: [{ slug: 'tv-stand-dena', qty: 1 }], customer })).status, 400);
     assert.equal((await postJson('/api/orders', { items: [], customer })).status, 400);
-    assert.equal((await postJson('/api/orders', { items: [{ slug: 'sofa-aram-3-seater' }], customer: { ...customer, phone: '12' } })).status, 422);
+    assert.equal((await postJson('/api/orders', { items: [{ slug: 'aldora' }], customer: { ...customer, phone: '12' } })).status, 422);
   });
 
   test('unknown API route returns JSON 404; malformed JSON returns 400', async () => {

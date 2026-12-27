@@ -154,16 +154,14 @@ function smr_page_products($q) {
     $crumbs = smr_crumbs(['name' => 'محصولات', 'path' => '/products']);
     $catOpts = '';
     foreach ($c['categories'] as $x) $catOpts .= '<option value="' . $e($x['slug']) . '"' . ($x['slug'] === $f['category'] ? ' selected' : '') . '>' . $e($x['name']) . '</option>';
-    $priceOpts = '';
-    foreach (smr_price_ranges() as $r) $priceOpts .= '<option value="' . $e($r['value']) . '"' . ($r['value'] === $f['price'] ? ' selected' : '') . '>' . $e($r['label']) . '</option>';
     $sortOpts = '';
-    foreach (smr_sorts() as $r) $sortOpts .= '<option value="' . $e($r['value']) . '"' . ($r['value'] === $f['sort'] ? ' selected' : '') . '>' . $e($r['label']) . '</option>';
+    foreach (smr_sorts() as $r) if (strpos($r['value'], 'price-') !== 0) $sortOpts .= '<option value="' . $e($r['value']) . '"' . ($r['value'] === $f['sort'] ? ' selected' : '') . '>' . $e($r['label']) . '</option>';
     $grid = '';
     foreach ($ordered as $k => $p) {
         $card = smr_product_card($p, $catMap[$p['category']] ?? null, ['eager' => $k < 2, 'index' => $idx[$p['slug']], 'headingLevel' => 2]);
         $grid .= isset($vis[$p['slug']]) ? $card : preg_replace('/^<article /', '<article hidden ', $card);
     }
-    $head = smr_page_head(['eyebrow' => 'فروشگاه', 'title' => '<strong>همه</strong> محصولات', 'lead' => 'مبل، تخت‌خواب، میز و دکور؛ جستجو کنید، فیلتر بزنید و محصول دلخواهتان را پیدا کنید.', 'crumbs' => $crumbs]);
+    $head = smr_page_head(['eyebrow' => 'فروشگاه', 'title' => '<strong>همه</strong> محصولات', 'lead' => 'مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی؛ جستجو کنید، فیلتر بزنید و محصول دلخواهتان را پیدا کنید.', 'crumbs' => $crumbs]);
     $qv = $e($f['q']);
     $checked = $f['stock'] ? ' checked' : '';
     $resetHidden = $hasFilters ? '' : ' hidden';
@@ -181,10 +179,6 @@ $head
     <div class="field">
       <label for="f-category">دسته‌بندی</label>
       <select id="f-category" name="category"><option value="">همه دسته‌ها</option>$catOpts</select>
-    </div>
-    <div class="field">
-      <label for="f-price">محدوده قیمت</label>
-      <select id="f-price" name="price">$priceOpts</select>
     </div>
     <div class="field">
       <label for="f-sort">مرتب‌سازی</label>
@@ -212,8 +206,8 @@ $head
 </section>
 HTML;
     return smr_layout([
-        'title' => $hasFilters && $f['q'] !== '' ? 'جستجوی «' . $f['q'] . '» در محصولات' : 'محصولات — خرید مبل، تخت‌خواب، میز و دکور',
-        'description' => 'فهرست کامل محصولات گالری سامیران: مبل راحتی، مبل ال، تخت‌خواب دونفره، میز ناهارخوری، صندلی، کنسول و آباژور با بهترین قیمت و ضمانت.',
+        'title' => $hasFilters && $f['q'] !== '' ? 'جستجوی «' . $f['q'] . '» در محصولات' : 'محصولات — خرید مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی',
+        'description' => 'فهرست کامل محصولات گالری سامیران: مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی.',
         'path' => '/products', 'nav' => 'products', 'noindex' => $hasFilters, 'content' => $content,
         'scripts' => ['/js/products.js'],
         'jsonLd' => [smr_schema_breadcrumb($crumbs), smr_schema_itemlist($visible, 'محصولات سامیران')],
@@ -231,8 +225,8 @@ function smr_page_categories() {
     $content = smr_page_head(['eyebrow' => 'دسته‌بندی‌ها', 'title' => '<strong>هر فضا</strong>، یک انتخاب', 'lead' => 'از نشیمن تا اتاق خواب؛ دسته مورد نظرتان را انتخاب کنید.', 'crumbs' => $crumbs])
         . '<section class="container section section--tight" aria-label="فهرست دسته‌بندی‌ها"><div class="cat-grid">' . $grid . '</div></section>';
     return smr_layout([
-        'title' => 'دسته‌بندی محصولات — مبل، تخت‌خواب، میز، صندلی و دکور',
-        'description' => 'دسته‌بندی‌های گالری سامیران: مبل راحتی، تخت‌خواب، میز، صندلی و مبل تک، کمد و کنسول، روشنایی و دکور. محصول مناسب هر فضای خانه را پیدا کنید.',
+        'title' => 'دسته‌بندی محصولات — مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی',
+        'description' => 'دسته‌بندی‌های گالری سامیران: مبل تخت‌خواب‌شو، مبل ال، مبل راحتی، تخت مهمان، کوسن و پشتی. محصول مناسب هر فضای خانه را پیدا کنید.',
         'path' => '/categories', 'nav' => 'categories', 'content' => $content,
         'jsonLd' => [smr_schema_breadcrumb($crumbs)],
     ]);
@@ -385,7 +379,7 @@ HTML;
     foreach ($p['images'] as $src) if (!str_ends_with($src, '.svg')) { $raster = $src; break; }
     return smr_layout([
         'title' => $p['name'] . ($cat ? ' | ' . $cat['name'] : ''),
-        'description' => $p['shortDescription'] . ' قیمت ' . smr_price($p['price'], $s['currency']) . ($p['material'] ? '، جنس: ' . $p['material'] : '') . '. خرید آنلاین از گالری سامیران.',
+        'description' => $p['shortDescription'] . ($p['material'] ? '، جنس: ' . $p['material'] : '') . '. خرید آنلاین از گالری سامیران.',
         'path' => '/products/' . $p['slug'], 'nav' => 'products', 'ogType' => 'product',
         'ogImage' => $raster, 'ogImageAlt' => $p['name'], 'content' => $content,
         'scripts' => ['/js/product.js'],
@@ -641,7 +635,7 @@ $head
       <button type="button" class="chip chip--accent" data-attach>{$i('image')}<span>امتحان در خانه من</span></button>
       <button type="button" class="chip" data-suggest="برای نشیمن ۲۰ متری چه مبلی پیشنهاد می‌کنی؟">نشیمن ۲۰ متری</button>
       <button type="button" class="chip" data-suggest="یک تخت دونفره با جای وسایل می‌خواهم. کدام را پیشنهاد می‌دهی؟">تخت با باکس</button>
-      <button type="button" class="chip" data-suggest="با بودجه ۵۰ میلیون تومان چه چیزهایی برای پذیرایی بخرم؟">بودجه ۵۰ میلیون</button>
+      <button type="button" class="chip" data-suggest="برای مبل تخت‌خواب‌شو با نشیمن ۱۴۰ چه مدل‌هایی دارید؟">نشیمن ۱۴۰ سانتی‌متری</button>
       <button type="button" class="chip" data-suggest="کدام رنگ مبل با دیوار کرم و کف پارکت قهوه‌ای هماهنگ است؟">هماهنگی رنگ</button>
     </div>
     <form class="chat__form" id="chat-form">

@@ -66,6 +66,7 @@ export function clear() {
 /** Totals with the same rules the server uses. */
 export function totals(items = getItems()) {
   const { store } = getData();
+  if (items.some(i => !i.product.price)) return { subtotal: null, shipping: null, total: null, remainingForFree: null };
   const subtotal = items.reduce((s, i) => s + i.product.price * i.qty, 0);
   const shipping = !items.length || subtotal >= store.freeShippingThreshold ? 0 : store.shippingCost;
   return { subtotal, shipping, total: subtotal + shipping, remainingForFree: Math.max(0, store.freeShippingThreshold - subtotal) };
