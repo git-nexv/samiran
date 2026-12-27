@@ -239,13 +239,18 @@ describe('api', () => {
 
   test('orders: server ignores client prices, rejects removed items and invalid data', async () => {
     const customer = { name: 'علی', phone: '09121234567', city: 'تهران', address: 'خیابان نمونه، پلاک ۱۲', payment: 'cod' };
-    const res = await postJson('/api/orders', { items: [{ slug: 'aldora', qty: 2, price: 1 }], customer });
+    const res = await postJson('/api/orders', { items: [{ slug: 'aldora', variant: 'v2', qty: 2, price: 1 }], customer });
     assert.equal(res.status, 201);
     const data = await res.json();
     assert.match(data.orderId, /^SM-\d{6}-[0-9A-F]{4}$/);
     const catalog = await (await get('/api/catalog')).json();
     const price = catalog.products.find(p => p.slug === 'aldora').price;
     assert.equal(price, null);
+    assert.equal(catalog.products.reduce((n, p) => n + p.variants.length, 0), 57);
+    for (const variant of [undefined, 'fake']) {
+      const invalid = await postJson('/api/orders', { items: [{ slug: 'extra-bed', variant, qty: 1 }], customer });
+      assert.equal(invalid.status, 409);
+    }
     assert.equal(data.total, null, 'unpriced items require a quote');
 
     assert.equal((await postJson('/api/orders', { items: [{ slug: 'tv-stand-dena', qty: 1 }], customer })).status, 400);

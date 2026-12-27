@@ -291,6 +291,14 @@ function smr_page_product($p) {
     $price = $e(smr_price($p['price'], $s['currency']));
     $old = $p['oldPrice'] ? '<del class="price__old" aria-label="قیمت قبلی">' . $e(smr_price($p['oldPrice'], $s['currency'])) . '</del>' : '';
     $stock = $p['inStock'] ? '<p class="stock stock--in">' . $i('check') . ' موجود در انبار — آماده ارسال</p>' : '<p class="stock stock--out">فعلاً ناموجود؛ برای سفارش تماس بگیرید</p>';
+    $sizes = '';
+    if ($p['variants']) {
+        $sizes = '<fieldset class="sizes" id="sizes"><legend>انتخاب سایز</legend>';
+        foreach ($p['variants'] as $k => $v) {
+            $sizes .= '<label><input type="radio" name="variant" value="' . $e($v['id']) . '"' . ($k ? '' : ' checked') . ' required><span>' . $e($v['label']) . '</span></label>';
+        }
+        $sizes .= '</fieldset>';
+    }
     $swatches = '';
     if ($p['colors']) {
         $list = '';
@@ -340,6 +348,7 @@ function smr_page_product($p) {
     <p class="price price--lg"><span class="price__now">$price</span> $old</p>
     $stock
     <form class="buy" data-buy-form data-slug="$slug">
+      $sizes
       $swatches
       <div class="buy__row">
         <div class="qty" role="group" aria-label="تعداد">

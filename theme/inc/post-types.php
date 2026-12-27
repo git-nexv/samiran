@@ -92,6 +92,31 @@ function smr_product_box_html($post) {
         else echo '<input id="smr_' . esc_attr($k) . '" type="' . esc_attr($type) . '" name="smr[' . esc_attr($k) . ']" value="' . esc_attr($v) . '"' . ($type === 'number' ? ' min="0" step="1" dir="ltr"' : '') . '>';
         echo '</p>';
     }
+    $variants = $g('variants') ?: [];
+    ?>
+    <div class="smr-wide">
+        <h3>سایزها و قیمت هر گزینه</h3>
+        <p>قیمت‌ها به تومان هستند. برای استعلام قیمت، مبلغ را خالی بگذارید. در صورت تعریف سایز، قیمت هر سایز جایگزین قیمت عمومی می‌شود. برای حذف گزینه، نام آن را پاک کنید.</p>
+        <table class="widefat striped"><thead><tr><th>نام گزینه</th><th>قیمت (تومان)</th></tr></thead>
+        <tbody id="smr-options">
+        <?php foreach (array_merge($variants, [[]]) as $v): ?>
+            <tr><td><input type="hidden" name="variant_id[]" value="<?php echo esc_attr($v['id'] ?? ''); ?>">
+            <input aria-label="نام گزینه" name="variant_label[]" value="<?php echo esc_attr($v['label'] ?? ''); ?>"></td>
+            <td><input aria-label="قیمت به تومان" name="variant_price[]" inputmode="numeric" dir="ltr" value="<?php echo esc_attr($v['price'] ?? ''); ?>"></td></tr>
+        <?php endforeach; ?>
+        </tbody></table>
+        <button type="button" class="button" id="smr-more">افزودن گزینه</button>
+    </div>
+    <script>
+    document.getElementById('smr-more').onclick = () => {
+        const body = document.getElementById('smr-options');
+        const row = body.lastElementChild.cloneNode(true);
+        row.querySelectorAll('input').forEach(input => input.value = '');
+        body.append(row);
+        row.querySelector('input:not([type=hidden])').focus();
+    };
+    </script>
+    <?php
     $gallery = (string) $g('gallery');
     echo '<div class="smr-wide"><label>گالری عکس‌ها</label><input type="hidden" id="smr_gallery" name="smr[gallery]" value="' . esc_attr($gallery) . '"><div class="smr-gal" id="smr_gallery_preview">';
     foreach (array_filter(array_map('intval', explode(',', $gallery))) as $id) echo wp_get_attachment_image($id, 'thumbnail');
@@ -124,6 +149,18 @@ add_action('save_post_smr_product', function ($post_id) {
     if (!isset($_POST['smr_product_nonce']) || !wp_verify_nonce($_POST['smr_product_nonce'], 'smr_product_save')) return;
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
     if (!current_user_can('edit_post', $post_id)) return;
+    if (isset($_POST['variant_label']) && is_array($_POST['variant_label'])) {
+        $variants = [];
+        foreach (wp_unslash($_POST['variant_label']) as $i => $label) {
+            $label = sanitize_text_field($label);
+            if ($label === '' || in_array($label, array_column($variants, 'label'), true)) continue;
+            $id = sanitize_key($_POST['variant_id'][$i] ?? '');
+            if (!$id || in_array($id, array_column($variants, 'id'), true)) $id = wp_generate_uuid4();
+            $raw = str_replace([',', '٬', ' '], '', smr_latin_digits((string) ($_POST['variant_price'][$i] ?? '')));
+            $variants[] = ['id' => $id, 'label' => $label, 'price' => ctype_digit($raw) && (int) $raw > 0 ? (int) $raw : null];
+        }
+        update_post_meta($post_id, '_smr_variants', $variants);
+    }
     $in = isset($_POST['smr']) && is_array($_POST['smr']) ? wp_unslash($_POST['smr']) : [];
     foreach (smr_product_fields() as $k => [, $type]) {
         $v = $in[$k] ?? '';
@@ -148,7 +185,11 @@ add_filter('manage_smr_product_posts_columns', function ($cols) {
     return $new;
 });
 add_action('manage_smr_product_posts_custom_column', function ($col, $id) {
-    if ($col === 'smr_price') echo esc_html(smr_price((int) get_post_meta($id, '_smr_price', true)));
+    if ($col === 'smr_price') {
+        $sizes = get_post_meta($id, '_smr_variants', true);
+        if (!$sizes) echo esc_html(smr_price((int) get_post_meta($id, '_smr_price', true)));
+        else foreach ($sizes as $v) echo esc_html($v['label'] . ' — ' . smr_price($v['price'])) . '<br>';
+    }
     if ($col === 'smr_stock') echo get_post_meta($id, '_smr_in_stock', true) === '0' ? '<span style="color:#b32d2e">ناموجود</span>' : 'موجود';
 }, 10, 2);
 
@@ -195,7 +236,7 @@ add_action('add_meta_boxes_smr_order', function () {
         foreach ($rows as $k => $v) echo '<tr><th style="width:140px">' . esc_html($k) . '</th><td>' . esc_html($v) . '</td></tr>';
         echo '</tbody></table><h3>اقلام</h3><table class="widefat striped"><thead><tr><th>محصول</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody>';
         foreach ($o['items'] as $i) echo '<tr><td><a href="' . esc_url(smr_url('/products/' . $i['slug'])) . '" target="_blank">' . esc_html($i['name']) . '</a></td><td>' . esc_html($i['color'] ?: '—') . '</td><td>' . esc_html(smr_fa_num($i['qty'])) . '</td><td>' . esc_html(smr_price($i['unitPrice'])) . '</td><td>' . esc_html(smr_price($i['lineTotal'])) . '</td></tr>';
-        echo '</tbody><tfoot><tr><th colspan="4">جمع کالاها</th><td>' . esc_html(smr_price($o['subtotal'])) . '</td></tr><tr><th colspan="4">ارسال</th><td>' . esc_html($o['shipping'] ? smr_price($o['shipping']) : 'رایگان') . '</td></tr><tr><th colspan="4">مبلغ کل</th><td><strong>' . esc_html(smr_price($o['total'])) . '</strong></td></tr></tfoot></table>';
+        echo '</tbody><tfoot><tr><th colspan="4">جمع کالاها</th><td>' . esc_html(smr_price($o['subtotal'])) . '</td></tr><tr><th colspan="4">ارسال</th><td>' . esc_html($o['shipping'] === null ? 'استعلام' : ($o['shipping'] ? smr_price($o['shipping']) : 'رایگان')) . '</td></tr><tr><th colspan="4">مبلغ کل</th><td><strong>' . esc_html(smr_price($o['total'])) . '</strong></td></tr></tfoot></table>';
         $st = get_post_meta($post->ID, '_smr_status', true) ?: 'pending';
         echo '<p><label><strong>وضعیت سفارش:</strong> <select name="smr_status">';
         foreach (smr_order_statuses() as $k => $v) echo '<option value="' . esc_attr($k) . '"' . selected($st, $k, false) . '>' . esc_html($v) . '</option>';

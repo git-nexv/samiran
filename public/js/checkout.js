@@ -57,7 +57,7 @@ form.addEventListener('submit', async e => {
 
   submit.disabled = true;
   submit.setAttribute('aria-busy', 'true');
-  const items = cart.getItems().map(({ slug, color, qty }) => ({ slug, color, qty }));
+  const items = cart.getItems().map(({ slug, color, qty, variant }) => ({ slug, color, qty, variant }));
   const { ok, status, data } = await postJson('/api/orders', { items, customer: v });
   submit.removeAttribute('aria-busy');
   if (status === 401) return toLogin();

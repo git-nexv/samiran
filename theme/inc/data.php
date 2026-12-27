@@ -37,7 +37,7 @@ function smr_get_store() {
 }
 
 function smr_flush_data_cache() {
-    delete_transient('smr_catalog_v1');
+    delete_transient('smr_catalog_v2');
 }
 add_action('save_post_smr_product', 'smr_flush_data_cache');
 add_action('deleted_post', 'smr_flush_data_cache');
@@ -69,7 +69,8 @@ function smr_product_from_post(WP_Post $post) {
     }
     $w = (int) $m('width'); $d = (int) $m('depth'); $h = (int) $m('height');
     $terms = get_the_terms($post, 'smr_category');
-    $price = (int) $m('price') ?: null;
+    $variants = $m('variants') ?: [];
+    $price = $variants ? $variants[0]['price'] : ((int) $m('price') ?: null);
     $old = (int) $m('old_price');
     $short = (string) $post->post_excerpt;
     $desc = trim(wp_strip_all_tags((string) $post->post_content));
@@ -78,8 +79,8 @@ function smr_product_from_post(WP_Post $post) {
         'slug' => urldecode($post->post_name),
         'name' => $post->post_title ?: 'محصول',
         'category' => ($terms && !is_wp_error($terms)) ? urldecode($terms[0]->slug) : '',
-        'price' => $price,
-        'oldPrice' => $old > $price ? $old : null,
+        'variants' => $variants, 'price' => $price,
+        'oldPrice' => !$variants && $old > $price ? $old : null,
         'shortDescription' => $short,
         'description' => $desc !== '' ? $desc : $short,
         'images' => $images ?: ['/images/hero.svg'],
@@ -98,7 +99,7 @@ function smr_product_from_post(WP_Post $post) {
 function smr_get_catalog() {
     static $cat = null;
     if ($cat !== null) return $cat;
-    $cached = get_transient('smr_catalog_v1');
+    $cached = get_transient('smr_catalog_v2');
     if (is_array($cached)) return $cat = $cached;
 
     $categories = [];
@@ -116,7 +117,7 @@ function smr_get_catalog() {
     $posts = get_posts(['post_type' => 'smr_product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => ['menu_order' => 'ASC', 'date' => 'ASC']]);
     $products = array_map('smr_product_from_post', $posts);
     $cat = ['categories' => $categories, 'products' => $products];
-    set_transient('smr_catalog_v1', $cat, HOUR_IN_SECONDS);
+    set_transient('smr_catalog_v2', $cat, HOUR_IN_SECONDS);
     return $cat;
 }
 
@@ -140,7 +141,7 @@ function smr_public_catalog() {
     return [
         'categories' => array_map(fn($x) => ['slug' => $x['slug'], 'name' => $x['name']], $c['categories']),
         'products' => array_map(fn($p) => [
-            'id' => $p['id'], 'slug' => $p['slug'], 'name' => $p['name'], 'category' => $p['category'], 'price' => $p['price'],
+            'id' => $p['id'], 'slug' => $p['slug'], 'name' => $p['name'], 'category' => $p['category'], 'variants' => $p['variants'], 'price' => $p['price'],
             'oldPrice' => $p['oldPrice'], 'image' => smr_asset($p['images'][0]), 'whiteBg' => !empty($p['whiteBg']), 'colors' => $p['colors'], 'inStock' => $p['inStock'],
             'featured' => $p['featured'], 'shortDescription' => $p['shortDescription'], 'material' => $p['material'],
         ], $c['products']),

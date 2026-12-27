@@ -221,7 +221,9 @@ function init() {
         <p class="muted small">${left ? escapeHtml(left) + ' ' : ''}تصویر با هوش مصنوعی ساخته شده و ممکن است با ابعاد و رنگ واقعی کمی فرق کند.</p>`);
       el.addEventListener('click', e => {
         const act = e.target.closest('[data-act]')?.dataset.act;
-        if (act === 'cart') { cart.add(slug, data.color || color); toast(`«${name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } }); }
+        if (act === 'cart') {
+          if (p?.variants?.length > 1) return location.assign('/products/' + encodeURIComponent(slug) + '#sizes');
+          cart.add(slug, data.color || color, 1, p?.variants?.[0]?.id); toast(`«${name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } }); }
         if (act === 'other' && !busy) askProduct(notes);
         if (act === 'retry' && !busy) tryOn(slug, color, notes);
       });

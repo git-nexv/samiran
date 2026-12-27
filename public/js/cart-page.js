@@ -18,8 +18,8 @@ function render() {
   empty.hidden = items.length > 0;
   list.hidden = !items.length;
   const hasUnavailable = items.some(i => !i.product.inStock);
-  list.innerHTML = items.map(({ product: p, color, qty }) => `
-    <li class="cart-item${p.inStock ? '' : ' is-unavailable'}" data-slug="${escapeHtml(p.slug)}" data-color="${escapeHtml(color ?? '')}">
+  list.innerHTML = items.map(({ product: p, color, qty, variant }) => `
+    <li class="cart-item${p.inStock ? '' : ' is-unavailable'}" data-variant="${escapeHtml(variant || '')}" data-slug="${escapeHtml(p.slug)}" data-color="${escapeHtml(color ?? '')}">
       <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" width="96" height="72" loading="lazy">
       <div>
         <a class="cart-item__title" href="/products/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a>
@@ -48,15 +48,16 @@ list.addEventListener('click', e => {
   if (!btn) return;
   const li = btn.closest('.cart-item');
   const { slug } = li.dataset;
+  const variant = li.dataset.variant || null;
   const color = li.dataset.color || null;
-  const item = cart.getItems().find(i => i.slug === slug && (i.color ?? null) === color);
+  const item = cart.getItems().find(i => i.slug === slug && (i.variant ?? null) === variant && (i.color ?? null) === color);
   if (!item) return;
   const act = btn.dataset.act;
-  if (act === 'remove') cart.remove(slug, item.color);
-  else cart.setQty(slug, item.color, item.qty + (act === 'inc' ? 1 : -1));
+  if (act === 'remove') cart.remove(slug, item.color, variant);
+  else cart.setQty(slug, item.color, item.qty + (act === 'inc' ? 1 : -1), variant);
   // keep keyboard focus on the same control after re-render
   requestAnimationFrame(() => {
-    const sel = `.cart-item[data-slug="${CSS.escape(slug)}"][data-color="${CSS.escape(color ?? '')}"] [data-act="${act}"]`;
+    const sel = `.cart-item[data-variant="${CSS.escape(variant || '')}"][data-slug="${CSS.escape(slug)}"][data-color="${CSS.escape(color ?? '')}"] [data-act="${act}"]`;
     const again = list.querySelector(sel);
     if (again && !again.disabled) again.focus();
     else list.querySelector('[data-act]')?.focus() ?? document.querySelector('#cart-empty a')?.focus();

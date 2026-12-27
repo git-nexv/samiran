@@ -44,7 +44,9 @@ function normalizeProduct(p) {
     slug: String(p.slug),
     name: p.name || 'محصول',
     category: p.category || '',
-    price: Number(p.price) || null,
+    variants: p.variants || [],
+    whiteBg: !!p.whiteBg,
+    price: p.variants?.length ? p.variants[0].price : Number(p.price) || null,
     oldPrice: Number(p.oldPrice) > Number(p.price) ? Number(p.oldPrice) : null,
     shortDescription: p.shortDescription || '',
     description: p.description || p.shortDescription || '',
@@ -78,7 +80,7 @@ export function getPublicCatalog() {
     categories: categories.map(({ slug, name }) => ({ slug, name })),
     products: products.map(p => ({
       id: p.id, slug: p.slug, name: p.name, category: p.category, price: p.price,
-      oldPrice: p.oldPrice, image: p.images[0], whiteBg: Boolean(p.whiteBg), colors: p.colors, inStock: p.inStock,
+      variants: p.variants, oldPrice: p.oldPrice, image: p.images[0], whiteBg: Boolean(p.whiteBg), colors: p.colors, inStock: p.inStock,
       featured: p.featured, shortDescription: p.shortDescription, material: p.material,
     })),
   };

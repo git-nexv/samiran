@@ -1,6 +1,6 @@
 /** Product page: gallery, colour swatches, quantity stepper, add to cart, try-on link. */
 import * as cart from './lib/cart.js';
-import { findProduct } from './lib/catalog.js';
+import { findProduct, formatPrice } from './lib/catalog.js';
 import { toast } from './lib/ui.js';
 
 /* ---------- Gallery ---------- */
@@ -55,6 +55,14 @@ if (form) {
   const qtyInput = form.querySelector('.qty__input');
   const tryLink = form.querySelector('[data-try-link]');
 
+  const selectedSize = () => product?.variants?.find(v => v.id === form.elements.variant?.value);
+  const price = document.querySelector('.price--lg .price__now');
+  if (price && product?.variants?.length) {
+    price.setAttribute('aria-live', 'polite');
+    const syncPrice = () => { price.textContent = formatPrice(selectedSize()?.price); };
+    form.addEventListener('change', syncPrice);
+    syncPrice();
+  }
   const selectedColor = () => form.querySelector('input[name=color]:checked')?.value || null;
   const syncTryLink = () => {
     if (!tryLink) return;
@@ -84,8 +92,9 @@ if (form) {
       return;
     }
     const qty = clamp(qtyInput?.value);
-    cart.add(product.slug, selectedColor(), qty);
-    toast(`«${product.name}»${selectedColor() ? ` (${selectedColor()})` : ''} به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } });
+    if (!cart.add(product.slug, selectedColor(), qty, selectedSize()?.id)) return;
+    const size = selectedSize()?.label;
+    toast(`«${product.name}»${size ? ` · ${size}` : ''}${selectedColor() ? ` (${selectedColor()})` : ''} به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } });
   });
   syncTryLink();
 }

@@ -141,7 +141,11 @@ function initCart() {
       toast(`«${product.name}» فعلاً ناموجود است.`, { type: 'error' });
       return;
     }
-    cart.add(product.slug);
+    if (product.variants?.length > 1) {
+      location.assign('/products/' + encodeURIComponent(product.slug) + '#sizes');
+      return;
+    }
+    cart.add(product.slug, null, 1, product.variants?.[0]?.id);
     toast(`«${product.name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } });
   });
 }

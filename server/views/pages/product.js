@@ -53,6 +53,9 @@ export function productPage(product) {
     <p class="stock ${product.inStock ? 'stock--in' : 'stock--out'}">${product.inStock ? `${icon('check')} موجود در انبار — آماده ارسال` : 'فعلاً ناموجود؛ برای سفارش تماس بگیرید'}</p>
 
     <form class="buy" data-buy-form data-slug="${esc(product.slug)}">
+      ${product.variants?.length ? `<fieldset class="sizes" id="sizes"><legend>انتخاب سایز</legend>
+        ${product.variants.map((v,i) => `<label><input type="radio" name="variant" value="${esc(v.id)}" ${i ? '' : 'checked'} required><span>${esc(v.label)}</span></label>`).join('')}
+      </fieldset>` : ''}
       ${product.colors.length ? `<fieldset class="swatches">
         <legend>رنگ: <span data-color-label>${esc(product.colors[0].name)}</span></legend>
         <div class="swatches__list">

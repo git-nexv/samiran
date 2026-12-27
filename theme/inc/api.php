@@ -172,7 +172,12 @@ function smr_api_dispatch($route) {
             if (!$p['inStock']) smr_api_send(409, ['error' => '«' . $p['name'] . '» در حال حاضر ناموجود است. لطفاً آن را از سبد حذف کنید.']);
             $color = $p['colors'][0]['name'] ?? null;
             foreach ($p['colors'] as $x) if ($x['name'] === ($it['color'] ?? null)) $color = $x['name'];
-            $items[] = ['slug' => $p['slug'], 'name' => $p['name'], 'color' => $color, 'qty' => $qty, 'unitPrice' => $p['price'], 'lineTotal' => $p['price'] ? $p['price'] * $qty : null];
+            $option = null;
+            foreach ($p['variants'] as $v) if ($v['id'] === ($it['variant'] ?? null)) $option = $v;
+            if ($p['variants'] && !$option) smr_api_send(409, ['error' => 'سایز محصول را دوباره انتخاب کنید.']);
+            $price = $option ? $option['price'] : $p['price'];
+            $items[] = ['slug' => $p['slug'], 'name' => $p['name'] . ($option ? ' — ' . $option['label'] : ''),
+                'variant' => $option['id'] ?? null, 'color' => $color, 'qty' => $qty, 'unitPrice' => $price, 'lineTotal' => $price ? $price * $qty : null];
         }
         if (!$items) smr_api_send(400, ['error' => 'سبد خرید خالی است.']);
         $subtotal = in_array(null, array_column($items, 'lineTotal'), true) ? null : array_sum(array_column($items, 'lineTotal'));

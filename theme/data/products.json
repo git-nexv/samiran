@@ -22,7 +22,7 @@
       "slug": "guest-beds",
       "name": "تخت مهمان",
       "description": "اکسترا بد کاوردار تک‌نفره و دونفره",
-      "image": "/images/catalog/extra-bed-2.jpg"
+      "image": "/images/catalog/extra-bed-0.jpg"
     },
     {
       "slug": "cushions",
@@ -50,7 +50,29 @@
         "/images/catalog/aldora-0.jpg"
       ],
       "whiteBg": true,
-      "featured": true
+      "featured": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-baroque",
@@ -70,7 +92,29 @@
         "/images/catalog/baroque-1.jpg"
       ],
       "whiteBg": true,
-      "featured": true
+      "featured": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-diana",
@@ -89,7 +133,24 @@
         "/images/catalog/diana-0.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-rio",
@@ -109,7 +170,29 @@
         "/images/catalog/rio-0.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-sapta",
@@ -129,7 +212,29 @@
         "/images/catalog/sapta-1.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-sandra",
@@ -146,7 +251,14 @@
         "/images/catalog/sandra-1.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۲۰۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-katrin-wheels",
@@ -166,7 +278,29 @@
         "/images/catalog/katrin-wheels-0.jpg"
       ],
       "whiteBg": true,
-      "featured": true
+      "featured": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-baroque-l",
@@ -183,7 +317,14 @@
         "/images/catalog/baroque-l-1.jpg"
       ],
       "whiteBg": true,
-      "featured": true
+      "featured": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۲۴۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-laviz",
@@ -203,7 +344,29 @@
         "/images/catalog/laviz-1.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-katrin",
@@ -223,7 +386,29 @@
         "/images/catalog/katrin-0.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-togo",
@@ -241,7 +426,19 @@
         "/images/catalog/togo-1.jpg"
       ],
       "whiteBg": true,
-      "featured": true
+      "featured": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "تک‌نفره",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "دونفره",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-hospital",
@@ -258,7 +455,14 @@
         "/images/catalog/hospital-1.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۵۶ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-arka",
@@ -278,7 +482,29 @@
         "/images/catalog/arka-1.jpg"
       ],
       "whiteBg": true,
-      "featured": true
+      "featured": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-extra-bed",
@@ -292,12 +518,24 @@
         "دونفره ۱۴۰ سانتی‌متر، ۷٫۵ متر"
       ],
       "images": [
-        "/images/catalog/extra-bed-2.jpg",
+        "/images/catalog/extra-bed-0.jpg",
         "/images/catalog/extra-bed-1.jpg",
-        "/images/catalog/extra-bed-0.jpg"
+        "/images/catalog/extra-bed-2.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "تک‌نفره ۷۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "دونفره ۱۴۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-pyramid",
@@ -317,7 +555,29 @@
         "/images/catalog/pyramid-1.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-sida",
@@ -337,7 +597,29 @@
         "/images/catalog/sida-0.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "۸۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "۱۰۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v3",
+          "label": "۱۴۰ سانتی‌متر",
+          "price": null
+        },
+        {
+          "id": "v4",
+          "label": "۱۶۰ سانتی‌متر",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-foam-back",
@@ -354,7 +636,19 @@
         "/images/catalog/foam-back-0.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "سایز ۸۰",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "سایز ۱۰۰",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-diana-cushion",
@@ -371,7 +665,19 @@
         "/images/catalog/diana-cushion-1.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "سایز ۸۰",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "سایز ۱۰۰",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-split-cushion",
@@ -388,7 +694,19 @@
         "/images/catalog/split-cushion-0.jpg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "سایز ۸۰",
+          "price": null
+        },
+        {
+          "id": "v2",
+          "label": "سایز ۱۰۰",
+          "price": null
+        }
+      ]
     },
     {
       "id": "smr-square-cushion",
@@ -404,7 +722,14 @@
         "/images/catalog/no-photo.svg"
       ],
       "whiteBg": true,
-      "featured": false
+      "featured": false,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "سایز ۴۰×۴۰",
+          "price": null
+        }
+      ]
     }
   ]
 }

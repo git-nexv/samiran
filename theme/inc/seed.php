@@ -9,7 +9,7 @@ function smr_seed_product($p, $k) {
     ], true);
     if (is_wp_error($id)) return false;
     $meta = [
-        'sku' => $p['id'] ?? '', 'price' => $p['price'] ?? '', 'old_price' => $p['oldPrice'] ?? '',
+        'variants' => $p['variants'] ?? [], 'sku' => $p['id'] ?? '', 'price' => $p['price'] ?? '', 'old_price' => $p['oldPrice'] ?? '',
         'material' => $p['material'] ?? '', 'warranty' => $p['warranty'] ?? '',
         'width' => $p['dimensions']['width'] ?? '', 'depth' => $p['dimensions']['depth'] ?? '', 'height' => $p['dimensions']['height'] ?? '',
         'colors' => implode("\n", array_map(fn($c) => $c['name'] . '|' . $c['hex'], $p['colors'] ?? [])),
@@ -95,3 +95,23 @@ function smr_import_catalog() {
     }
 }
 add_action('init', 'smr_import_catalog', 21);
+
+/** Upgrade the existing catalog without replacing edited prices or galleries. */
+add_action('init', function () {
+    if (get_option('smr_variants_v') || get_option('smr_seed_v') !== '4') return;
+    $catalog = smr_seed_json('products.json');
+    if (empty($catalog['products'][0]['variants'])) return;
+    foreach ($catalog['products'] as $p) {
+        $post = get_page_by_path($p['slug'], OBJECT, 'smr_product');
+        if (!$post || get_post_meta($post->ID, '_smr_sku', true) !== $p['id']) continue;
+        add_post_meta($post->ID, '_smr_variants', $p['variants'], true);
+        if ($p['slug'] === 'extra-bed') {
+            $old = implode("\n", array_reverse($p['images']));
+            update_post_meta($post->ID, '_smr_images', implode("\n", $p['images']), $old);
+            $term = get_term_by('slug', 'guest-beds', 'smr_category');
+            if ($term) update_term_meta($term->term_id, 'smr_image', $p['images'][0], $p['images'][2]);
+        }
+    }
+    smr_flush_data_cache();
+    update_option('smr_variants_v', '1', false);
+}, 22);

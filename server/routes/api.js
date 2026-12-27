@@ -203,7 +203,11 @@ api.post('/orders', formLimiter, async (req, res) => {
     if (!p) continue;
     if (!p.inStock) return res.status(409).json({ error: `«${p.name}» در حال حاضر ناموجود است. لطفاً آن را از سبد حذف کنید.` });
     const color = p.colors.find(x => x.name === it.color)?.name || p.colors[0]?.name || null;
-    items.push({ slug: p.slug, name: p.name, color, qty, unitPrice: p.price, lineTotal: p.price ? p.price * qty : null });
+    const option = p.variants.find(v => v.id === it.variant);
+    if (p.variants.length && !option) return res.status(409).json({ error: 'سایز محصول را دوباره انتخاب کنید.' });
+    const price = option ? option.price : p.price;
+    items.push({ slug: p.slug, name: option ? p.name + ' — ' + option.label : p.name,
+      variant: option?.id || null, color, qty, unitPrice: price, lineTotal: price ? price * qty : null });
   }
   if (!items.length) return res.status(400).json({ error: 'سبد خرید خالی است.' });
 
