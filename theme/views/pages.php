@@ -15,20 +15,22 @@ function smr_page_home() {
     $feat = array_values(array_filter($c['products'], fn($p) => $p['featured']));
     $featured = array_slice($feat ?: $c['products'], 0, 8);
     $cats = '';
-    foreach ($c['categories'] as $k => $cat) $cats .= smr_category_card($cat, count(smr_products_by_category($cat['slug'])), $k === 0 || $k === 3);
+    foreach ($c['categories'] as $k => $cat) $cats .= smr_category_card($cat, count(smr_products_by_category($cat['slug'])), $k === 0);
     $cards = '';
     foreach ($featured as $k => $p) $cards .= smr_product_card($p, $catMap[$p['category']] ?? null, ['index' => $k]);
     $cards4 = '';
     foreach (array_slice($featured, 0, 4) as $k => $p) $cards4 .= smr_product_card($p, $catMap[$p['category']] ?? null, ['index' => $k]);
     $f0 = $featured[0] ?? null;
-    $heroCard = $f0 ? '<figcaption class="hero__card"><span class="hero__card-eyebrow">پیشنهاد فصل</span><a href="/products/' . $e($f0['slug']) . '">' . $e($f0['name']) . ' ' . $i('arrowLeft') . '</a></figcaption>' : '';
+    $heroProduct = smr_get_product('baroque-l') ?: $f0;
+    $heroCard = $heroProduct ? '<figcaption class="hero__card"><span class="hero__card-eyebrow">پیشنهاد فصل</span><a href="/products/' . $e($heroProduct['slug']) . '">' . $e($heroProduct['name']) . ' ' . $i('arrowLeft') . '</a></figcaption>' : '';
     $after = $f0 ? '<div class="band__frame band__frame--after"><img src="' . $e($a($f0['images'][0])) . '" alt="" width="800" height="600" loading="lazy"><span>با ' . $e($f0['name']) . '</span></div>' : '';
     $tel = $e(smr_tel_href($s['phoneIntl'] ?? $s['phone']));
     $phone = $e(smr_fa_digits($s['phone']));
     $wa = $e($s['social']['whatsapp'] ?? '' ?: '/contact');
     $desc = $e($s['description']);
     $addr = $e($s['address']['full']);
-    $hero = $e($a('/images/photos/hero.jpg'));
+    $hero = $e($a($heroProduct['images'][0] ?? '/images/catalog/baroque-l-0.jpg'));
+    $heroAlt = $e($heroProduct['name'] ?? 'مبل ال باروک');
     $sofas = $e($a('/images/photos/sofa-aram-3-seater-2.jpg'));
 
     $content = <<<HTML
@@ -47,8 +49,8 @@ function smr_page_home() {
       <li>{$i('leaf')}<span>چوب و پارچه مرغوب</span></li>
     </ul>
   </div>
-  <figure class="hero__media reveal">
-    <img src="$hero" alt="نشیمن با مبل ال تیره، کوسن‌های قرمز و میز جلومبلی چوبی" width="800" height="600" fetchpriority="high">
+  <figure class="hero__media hero-showroom reveal">
+    <img src="$hero" alt="$heroAlt" width="800" height="600" fetchpriority="high">
     $heroCard
   </figure>
 </section>
@@ -61,7 +63,7 @@ function smr_page_home() {
     </div>
     <a class="link-arrow" href="/categories">همه دسته‌ها {$i('arrowLeft')}</a>
   </div>
-  <div class="cat-mosaic">$cats</div>
+  <div class="cat-mosaic home-categories">$cats</div>
 </section>
 
 <section class="section container" aria-labelledby="featured-title">

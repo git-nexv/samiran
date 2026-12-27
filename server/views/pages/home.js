@@ -10,6 +10,7 @@ export function homePage() {
   const { categories, products } = getCatalog();
   const catMap = Object.fromEntries(categories.map(c => [c.slug, c]));
   const featured = (products.filter(p => p.featured).length ? products.filter(p => p.featured) : products).slice(0, 8);
+  const heroProduct = products.find(p => p.slug === 'baroque-l') || featured[0];
   const countBy = slug => products.filter(p => p.category === slug).length;
 
   const content = `
@@ -28,11 +29,11 @@ export function homePage() {
       <li>${icon('leaf')}<span>چوب و پارچه مرغوب</span></li>
     </ul>
   </div>
-  <figure class="hero__media reveal">
-    <img src="/images/photos/hero.jpg" alt="نشیمن با مبل ال تیره، کوسن‌های قرمز و میز جلومبلی چوبی" width="800" height="600" fetchpriority="high">
-    ${featured[0] ? `<figcaption class="hero__card">
+  <figure class="hero__media hero-showroom reveal">
+    <img src="${esc(heroProduct?.images[0] || '/images/catalog/baroque-l-0.jpg')}" alt="${esc(heroProduct?.name || 'مبل ال باروک')}" width="800" height="600" fetchpriority="high">
+    ${heroProduct ? `<figcaption class="hero__card">
       <span class="hero__card-eyebrow">پیشنهاد فصل</span>
-      <a href="/products/${esc(featured[0].slug)}">${esc(featured[0].name)} ${icon('arrowLeft')}</a>
+      <a href="/products/${esc(heroProduct.slug)}">${esc(heroProduct.name)} ${icon('arrowLeft')}</a>
     </figcaption>` : ''}
   </figure>
 </section>
@@ -45,8 +46,8 @@ export function homePage() {
     </div>
     <a class="link-arrow" href="/categories">همه دسته‌ها ${icon('arrowLeft')}</a>
   </div>
-  <div class="cat-mosaic">
-    ${categories.map((c, i) => categoryCard(c, countBy(c.slug), { large: i === 0 || i === 3 })).join('')}
+  <div class="cat-mosaic home-categories">
+    ${categories.map((c, i) => categoryCard(c, countBy(c.slug), { large: i === 0 })).join('')}
   </div>
 </section>
 
