@@ -39,16 +39,28 @@ function smr_upd_installed() {
 }
 
 /** دانلود، بررسی و جایگزینی. true یا WP_Error */
-function smr_upd_run() {
+function smr_upd_run($automatic = false) {
     if (!current_user_can('update_themes') && !wp_doing_cron()) return new WP_Error('smr_upd', 'اجازه به‌روزرسانی ندارید.');
+    require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+    if (!WP_Upgrader::create_lock('smr_install', 900)) {
+        return new WP_Error('smr_busy', 'به‌روزرسانی دیگری در حال اجراست.');
+    }
+    try {
+        $latest = smr_upd_latest(true);
+        if (is_wp_error($latest)) return $latest;
+        if ($automatic && $latest['sha'] === smr_upd_installed()) return 'current';
+        return smr_upd_install($latest);
+    } finally {
+        WP_Upgrader::release_lock('smr_install');
+    }
+}
+
+function smr_upd_install($latest) {
     @set_time_limit(300);
     require_once ABSPATH . 'wp-admin/includes/file.php';
     require_once ABSPATH . 'wp-admin/includes/misc.php';
     if (!WP_Filesystem()) return new WP_Error('smr_upd', 'دسترسی نوشتن روی فایل‌ها وجود ندارد (FS_METHOD را بررسی کنید).');
     global $wp_filesystem;
-
-    $latest = smr_upd_latest(true);
-    if (is_wp_error($latest)) return $latest;
 
     $url = 'https://api.github.com/repos/' . SMR_UPDATE_REPO . '/zipball/' . $latest['sha'];
     $tmp = download_url($url, 300);
@@ -76,19 +88,24 @@ function smr_upd_run() {
         }
     }
 
-    $dest = get_stylesheet_directory();
-    $backup = $dest . '-backup';
-    $wp_filesystem->delete($backup, true);
-    copy_dir($dest, $backup);
+    $dest = get_template_directory();
+    $backup = $work . '/previous-theme';
+    $saved = copy_dir($dest, $backup);
+    if ($saved !== true) {
+        $wp_filesystem->delete($work, true);
+        return new WP_Error('smr_backup', 'پشتیبان‌گیری ناموفق بود. قالب تغییر نکرد.');
+    }
     // فایل‌های قدیمی حذف‌شده هم پاک شوند؛ سپس نسخه تازه کپی می‌شود.
     foreach ((array) $wp_filesystem->dirlist($dest) as $name => $info) $wp_filesystem->delete("$dest/$name", true);
     $copied = copy_dir($src, $dest);
-    $wp_filesystem->delete($work, true);
-    if (is_wp_error($copied)) {
-        copy_dir($backup, $dest); // برگرداندن نسخه قبلی
-        return $copied;
+    if ($copied !== true) {
+        if (copy_dir($backup, $dest) !== true) {
+            return new WP_Error('smr_restore', 'بازیابی ناموفق بود. مسیر پشتیبان موقت ' . $backup);
+        }
+        $wp_filesystem->delete($work, true);
+        return new WP_Error('smr_copy', 'نصب ناموفق بود. قالب قبلی بازیابی شد.');
     }
-    $wp_filesystem->delete($backup, true);
+    $wp_filesystem->delete($work, true);
 
     update_option('smr_theme_sha', $latest['sha'], false);
     update_option('smr_theme_updated_at', time(), false);
@@ -111,7 +128,9 @@ function smr_upd_page() {
     $hasUpdate = !is_wp_error($latest) && $latest['sha'] !== $inst;
     $msg = sanitize_text_field(wp_unslash($_GET['smr_msg'] ?? ''));
     $ok = ($_GET['smr_ok'] ?? '') === '1';
-    $auto = get_option('smr_upd_auto') === '1';
+    $minutes = smr_upd_minutes();
+    $status = get_option('smr_upd_result', []);
+    $next = wp_next_scheduled('smr_upd_cron');
     $hasToken = defined('SMR_GITHUB_TOKEN') || get_option('smr_github_token', '') !== '';
     ?>
     <div class="wrap" dir="rtl">
@@ -137,7 +156,16 @@ function smr_upd_page() {
       <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <?php wp_nonce_field('smr_upd_settings'); ?><input type="hidden" name="action" value="smr_upd_settings">
         <table class="form-table" role="presentation">
-          <tr><th>به‌روزرسانی خودکار</th><td><label><input type="checkbox" name="auto" value="1" <?php checked($auto); ?>> هر چند ساعت یک‌بار خودکار بررسی و نصب شود</label></td></tr>
+          <tr><th><label for="smr-interval">به‌روزرسانی خودکار</label></th><td>
+            <select id="smr-interval" name="minutes">
+              <?php foreach ([5 => 'هر ۵ دقیقه', 10 => 'هر ۱۰ دقیقه', 0 => 'خاموش'] as $m => $label): ?>
+                <option value="<?php echo (int) $m; ?>" <?php selected($minutes, $m); ?>><?php echo esc_html($label); ?></option>
+              <?php endforeach; ?>
+            </select>
+            <p class="description">فقط در صورت تغییر نسخه در گیت‌هاب، قالب نصب می‌شود. در سایت کم‌ترافیک، برای اجرای منظم کرون وردپرس را از هاست اجرا کنید.</p>
+            <?php if ($status) echo '<p>آخرین بررسی خودکار در ' . esc_html(wp_date('Y/m/d H:i', $status['at'])) . ' — ' . esc_html($status['message']) . '</p>'; ?>
+            <?php if ($minutes) echo '<p>' . ($next ? 'زمان بررسی بعدی ' . esc_html(wp_date('Y/m/d H:i', $next)) : 'زمان‌بندی ثبت نشده است.') . '</p>'; ?>
+          </td></tr>
           <tr><th><label for="smr-gh-token">توکن GitHub (اختیاری)</label></th><td>
             <input type="password" id="smr-gh-token" name="token" class="regular-text" dir="ltr" autocomplete="off" placeholder="<?php echo $hasToken ? '•••••••• (ذخیره شده)' : 'ghp_…'; ?>">
             <?php if ($hasToken && !defined('SMR_GITHUB_TOKEN')): ?><label><input type="checkbox" name="token_clear" value="1"> حذف توکن</label><?php endif; ?>
@@ -164,7 +192,10 @@ add_action('admin_post_smr_upd_run', function () {
 add_action('admin_post_smr_upd_settings', function () {
     if (!current_user_can('update_themes')) wp_die('اجازه ندارید.', 403);
     check_admin_referer('smr_upd_settings');
-    update_option('smr_upd_auto', empty($_POST['auto']) ? '0' : '1', false);
+    $minutes = (int) ($_POST['minutes'] ?? -1);
+    if (!in_array($minutes, [0, 5, 10], true)) wp_die('بازه نامعتبر است.');
+    update_option('smr_upd_minutes', $minutes, false);
+    smr_upd_schedule();
     $token = trim((string) wp_unslash($_POST['token'] ?? ''));
     if (!empty($_POST['token_clear'])) delete_option('smr_github_token');
     elseif ($token !== '') update_option('smr_github_token', sanitize_text_field($token), false);
@@ -190,15 +221,39 @@ add_action('admin_post_smr_upd_quick', function () {
     exit;
 });
 
-/* ---------- به‌روزرسانی خودکار (اختیاری؛ پیش‌فرض خاموش) ---------- */
-add_action('init', function () {
-    $on = get_option('smr_upd_auto') === '1';
-    $next = wp_next_scheduled('smr_upd_cron');
-    if ($on && !$next) wp_schedule_event(time() + 300, 'twicedaily', 'smr_upd_cron');
-    if (!$on && $next) wp_clear_scheduled_hook('smr_upd_cron');
+
+/* Replace the old optional twice-daily job on first load. */
+function smr_upd_minutes() {
+    $minutes = (int) get_option('smr_upd_minutes', 5);
+    return in_array($minutes, [0, 5, 10], true) ? $minutes : 5;
+}
+
+add_filter('cron_schedules', function ($schedules) {
+    foreach ([5, 10] as $minutes) {
+        $schedules['smr_every_' . $minutes] = [
+            'interval' => $minutes * MINUTE_IN_SECONDS,
+            'display' => $minutes === 5 ? 'هر ۵ دقیقه' : 'هر ۱۰ دقیقه',
+        ];
+    }
+    return $schedules;
 });
-add_action('smr_upd_cron', function () {
-    $latest = smr_upd_latest(true);
-    if (!is_wp_error($latest) && $latest['sha'] !== smr_upd_installed()) smr_upd_run();
-});
+
+function smr_upd_schedule() {
+    $minutes = smr_upd_minutes();
+    $hook = 'smr_upd_cron';
+    $schedule = 'smr_every_' . $minutes;
+    $event = wp_get_scheduled_event($hook);
+    if ($event && $minutes && $event->schedule === $schedule) return;
+    if ($event && wp_clear_scheduled_hook($hook) === false) return;
+    if ($minutes) wp_schedule_event(time() + $minutes * MINUTE_IN_SECONDS, $schedule, $hook);
+}
+add_action('init', 'smr_upd_schedule');
 add_action('switch_theme', fn() => wp_clear_scheduled_hook('smr_upd_cron'));
+
+add_action('smr_upd_cron', function () {
+    if (!smr_upd_minutes() || !wp_doing_cron()) return;
+    $result = smr_upd_run(true);
+    $message = is_wp_error($result) ? $result->get_error_message()
+        : ($result === 'current' ? 'قالب به‌روز است.' : 'نسخه جدید نصب شد.');
+    update_option('smr_upd_result', ['at' => time(), 'message' => $message], false);
+});
