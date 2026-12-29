@@ -64,13 +64,26 @@ function init() {
 
   const history = [];        // [{role:'user'|'model', text}]
   let pending = null;        // photo waiting in the composer {file, url}
-  let room = null;           // last sent room photo {file, url}
   let preProduct = findProduct(root.dataset.product || '');
   let preColor = root.dataset.color || '';
   let busy = false;
 
   /* ---------- helpers ---------- */
   const scrollDown = () => { log.scrollTop = log.scrollHeight; };
+  // iOS resizes and sometimes pans the visual viewport when the keyboard opens.
+  const viewport = window.visualViewport;
+  const panel = root.closest('.assistant');
+  const syncViewport = () => {
+    if (!viewport || viewport.scale !== 1) return;
+    const atEnd = log.scrollHeight - log.clientHeight - log.scrollTop < 24;
+    panel.style.height = viewport.height + 'px';
+    panel.style.top = viewport.offsetTop + 'px';
+    if (atEnd) scrollDown();
+  };
+  syncViewport();
+  viewport?.addEventListener('resize', syncViewport);
+  viewport?.addEventListener('scroll', syncViewport);
+
   const addMsg = (role, html, extra = '') => {
     const el = document.createElement('div');
     el.className = `msg msg--${role}${extra}`;
@@ -79,7 +92,9 @@ function init() {
       : `<span class="msg__avatar" aria-hidden="true">${avatar}</span><div class="msg__bubble">${html}</div>`;
     log.append(el);
     scrollDown();
-    el.querySelectorAll('img').forEach(img => img.addEventListener('load', scrollDown, { once: true }));
+    el.querySelectorAll('.msg__photo').forEach(img => img.addEventListener('load', () => {
+      if (el === log.lastElementChild) scrollDown();
+    }, { once: true }));
     return el;
   };
   const botError = text => addMsg('bot', `<p>${escapeHtml(text)}</p>`, ' msg--error');
@@ -113,17 +128,17 @@ function init() {
     if (file.size > maxBytes) return botError(`حجم عکس بیشتر از ${faNum(Math.round(maxBytes / 1048576))} مگابایت است. لطفاً عکس کوچک‌تری انتخاب کنید.`);
     const prepared = await downscale(file).catch(() => null);
     if (!prepared) return botError('این فایل قابل خواندن نیست. لطفاً عکس دیگری انتخاب کنید.');
-    if (pending && pending !== room) URL.revokeObjectURL(pending.url);
+    if (pending) URL.revokeObjectURL(pending.url);
     pending = { file: prepared, url: URL.createObjectURL(prepared) };
     previewImg.src = pending.url;
     preview.hidden = false;
     form.classList.add('has-photo');
     input.placeholder = 'توضیح بدهید (اختیاری)، مثلاً: مبل را کنار پنجره بگذار';
     updateSend();
-    input.focus();
+    if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   }
   function clearPending() {
-    if (pending && pending !== room) URL.revokeObjectURL(pending.url);
+    if (pending) URL.revokeObjectURL(pending.url);
     pending = null;
     preview.hidden = true;
     previewImg.removeAttribute('src');
@@ -142,7 +157,7 @@ function init() {
   });
 
   /* ---------- product picker inside the chat ---------- */
-  function askProduct(notes, suggested) {
+  function askProduct(room, notes, suggested) {
     const cats = categories.filter(c => products.some(p => p.category === c.slug));
     const el = addMsg('bot', `<p>عالی! کدام محصول را در اتاقتان بچینم؟</p>
       <div class="pick" data-pick>
@@ -158,17 +173,26 @@ function init() {
       const colors = p.colors || [];
       const pick = colors.find(c => c.name === preColor)?.name || colors[0]?.name || '';
       opts.hidden = false;
-      opts.innerHTML = `${colors.length ? `<div class="pick__colors" role="radiogroup" aria-label="رنگ">${colors.map(c => `<button type="button" class="swatch-btn${c.name === pick ? ' is-on' : ''}" style="--c:${escapeHtml(c.hex)}" data-color="${escapeHtml(c.name)}" aria-label="${escapeHtml(c.name)}" title="${escapeHtml(c.name)}"></button>`).join('')}<span class="pick__color-name">${escapeHtml(pick)}</span></div>` : ''}
+      opts.innerHTML = `<strong class="pick__selected">${escapeHtml(p.name)}</strong>${colors.length ? `<div class="pick__colors" role="radiogroup" aria-label="رنگ">${colors.map(c => `<button type="button" class="swatch-btn${c.name === pick ? ' is-on' : ''}" style="--c:${escapeHtml(c.hex)}" data-color="${escapeHtml(c.name)}" aria-label="${escapeHtml(c.name)}" title="${escapeHtml(c.name)}"></button>`).join('')}<span class="pick__color-name">${escapeHtml(pick)}</span></div>` : ''}
         <button type="button" class="btn btn--primary btn--sm" data-go>بچین در اتاق من</button>`;
       opts.dataset.slug = p.slug;
       opts.dataset.color = pick;
-      scrollDown();
+      const overflow = opts.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom;
+      if (overflow > 0) log.scrollTop += overflow + 16;
     };
     box.addEventListener('click', e => {
       const cat = e.target.closest('[data-cat]');
       if (cat) {
         box.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('is-on', b === cat));
         box.querySelectorAll('.pick__item').forEach(b => { b.hidden = Boolean(cat.dataset.cat) && b.dataset.category !== cat.dataset.cat; });
+        box.querySelector('.pick__list').scrollLeft = 0;
+        if (box.querySelector('.pick__item.is-on[hidden]')) {
+          box.querySelector('.pick__item.is-on').classList.remove('is-on');
+          opts.hidden = true;
+          opts.replaceChildren();
+          delete opts.dataset.slug;
+          delete opts.dataset.color;
+        }
         return;
       }
       const item = e.target.closest('.pick__item');
@@ -180,14 +204,18 @@ function init() {
         opts.querySelector('.pick__color-name').textContent = sw.dataset.color;
         return;
       }
-      if (e.target.closest('[data-go]') && !busy) tryOn(opts.dataset.slug, opts.dataset.color, notes);
+      if (e.target.closest('[data-go]') && !busy) tryOn(room, opts.dataset.slug, opts.dataset.color, notes);
     });
-    if (suggested) showOpts(suggested);
+    if (suggested) {
+      showOpts(suggested);
+      box.querySelector('.pick__item.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      scrollDown();
+    }
   }
 
   /* ---------- try-on ---------- */
   const STEPS = ['در حال بررسی عکس اتاق شما…', 'در حال پیدا کردن بهترین جا…', 'در حال چیدن محصول در اتاق…', 'در حال هماهنگ کردن نور و سایه…'];
-  async function tryOn(slug, color, notes = '') {
+  async function tryOn(room, slug, color, notes = '') {
     if (!room || !slug || busy) return;
     const p = findProduct(slug);
     setBusy(true);
@@ -225,7 +253,7 @@ function init() {
           if (p?.variants?.length > 1) return location.assign('/products/' + encodeURIComponent(slug) + '#sizes');
           cart.add(slug, data.color || color, 1, p?.variants?.[0]?.id); toast(`«${name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } }); }
         if (act === 'other' && !busy) askProduct(notes);
-        if (act === 'retry' && !busy) tryOn(slug, color, notes);
+        if (act === 'retry' && !busy) tryOn(room, slug, color, notes);
       });
       history.push({ role: 'model', text: `(برای مشتری تصویری از ${name}${data.color ? ` به رنگ ${data.color}` : ''} در اتاقش ساخته شد.)` });
     } catch (err) {
@@ -242,7 +270,8 @@ function init() {
     text = text.trim();
     if (busy || (!text && !pending)) return;
     if (pending) {
-      room = pending;
+      input.blur();
+      const room = pending;
       pending = null;
       addMsg('user', `<img class="msg__photo" src="${room.url}" alt="عکس اتاق من">${text ? `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>` : ''}`, ' msg--photo');
       preview.hidden = true; form.classList.remove('has-photo');
@@ -250,7 +279,7 @@ function init() {
       input.value = ''; autosize(); updateSend();
       const named = products.find(p => text.includes(p.name)) || preProduct;
       preProduct = null;
-      askProduct(text, named);
+      askProduct(room, text, named);
       return;
     }
     setBusy(true);
@@ -269,7 +298,7 @@ function init() {
       input.value = text; autosize(); updateSend();
     }
     setBusy(false);
-    input.focus();
+    if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   }
 
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
@@ -288,5 +317,4 @@ function init() {
   if (preProduct) {
     addMsg('bot', `<p>برای دیدن <strong>${escapeHtml(preProduct.name)}</strong> در خانه‌تان، با دکمه <b>+</b> عکس اتاق را بفرستید.</p>`);
   }
-  if (/^#(try-on|chat)$/.test(location.hash) || preProduct) requestAnimationFrame(() => root.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }

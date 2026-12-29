@@ -3,7 +3,6 @@ import { breadcrumbSchema } from '../../lib/seo.js';
 import { getCatalog } from '../../lib/data.js';
 import { config } from '../../config.js';
 import { layout } from '../layout.js';
-import { pageHead } from '../partials.js';
 import { icon } from '../icons.js';
 
 export const POSITIONS = [
@@ -18,14 +17,16 @@ export const POSITIONS = [
 export function assistantPage(query = {}) {
   const { categories, products } = getCatalog();
   const preselect = products.find(p => p.slug === query.product) || products.find(p => p.featured) || products[0];
-  const maxMb = Math.round(config.upload.maxBytes / 1024 / 1024);
   const crumbs = [{ name: 'خانه', path: '/' }, { name: 'دستیار هوشمند', path: '/assistant' }];
 
   const content = `
-${pageHead({ eyebrow: 'دستیار هوشمند سامیران', title: '<strong>مشاور</strong> همیشه در دسترس', lead: 'محصول را در عکس خانه خودتان ببینید، یا درباره انتخاب مبل و چیدمان سؤال بپرسید.', crumbs })}
 
 <section class="container assistant" aria-label="دستیار هوشمند">
   <div class="chat" id="chat" data-max-bytes="${config.upload.maxBytes}" data-product="${esc(query.product && preselect?.slug === query.product ? preselect.slug : '')}" data-color="${esc(String(query.color || ''))}">
+    <header class="chat__bar">
+      <h1>دستیار هوشمند سامیران</h1>
+      <a href="/">بازگشت به فروشگاه</a>
+    </header>
     <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-label="گفتگو با دستیار">
       <div class="msg msg--bot">
         <span class="msg__avatar" aria-hidden="true">${icon('sparkles')}</span>
@@ -52,7 +53,6 @@ ${pageHead({ eyebrow: 'دستیار هوشمند سامیران', title: '<stron
       <button type="button" class="chat__attach" id="chat-attach" aria-label="افزودن عکس اتاق" title="افزودن عکس اتاق">${icon('plus')}</button>
       <input class="visually-hidden" type="file" id="chat-file" accept="image/jpeg,image/png,image/webp" tabindex="-1">
     </form>
-    <p class="muted small chat__hint">پاسخ‌ها و تصویرها با هوش مصنوعی ساخته می‌شوند و عکس شما ذخیره نمی‌شود. برای قیمت و موجودی قطعی با فروشگاه تماس بگیرید.</p>
   </div>
 </section>`;
 

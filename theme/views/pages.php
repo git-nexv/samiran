@@ -620,22 +620,16 @@ function smr_page_assistant($q) {
     $daily = smr_fa_num($ai['tryon_daily']);
     $color = $e(isset($q['color']) && is_scalar($q['color']) ? (string) $q['color'] : '');
     $crumbs = smr_crumbs(['name' => 'دستیار هوشمند', 'path' => '/assistant']);
-    $head = smr_page_head(['eyebrow' => 'دستیار هوشمند سامیران', 'title' => '<strong>مشاور</strong> همیشه در دسترس', 'lead' => 'محصول را در عکس خانه خودتان ببینید، یا درباره انتخاب مبل و چیدمان سؤال بپرسید.', 'crumbs' => $crumbs]);
-    $catOpts = implode('', array_map(fn($x) => '<option value="' . $e($x['slug']) . '">' . $e($x['name']) . '</option>', $c['categories']));
-    $picker = '';
-    foreach ($c['products'] as $p) {
-        $picker .= '<label class="picker__item" data-category="' . $e($p['category']) . '"><input type="radio" name="product" value="' . $e($p['slug']) . '"' . ($pre && $p['slug'] === $pre['slug'] ? ' checked' : '') . '>'
-            . '<img src="' . $e(smr_asset($p['images'][0])) . '" alt="" width="120" height="90" loading="lazy" decoding="async">'
-            . '<span class="picker__name">' . $e($p['name']) . '</span><span class="picker__price">' . $e(smr_price($p['price'])) . '</span></label>';
-    }
-    $pos = implode('', array_map(fn($x) => '<option value="' . $x['value'] . '"' . ($x['value'] === 'auto' ? ' selected' : '') . '>' . $e($x['label']) . '</option>', smr_positions()));
-    $maxMbFa = smr_fa_num($maxMb);
+    $home = $e(smr_url('/'));
     $preSlug = $e($want !== '' && $pre && $pre['slug'] === $want ? $want : '');
 
     $content = <<<HTML
-$head
 <section class="container assistant" aria-label="دستیار هوشمند">
   <div class="chat" id="chat" data-max-bytes="{$maxBytes}" data-product="{$preSlug}" data-color="{$color}">
+    <header class="chat__bar">
+      <h1>دستیار هوشمند سامیران</h1>
+      <a href="{$home}">بازگشت به فروشگاه</a>
+    </header>
     <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-label="گفتگو با دستیار">
       <div class="msg msg--bot">
         <span class="msg__avatar" aria-hidden="true">{$i('sparkles')}</span>
@@ -662,7 +656,6 @@ $head
       <button type="button" class="chat__attach" id="chat-attach" aria-label="افزودن عکس اتاق" title="افزودن عکس اتاق">{$i('plus')}</button>
       <input class="visually-hidden" type="file" id="chat-file" accept="image/jpeg,image/png,image/webp" tabindex="-1">
     </form>
-    <p class="muted small chat__hint">پاسخ‌ها و تصویرها با هوش مصنوعی ساخته می‌شوند و عکس شما ذخیره نمی‌شود. برای قیمت و موجودی قطعی با فروشگاه تماس بگیرید.</p>
   </div>
 </section>
 HTML;

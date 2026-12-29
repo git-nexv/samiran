@@ -1329,3 +1329,42 @@ html[data-theme="night"] .btn--try { color:#fff; }
   .home-categories .cat-card__title { font-size:clamp(.84rem,3.8vw,1rem); }
   .home-categories .cat-card__body { padding-inline:10px; }
 }
+
+/* Assistant occupies the visible viewport. Only the conversation scrolls. */
+html:has(#chat), body:has(#chat) { overflow: hidden; overscroll-behavior: none; }
+body:has(#chat) :is(#nexvStickyTop, #nexvDock, .site-footer) { display: none !important; }
+#main .assistant {
+  position: fixed; inset: 0; z-index: 20; width: 100%; max-width: none;
+  height: 100vh; height: 100dvh; margin: 0; background: #f2f7f6;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#chat { height: 100%; max-width: 860px; margin: auto; border: 0; border-radius: 0; }
+.chat__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex: none; padding: 4px 16px; border-bottom: 1px solid var(--line);
+}
+.chat__bar h1 { margin: 0; font-size: 15px; letter-spacing: normal; }
+.chat__bar a { font-size: 12px; color: #17635d; padding-block: 10px; }
+#chat-log { flex: 1; min-height: 0; max-height: none; gap: 12px; scroll-behavior: auto; }
+#chat .msg { flex: none; gap: 6px; min-width: 0; }
+#chat .msg__bubble { min-width: 0; padding: 9px 13px; font-size: 14px; line-height: 1.8; }
+#chat .msg__avatar { width: 26px; height: 26px; flex: none; }
+#chat .msg__avatar svg { width: 16px; height: 16px; }
+#chat .msg:has(.pick) .msg__avatar { display: none; }
+#chat .pick__item { flex-basis: 110px; font-size: 12px; }
+#chat .pick__item img { height: 72px; }
+#chat .pick__item b {
+  max-width: 100%; white-space: normal; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+#chat .pick__selected { flex: 1 0 135px; font-size: 13px; }
+#chat .chip { flex: none; font-size: 12px; min-height: 34px; padding: 4px 11px; }
+#chat-suggest { flex: none; padding: 8px 12px 0; gap: 6px; }
+#chat-form { flex: none; margin: 8px 12px 12px; padding: 4px; }
+#chat-form textarea { font-size: 16px; line-height: 24px; padding: 8px 0; min-height: 40px; max-height: min(112px, 24vh); }
+#chat-form textarea::placeholder { font-size: 14px; }
+#chat-form :is(.chat__send, .chat__attach) { width: 40px; height: 40px; min-height: 40px; }
+#chat:has(.has-photo) #chat-suggest { display: none; }
+@media (pointer: coarse), (max-height: 500px) {
+  #chat:has(textarea:focus) #chat-suggest { display: none; }
+}
