@@ -322,19 +322,14 @@ function initDock() {
   /* lift the dock above the mobile keyboard while typing */
   if (window.visualViewport) {
     const vv = window.visualViewport;
-    // Put the dock 8px above the keyboard: measure where its bottom would be without the lift.
+    // Keep the dock pinned to the visible bottom for every input, including chat.
     const onVV = () => {
-      const typing = document.activeElement === sInput;
-      const kbTop = vv.offsetTop + vv.height;
-      const keyboard = window.innerHeight - kbTop > 120;
-      if (!typing || !keyboard) { dock.style.setProperty('--kb', '0px'); return; }
-      const restBottom = window.innerHeight - parseFloat(getComputedStyle(dock).bottom || '0');
-      dock.style.setProperty('--kb', Math.min(0, kbTop - 8 - restBottom) + 'px');
+      const offset = vv.scale === 1 ? Math.min(0, vv.offsetTop + vv.height - window.innerHeight) : 0;
+      dock.style.setProperty('--kb', offset + 'px');
     };
     vv.addEventListener('resize', onVV);
     vv.addEventListener('scroll', onVV);
-    sInput.addEventListener('blur', () => setTimeout(onVV, 50));
-    sInput.addEventListener('focus', () => setTimeout(onVV, 300));
+    onVV();
   }
 
   /* pause the background blobs while scrolling (saves battery on phones) */
