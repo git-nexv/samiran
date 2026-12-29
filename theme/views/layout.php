@@ -72,8 +72,27 @@ function smr_layout($o) {
 <script src="' . $e(smr_asset('/js/fx3d.js') . '?v=' . SMR_ASSET_V) . '" defer></script>
 ';
     foreach ($jsonLd as $d) $h .= '<script type="application/ld+json">' . smr_json($d) . "</script>\n";
-    if (is_admin_bar_showing()) $h .= '<style>.admin-bar #nexvStickyTop{top:32px}@media (max-width:782px){.admin-bar #nexvStickyTop{top:46px}#wpadminbar{position:fixed}}</style>' . "\n";
-    $h .= $wpHead . '</head>
+    $h .= $wpHead;
+    if (is_admin_bar_showing()) {
+        // Reserve space inside the fixed chat viewport so the composer stays above the dock.
+        $h .= <<<'CSS'
+<style id="smr-admin-offset">
+body.admin-bar { --smr-admin-height: var(--wp-admin--admin-bar--height, 32px); }
+@media (max-width: 782px) {
+    body.admin-bar { --smr-admin-height: var(--wp-admin--admin-bar--height, 46px); }
+    body.admin-bar #wpadminbar { position: fixed; }
+}
+.admin-bar #nexvStickyTop { top: var(--smr-admin-height); }
+.admin-bar #main .assistant { padding-top: max(env(safe-area-inset-top, 0px), var(--smr-admin-height)); }
+.admin-bar .skip-link:focus { top: calc(var(--smr-admin-height) + 12px); }
+.admin-bar .summary { top: calc(var(--smr-admin-height) + 90px); }
+@media (min-width: 900px) {
+    .admin-bar .pdp .gallery { top: calc(var(--smr-admin-height) + 90px); }
+}
+</style>
+CSS;
+    }
+    $h .= '</head>
 <body class="' . $e($bodyClass) . '">
 <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
 ' . smr_header($s, $nav) . '
