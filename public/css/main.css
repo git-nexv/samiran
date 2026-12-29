@@ -764,7 +764,7 @@ html.is-scrolling #smrBg .blob{animation-play-state:paused;}
 
 .chat { display: flex; flex-direction: column; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); overflow: hidden; }
 .chat__log { display: flex; flex-direction: column; gap: 14px; padding: 20px; min-height: 320px; max-height: min(60vh, 560px); overflow-y: auto; scroll-behavior: smooth; background: linear-gradient(var(--white), var(--cream)); }
-.msg { display: flex; gap: 10px; align-items: flex-end; max-width: 88%; animation: msgIn .45s var(--spring); }
+.msg { display: flex; gap: 10px; align-items: flex-end; max-width: 88%; animation: msgIn .26s var(--ease); }
 .msg__avatar { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #176B65, #123940); color: var(--white); }
 .msg__bubble { padding: 12px 16px; border-radius: 20px; background: var(--cream-2); line-height: 1.95; font-size: .95rem; overflow-wrap: anywhere; }
 .msg__bubble p { margin: 0 0 .5em; }
@@ -795,11 +795,17 @@ html.is-scrolling #smrBg .blob{animation-play-state:paused;}
 .chat__form textarea::-webkit-scrollbar { display: none; }
 .chat__form textarea::-webkit-resizer, .chat__form textarea::-webkit-inner-spin-button { display: none; }
 .chat__form textarea:focus { outline: none; box-shadow: none; }
-.chat__send { width: 44px; height: 44px; min-height: 44px; padding: 0; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #176B65, #123940); color: #fff; border: 0; box-shadow: 0 6px 16px -6px rgba(11,81,83,.7); transition: transform .25s var(--spring), opacity .2s, filter .2s; }
-.chat__send:hover:not(:disabled) { transform: scale(1.08) rotate(-8deg); filter: brightness(1.08); }
+.chat__send {
+  display: grid; place-items: center; flex: none; width: 52px; height: 41px; min-height: 41px;
+  padding: 0; border: 0; border-radius: 999px; background: #e8e8e8; color: #1c1c1c;
+  transition: background-color .18s ease, opacity .18s ease, transform .2s var(--ease);
+}
+.chat__send .icon { width: 31px; height: 31px; }
+.chat__send:disabled { opacity: .55; cursor: wait; }
 .chat__send:active:not(:disabled) { transform: scale(.94); }
-.chat__send:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
-.chat__send .icon { transform: scaleX(-1); width: 20px; height: 20px; }
+@media (hover: hover) {
+  .chat__send:hover:not(:disabled) { background: #dcdcdc; }
+}
 .chat__hint { padding: 0 20px 14px; margin: 0; text-align: center; font-size: .78rem; }
 .chat__log { scrollbar-width: thin; scrollbar-color: rgba(11,81,83,.35) transparent; }
 .chat__log::-webkit-scrollbar { width: 6px; }
@@ -896,7 +902,7 @@ html.is-scrolling #smrBg .blob{animation-play-state:paused;}
 .site-footer__bottom p { margin: 0; }
 
 /* 12. Motion ------------------------------------------------------------- */
-html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+html.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .32s ease, transform .4s var(--ease); transition-delay: var(--d, 0s); }
 html.js .reveal.is-visible { opacity: 1; transform: none; }
 @keyframes pulse { 0% { transform: scale(.8); opacity: .9; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
@@ -905,14 +911,14 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 @keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes toastIn { from { opacity: 0; transform: translateY(16px) scale(.95); } to { opacity: 1; transform: none; } }
 @keyframes toastOut { to { opacity: 0; transform: translateY(10px) scale(.96); } }
-@keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes typing { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 @keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(8deg); } }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   html.js .reveal { opacity: 1; transform: none; }
   .ticker__track { animation: none; }
   .ticker__run + .ticker__run { display: none; }
@@ -1383,7 +1389,7 @@ body:has(#chat) :is(#nexvStickyTop, .site-footer) { display: none !important; }
 #chat-form:focus-within { box-shadow: 0 0 0 2px rgba(90,191,177,.2); }
 #chat-form textarea { font-size: 16px; line-height: 24px; padding: 8px 0; min-height: 40px; max-height: min(112px, 24vh); }
 #chat-form textarea::placeholder { font-size: 14px; }
-#chat-form :is(.chat__send, .chat__attach) { width: 40px; height: 40px; min-height: 40px; }
+#chat-form .chat__attach { width: 40px; height: 40px; min-height: 40px; }
 #chat:has(.has-photo) #chat-suggest { display: none; }
 @media (pointer: coarse), (max-height: 500px) {
   #chat:has(textarea:focus) #chat-suggest { display: none; }
@@ -1400,3 +1406,27 @@ body:has(#chat) :is(#nexvStickyTop, .site-footer) { display: none !important; }
 #chat [data-go] { width: 100%; min-height: 42px; }
 #chat:has([data-pick]) #chat-suggest { display: none; }
 .pick__placeholder { display: grid; place-items: center; height: 46px; color: var(--muted); font-size: 10px; }
+
+/* Keep touch feedback independent of the existing card tilt and dock transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 180ms; animation-timing-function: ease-out;
+  }
+  .chat__bar a, .pick__extras button, .pick__item, .swatch-btn {
+    transition: scale .2s var(--ease), background-color .18s, border-color .18s, box-shadow .18s;
+  }
+  .chat__bar a:active, .pick__extras button:active, .pick__item:active, .swatch-btn:active {
+    scale: .96; transition-duration: 80ms;
+  }
+  .cat-card img, .product-card__media img { transition: transform .38s var(--ease), opacity .3s ease; }
+  .cat-card:active img, .product-card__media:active img { transform: scale(.96); transition-duration: 90ms; }
+  .chat__suggest .chip:active, .btn:active { transform: scale(.97); transition-duration: 90ms; }
+  .pick__opts:not([hidden]), .chat__attach-preview:not([hidden]), .pick__extras [aria-pressed="true"] img {
+    animation: choiceIn .24s var(--ease);
+  }
+  @keyframes choiceIn {
+    from { opacity: .45; translate: 0 4px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}

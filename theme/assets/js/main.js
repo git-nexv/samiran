@@ -163,12 +163,13 @@ function initReveal() {
       entry.target.classList.add('is-visible');
       io.unobserve(entry.target);
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  // Small stagger for siblings in the same grid.
+  }, { rootMargin: '0px 0px 36px 0px', threshold: 0 });
+  // Stagger the first few cards without delaying later rows.
+  const counts = new Map();
   els.forEach(el => {
-    const siblings = [...el.parentElement.children].filter(c => c.classList.contains('reveal'));
-    const i = siblings.indexOf(el);
-    if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 70}ms`);
+    const index = counts.get(el.parentElement) || 0;
+    counts.set(el.parentElement, index + 1);
+    if (index < 4) el.style.setProperty('--d', `${index * 35}ms`);
     io.observe(el);
   });
 }

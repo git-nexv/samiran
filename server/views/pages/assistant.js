@@ -41,7 +41,7 @@ export function assistantPage(query = {}) {
       <button type="button" class="chip" data-suggest="کدام رنگ مبل با دیوار کرم و کف پارکت قهوه‌ای هماهنگ است؟">هماهنگی رنگ</button>
     </div>
     <form class="chat__form" id="chat-form">
-      <button class="chat__send" type="submit" aria-label="ارسال پیام">${icon('send')}</button>
+      <button class="chat__send" type="submit" aria-label="ارسال پیام">${icon('sendPlane')}</button>
       <div class="chat__field">
         <div class="chat__attach-preview" id="attach-preview" hidden>
           <img id="attach-img" alt="عکس اتاق شما" width="52" height="52">

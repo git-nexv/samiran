@@ -54,6 +54,10 @@ function init() {
   const form = document.getElementById('chat-form');
   const input = document.getElementById('chat-input');
   const sendBtn = form.querySelector('.chat__send');
+  const plane = sendBtn.querySelector('svg');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let flight;
+  motion.addEventListener?.('change', () => flight?.cancel());
   const fileInput = document.getElementById('chat-file');
   const attachBtn = document.getElementById('chat-attach');
   const preview = document.getElementById('attach-preview');
@@ -290,6 +294,15 @@ function init() {
   async function send(text) {
     text = text.trim();
     if (busy || (!text && !pending)) return;
+    flight?.cancel();
+    if (motion.matches && plane?.animate) {
+      flight = plane.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(9px, -7px) scale(.8)', opacity: 0, offset: .45 },
+        { transform: 'translate(-5px, 4px) scale(.85)', opacity: 0, offset: .46 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 300, easing: 'ease-out' });
+    }
     if (pending) {
       input.blur();
       const room = pending;
