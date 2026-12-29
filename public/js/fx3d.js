@@ -17,7 +17,7 @@
     if (dark) root.setAttribute('data-theme', 'night'); else root.removeAttribute('data-theme');
     try { localStorage.setItem('smr-theme', dark ? 'night' : 'cream'); } catch (e) { /* ignore */ }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0B2124' : '#FFFFFF');
+    if (meta) meta.setAttribute('content', dark ? '#141416' : '#FFFFFF');
   }
   function themePicker() {
     var box = document.getElementById('smrMode');

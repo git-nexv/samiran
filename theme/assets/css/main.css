@@ -991,15 +991,8 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 /* 20. Top-row sizing (top bar + round buttons + ticker share one width) */
 :root{--tb-w:min(600px, calc(100vw - 74px));--row-w:calc(var(--tb-w) + 54px);--bar-bg:color-mix(in srgb, var(--choc) 96%, var(--caramel));--bar-edge:color-mix(in srgb, var(--caramel) 35%, transparent);--bar-shadow:0 8px 22px color-mix(in srgb, var(--choc) 28%, transparent);}
 @media (max-width:560px){:root{--tb-w:calc(100vw - 66px);--row-w:calc(100vw - 20px);}}
-html[data-theme="night"]{--bar-bg:#172A27;}
 @keyframes smrPop{from{opacity:0;transform:translateY(-6px) scale(.96);}}
 
-/* 21. Colour themes */
-html[data-theme="night"]{color-scheme:dark;--choc:#06181B;--choc-2:#0E292B;--brown:#7EC9BF;--caramel:#62D3C3;--caramel-ink:#81E0D3;--cream:#0B2124;--cream-2:#10292C;--beige:#1B4043;--sand:#30565B;--sage:#7AA9A3;--sage-ink:#96C4BE;--ink:#D8F1EE;--muted:#9CBFBA;--line:rgba(216,241,238,.12);--white:#112F32;
-  --glass-solid:rgba(17,47,50,.78);--glass-edge:rgba(255,255,255,.14);--glass-hl:inset 0 1px 0 rgba(255,255,255,.12);--shadow-sm:0 2px 8px rgba(0,0,0,.35);--shadow:0 12px 32px -12px rgba(0,0,0,.6);--shadow-lg:0 30px 60px -24px rgba(0,0,0,.7);}
-html[data-theme="night"] #smrBg .blob{opacity:.22;} html[data-theme="night"] #smrBg .b1{background:#267A6E;} html[data-theme="night"] #smrBg .b2{background:#224B45;} html[data-theme="night"] #smrBg .b3{background:#2C5B55;} html[data-theme="night"] #smrBg .b4{background:#1E6A60;}
-html[data-theme="night"] img{filter:brightness(.92);}
-html[data-theme="night"] .btn--primary,html[data-theme="night"] .ticker__btn,html[data-theme="night"] #nexvTopbar,html[data-theme="night"] .nexv-round-btn{color:#D5F7F1;}
 html{transition:background-color .4s;}
 
 /* 22. English (LTR) mode */
@@ -1090,13 +1083,7 @@ html.lang-en .icon--flip,html.lang-en [class*="arrow"] svg{transform:scaleX(-1);
 }
 
 @media (prefers-reduced-motion:reduce){.fx-reveal{opacity:1;transform:none;}.fx-tilt{transform:none!important;}}
-html[data-theme="night"]{--fg-strong:#D5F7F1;}
-html[data-theme="night"] .btn--ghost{border-color:rgba(213,247,241,.3);}
-html[data-theme="night"] :is(.ai-strip__link,.hero__card,.island__icon-btn){background:var(--glass-solid);border-color:var(--glass-edge);}
-html[data-theme="night"] .btn--primary{--bg:var(--caramel);--fg:#0B2124;}
-html[data-theme="night"] .chip[aria-current="page"],html[data-theme="night"] .chip[aria-pressed="true"]{background:var(--caramel);color:#0B2124;}
 @media (max-width:560px){html.lang-en .nexv-topbar-inner{gap:10px;padding:5px 10px;} html.lang-en .nexv-topbar-item{font-size:10.5px;letter-spacing:-.01em;}}
-html[data-theme="night"] .ai-strip__go{background:var(--caramel);color:#0B2124;}
 
 /* 24. Account page */
 .account{display:grid;gap:20px;padding-bottom:40px;}
@@ -1152,7 +1139,6 @@ html[data-theme="night"] .ai-strip__go{background:var(--caramel);color:#0B2124;}
 .smr-mode{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--cream-2);border:1px solid var(--line);}
 .smr-mode button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;transition:background .25s,color .25s;}
 .smr-mode button[aria-pressed="true"]{background:var(--choc);color:#D5F7F1;box-shadow:var(--shadow-sm);}
-html[data-theme="night"] .smr-mode button[aria-pressed="true"]{background:var(--caramel);color:#0B2124;}
 
 /* 26. Top bars with more life + side by side on desktop ------------------- */
 #nexvStickyTop{display:flex;flex-direction:column;align-items:center;padding-top:max(14px, env(safe-area-inset-top));transition:padding .35s var(--ease);}
@@ -1181,7 +1167,6 @@ html[data-theme="night"] .smr-mode button[aria-pressed="true"]{background:var(--
 @keyframes smrPin{0%,80%,100%{transform:none}86%{transform:translateY(-3px)}92%{transform:translateY(0)}96%{transform:translateY(-1.5px)}}
 #nexvTopbar:hover,.ticker__btn:hover,#nexvLangBtn:hover{box-shadow:0 16px 34px -10px color-mix(in srgb, var(--choc) 65%, transparent), 0 0 0 3px color-mix(in srgb, var(--caramel) 18%, transparent);}
 #nexvStickyTop.is-scrolled #nexvTopbar,#nexvStickyTop.is-scrolled .ticker__btn,#nexvStickyTop.is-scrolled #nexvLangBtn{box-shadow:0 14px 32px -8px color-mix(in srgb, var(--choc) 60%, transparent);}
-html[data-theme="night"] #nexvTopbar,html[data-theme="night"] #nexvLangBtn,html[data-theme="night"] .ticker__btn{background:linear-gradient(135deg,#203A36,#142422 60%,#0F1C1A);}
 @media (prefers-reduced-motion: reduce){#nexvTopbar::after,.ticker__btn::after,.ticker__label .icon{animation:none;}}
 
 @media (min-width:1024px){
@@ -1284,7 +1269,6 @@ html { background: var(--cream); min-height: 100%; }
 .sizes input:checked + span { background:var(--choc); color:white; border-color:var(--choc); }
 .sizes input:checked + span::before { content:"✓"; margin-inline-end:7px; }
 .sizes input:focus-visible + span { outline:3px solid var(--caramel); outline-offset:3px; }
-html[data-theme="night"] .sizes input:checked + span { background:#99E3D7; color:#082C30; }
 .sizes { margin:0; scroll-margin-bottom:130px; }
 @media (max-width:600px) {
   .product-grid > .product-card:only-child { grid-column:1 / -1; }
@@ -1292,10 +1276,6 @@ html[data-theme="night"] .sizes input:checked + span { background:#99E3D7; color
   .sizes span { width:100%; padding-inline:10px; }
   .buy { padding:16px; }
 }
-html[data-theme="night"] { --success:#99E3C2; --danger:#FFADA0; }
-html[data-theme="night"] .btn--primary { color:#062B2D; }
-html[data-theme="night"] .btn--primary:hover { background:#99E3D7; }
-html[data-theme="night"] .btn--try { color:#fff; }
 
 /* Home only — separate the product silhouettes from their captions. */
 .hero-showroom {
@@ -1473,4 +1453,78 @@ button.msg__image { display: block; width: 100%; padding: 0; border: 0; backgrou
   :is(.cat-grid,.home-categories) .cat-card img { width: 100%; padding: 3px; }
   :is(.cat-grid,.home-categories) .cat-card__title { font-size: clamp(10px,2.85vw,14px); line-height:1.24; }
   .field input, .field textarea, .field select { font-size: 16px; }
+}
+
+/* Night palette — the original --white token is the card surface. */
+html[data-theme="night"] {
+  color-scheme: dark;
+  --cream: #141416;
+  --white: #202023;
+  --cream-2: #2b2b30;
+  --beige: #35353b;
+  --sand: #58585f;
+  --line: #3b3b40;
+  --choc: #faf9f6;
+  --choc-2: #e4e0da;
+  --ink: #f4f3f1;
+  --fg-strong: #fff;
+  --brown: #dedcd9;
+  --muted: #bbb9bf;
+  --caramel: #dfbd88;
+  --caramel-ink: #f0cd98;
+  --sage: #95b7ab;
+  --sage-ink: #b0d8c9;
+  --success: #a4dec0;
+  --danger: #ffa9a2;
+  --bar-bg: #242427;
+  --glass-solid: #242427f5;
+  --glass-edge: #ffffff24;
+  --glass-hl: inset 0 1px 0 #ffffff0d;
+  --lens-tint: #ffffff18;
+  --shadow-sm: 0 2px 8px #0003;
+  --shadow: 0 12px 32px -12px #0008;
+  --shadow-lg: 0 30px 60px -24px #000a;
+  background: var(--cream);
+}
+html[data-theme="night"] body { background: var(--cream); }
+html[data-theme="night"] #smrBg { display: none; }
+html[data-theme="night"] #nexvStickyTop :is(#nexvTopbar,#nexvLangBtn,.ticker__btn) {
+  background: var(--bar-bg); color: var(--ink); border-color: var(--glass-edge); box-shadow: var(--shadow);
+}
+html[data-theme="night"] :is(.nexv-topbar-item svg,.ticker__item .icon,.nexv-topbar-item:hover) { color: var(--caramel-ink); }
+html[data-theme="night"] .ticker__label { background: var(--choc); color: var(--cream); box-shadow: none; }
+html[data-theme="night"] .dock-glass { background: var(--glass-solid); box-shadow: 0 6px 24px #0007; }
+html[data-theme="night"] .dock-thumb:not(.lifted) { background: #e9bd7a20; }
+html[data-theme="night"] :is(.btn--ghost,.chip,.field input,.field select,.field textarea,.cat-card,.chat__form) { border-color: var(--line); }
+html[data-theme="night"] :is(.btn--ghost:hover,.chip:hover,.gallery__thumb[aria-pressed="true"],.field :focus) { border-color: var(--caramel); }
+html[data-theme="night"] :is(.sizes input:checked + span,.smr-mode button[aria-pressed="true"],.chip.is-on,.chip[aria-current="page"],.chip[aria-pressed="true"]) {
+  background: var(--caramel); color: var(--cream); border-color: var(--caramel);
+}
+html[data-theme="night"] :is(.btn--try,.chip--accent,.chat__bar a,.island__ai,.ai-strip__icon,.msg__avatar,.account__avatar) {
+  background: #22564c; color: #fff; border-color: #427368; box-shadow: none;
+}
+html[data-theme="night"] :is(.btn--try,.chip--accent,.chat__bar a):hover { background: #30695e; }
+html[data-theme="night"] :is(.ai-strip__link,.hero__card,.island__icon-btn) { background: var(--glass-solid); border-color: var(--glass-edge); }
+html[data-theme="night"] .band { background: linear-gradient(130deg,#2c2926,#1f2025); color: var(--brown); }
+html[data-theme="night"] .band__title { color: var(--ink); }
+html[data-theme="night"] :is(.band__title em,.band__steps span) { color: var(--caramel-ink); border-color: var(--caramel); }
+html[data-theme="night"] :is(.band__frame span,.toast:not(.toast--error),.compare figcaption,.tag--muted) { background: #141416ed; color: #fff; }
+html[data-theme="night"] .toast--error { color: #fff; }
+html[data-theme="night"] .toast a { color: var(--caramel-ink); }
+html[data-theme="night"] .success__icon { background: #233832; }
+html[data-theme="night"] .chat__attach-remove { color: var(--cream); }
+html[data-theme="night"] :is(input,textarea)::placeholder { color: var(--muted); opacity: 1; }
+html[data-theme="night"] :is(.hero-showroom,.cat-card img,.is-whitebg .gallery__stage,.is-whitebg .product-card__media,.is-whitebg .gallery__thumb,.pick__item.is-whitebg img) {
+  background: #fff;
+}
+html[data-theme="night"] .cat-card__body { background: var(--white); }
+html[data-theme="night"] .chat__log { background: var(--cream); }
+html[data-theme="night"] .msg--user .msg__bubble { background: #f1efec; color: #1a1918; }
+html[data-theme="night"] .msg--error .msg__bubble { background: #452b2c; color: #ffd2cc; }
+html[data-theme="night"] .chat__attach:hover { background: var(--beige); }
+html[data-theme="night"] #chat-form:focus-within { border-color: var(--caramel); box-shadow: 0 0 0 2px #dfbd8826; }
+html[data-theme="night"] #chat-form button:focus-visible { outline-color: var(--caramel); }
+html[data-theme="night"] :is(.payment-method,.pick__extras button,.payment-method legend) { background: var(--cream-2); color: var(--ink); border-color: var(--line); }
+html[data-theme="night"] #chat :is(.pick__item.is-on,.pick__extras [aria-pressed="true"]) {
+  background: #39332c; color: var(--caramel-ink); border-color: var(--caramel); box-shadow: none;
 }
