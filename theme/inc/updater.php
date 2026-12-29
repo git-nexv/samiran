@@ -163,6 +163,17 @@ function smr_upd_page() {
               <?php endforeach; ?>
             </select>
             <p class="description">فقط در صورت تغییر نسخه در گیت‌هاب، قالب نصب می‌شود. در سایت کم‌ترافیک، برای اجرای منظم کرون وردپرس را از هاست اجرا کنید.</p>
+            <?php if ($minutes && $next && $next < time() - MINUTE_IN_SECONDS): ?>
+              <p style="color:#b32d2e">زمان بررسی گذشته و وردپرس هنوز آن را اجرا نکرده است. زمان‌بندی هاست را بررسی کنید.</p>
+            <?php endif; ?>
+            <?php if ($minutes): ?>
+              <details><summary>اجرای منظم حتی بدون بازدید سایت</summary>
+                <p>در بخش Cron Jobs هاست، دستور زیر را هر پنج دقیقه اجرا کنید. در صورت نیاز مسیر PHP را از هاست بگیرید.</p>
+                <code dir="ltr"><?php echo esc_html(function_exists('escapeshellarg')
+                    ? 'php ' . escapeshellarg(ABSPATH . 'wp-cron.php')
+                    : ABSPATH . 'wp-cron.php'); ?></code>
+              </details>
+            <?php endif; ?>
             <?php if ($status) echo '<p>آخرین بررسی خودکار در ' . esc_html(wp_date('Y/m/d H:i', $status['at'])) . ' — ' . esc_html($status['message']) . '</p>'; ?>
             <?php if ($minutes) echo '<p>' . ($next ? 'زمان بررسی بعدی ' . esc_html(wp_date('Y/m/d H:i', $next)) : 'زمان‌بندی ثبت نشده است.') . '</p>'; ?>
           </td></tr>
@@ -222,7 +233,14 @@ add_action('admin_post_smr_upd_quick', function () {
 });
 
 
-/* Replace the old optional twice-daily job on first load. */
+// Apply the requested five-minute interval once. Later dashboard changes still take precedence.
+function smr_upd_enable_five_minutes() {
+    if (get_option('smr_upd_five_minute_setup')) return;
+    update_option('smr_upd_minutes', 5, false);
+    if (smr_upd_minutes() === 5) update_option('smr_upd_five_minute_setup', 1, false);
+}
+add_action('init', 'smr_upd_enable_five_minutes', 9);
+
 function smr_upd_minutes() {
     $minutes = (int) get_option('smr_upd_minutes', 5);
     return in_array($minutes, [0, 5, 10], true) ? $minutes : 5;
@@ -243,7 +261,8 @@ function smr_upd_schedule() {
     $hook = 'smr_upd_cron';
     $schedule = 'smr_every_' . $minutes;
     $event = wp_get_scheduled_event($hook);
-    if ($event && $minutes && $event->schedule === $schedule) return;
+    if ($event && $minutes && $event->schedule === $schedule
+        && (int) $event->interval === $minutes * MINUTE_IN_SECONDS) return;
     if ($event && wp_clear_scheduled_hook($hook) === false) return;
     if ($minutes) wp_schedule_event(time() + $minutes * MINUTE_IN_SECONDS, $schedule, $hook);
 }
