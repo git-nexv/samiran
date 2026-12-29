@@ -108,7 +108,7 @@ function smr_fill($tpl, $v) {
     return preg_replace_callback('/\{\{(\d+)\}\}/', fn($m) => (string) $v[(int) $m[1]], $tpl);
 }
 
-function smr_tryon_prompt($product, $categoryName, $color, $position, $notes, $hasProductImage) {
+function smr_tryon_prompt($product, $categoryName, $color, $position, $notes, $hasProductImage, $cushion = null, $hasCushionImage = false) {
     $pos = [
         'center' => "in the center of the visible floor area",
         'right' => "on the right side of the room (from the viewer's point of view)",
@@ -128,6 +128,7 @@ function smr_tryon_prompt($product, $categoryName, $color, $position, $notes, $h
         $hasProductImage ? '- The SECOND image is the reference photo of this exact product: copy its shape, proportions and details faithfully, applying the requested color.' : '- No reference photo is provided: design it as a warm, minimal, classic-modern piece matching the description.',
         $pos[$position] ?? $pos['auto'],
         $notes !== '' ? 'CUSTOMER NOTES (Persian, follow if reasonable): ' . $notes : '',
+        $cushion ? 'Place one matching cushion naturally on the NEW sofa seat, leaning against its backrest with realistic scale, compression and contact shadows. Preserve the sofa upholstery. Cushion: ' . $cushion['name'] . '. ' . ($cushion['description'] ?? '') . ($hasCushionImage ? ' The LAST image is the cushion reference only. Match its pattern, shape and color.' : '') : '',
     ];
     $tpl = <<<'TPL'
 You are a professional interior visualization artist.
@@ -145,6 +146,7 @@ FURNITURE TO PLACE:
 
 PLACEMENT: Place it {{7}}.
 {{8}}
+{{9}}
 
 RULES:
 - Keep everything else in the room exactly as it is: walls, floor, windows, existing furniture, camera angle, framing and image proportions.

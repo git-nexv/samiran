@@ -6,7 +6,7 @@
  * The OpenAI API key never reaches the browser; everything goes through our server.
  */
 import * as cart from './lib/cart.js';
-import { getData, findProduct, escapeHtml, formatPrice, faNum, categoryName } from './lib/catalog.js';
+import { getData, findProduct, escapeHtml, formatPrice, faNum } from './lib/catalog.js';
 import { toast, postJson } from './lib/ui.js';
 
 const { products, categories } = getData();
@@ -158,22 +158,43 @@ function init() {
 
   /* ---------- product picker inside the chat ---------- */
   function askProduct(room, notes, suggested) {
-    const cats = categories.filter(c => products.some(p => p.category === c.slug));
-    const el = addMsg('bot', `<p>عالی! کدام محصول را در اتاقتان بچینم؟</p>
+    const cushions = products.filter(p => p.category === 'cushions');
+    const furniture = products.filter(p => p.category !== 'cushions');
+    const options = items => items.map(p => `<option value="${escapeHtml(p.slug)}">${escapeHtml(p.name)}</option>`).join('');
+    const el = addMsg('bot', `<p>کدام مدل را در اتاقتان بچینم؟</p>
       <div class="pick" data-pick>
-        <div class="pick__cats">${['', ...cats.map(c => c.slug)].map((c, i) => `<button type="button" class="chip${i ? '' : ' is-on'}" data-cat="${escapeHtml(c)}">${escapeHtml(c ? categoryName(c) : 'همه')}</button>`).join('')}</div>
-        <div class="pick__list">${products.map(p => `<button type="button" class="pick__item${p.whiteBg ? ' is-whitebg' : ''}${suggested?.slug === p.slug ? ' is-on' : ''}" data-slug="${escapeHtml(p.slug)}" data-category="${escapeHtml(p.category)}">
+        <select class="pick__models" aria-label="انتخاب مدل">
+          <option value="" disabled selected>انتخاب از فهرست مدل‌ها</option>
+          ${categories.filter(c => c.slug !== 'cushions' && furniture.some(p => p.category === c.slug)).map(c =>
+            `<optgroup label="${escapeHtml(c.name)}">${options(furniture.filter(p => p.category === c.slug))}</optgroup>`).join('')}
+        </select>
+        <div class="pick__list">${furniture.map(p => `<button type="button" class="pick__item${p.whiteBg ? ' is-whitebg' : ''}${suggested?.slug === p.slug ? ' is-on' : ''}" data-slug="${escapeHtml(p.slug)}" data-category="${escapeHtml(p.category)}">
           <img src="${escapeHtml(p.image)}" alt="" width="120" height="90" loading="lazy"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(formatPrice(p.price))}</span></button>`).join('')}</div>
         <div class="pick__opts" hidden></div>
       </div>`);
     const box = el.querySelector('[data-pick]');
     const opts = box.querySelector('.pick__opts');
+    const models = box.querySelector('.pick__models');
+    let cushion = suggested?.category === 'cushions' ? suggested : null;
+    const cushionChoices = () => `<div class="pick__extras">
+      <b>کوسن روی مبل</b>
+      <div class="pick__cushions" role="group" aria-label="کوسن روی مبل">
+        ${cushions.map(c => `<button type="button" data-cushion="${escapeHtml(c.slug)}" aria-pressed="${c.slug === cushion?.slug}">
+          ${c.image && !c.image.includes('no-photo.svg') ? `<img src="${escapeHtml(c.image)}" alt="" width="44" height="44">` : '<span class="pick__placeholder">بدون عکس</span>'}${escapeHtml(c.name)}</button>`).join('')}
+      </div>
+      <button type="button" class="pick__none" data-cushion="" aria-pressed="${!cushion}">بدون کوسن</button>
+    </div>`;
     const showOpts = p => {
+      if (!p || p.category === 'cushions') return;
+      models.value = p.slug;
+      const sofa = ['sofa-beds', 'sectionals', 'lounge'].includes(p.category);
+      if (!sofa) cushion = null;
       box.querySelectorAll('.pick__item').forEach(b => b.classList.toggle('is-on', b.dataset.slug === p.slug));
       const colors = p.colors || [];
       const pick = colors.find(c => c.name === preColor)?.name || colors[0]?.name || '';
       opts.hidden = false;
       opts.innerHTML = `<strong class="pick__selected">${escapeHtml(p.name)}</strong>${colors.length ? `<div class="pick__colors" role="radiogroup" aria-label="رنگ">${colors.map(c => `<button type="button" class="swatch-btn${c.name === pick ? ' is-on' : ''}" style="--c:${escapeHtml(c.hex)}" data-color="${escapeHtml(c.name)}" aria-label="${escapeHtml(c.name)}" title="${escapeHtml(c.name)}"></button>`).join('')}<span class="pick__color-name">${escapeHtml(pick)}</span></div>` : ''}
+        ${sofa && cushions.length ? cushionChoices() : ''}
         <button type="button" class="btn btn--primary btn--sm" data-go>بچین در اتاق من</button>`;
       opts.dataset.slug = p.slug;
       opts.dataset.color = pick;
@@ -181,18 +202,10 @@ function init() {
       if (overflow > 0) log.scrollTop += overflow + 16;
     };
     box.addEventListener('click', e => {
-      const cat = e.target.closest('[data-cat]');
-      if (cat) {
-        box.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('is-on', b === cat));
-        box.querySelectorAll('.pick__item').forEach(b => { b.hidden = Boolean(cat.dataset.cat) && b.dataset.category !== cat.dataset.cat; });
-        box.querySelector('.pick__list').scrollLeft = 0;
-        if (box.querySelector('.pick__item.is-on[hidden]')) {
-          box.querySelector('.pick__item.is-on').classList.remove('is-on');
-          opts.hidden = true;
-          opts.replaceChildren();
-          delete opts.dataset.slug;
-          delete opts.dataset.color;
-        }
+      const extra = e.target.closest('[data-cushion]');
+      if (extra) {
+        cushion = findProduct(extra.dataset.cushion);
+        opts.querySelectorAll('[data-cushion]').forEach(btn => btn.setAttribute('aria-pressed', String(btn === extra)));
         return;
       }
       const item = e.target.closest('.pick__item');
@@ -204,18 +217,25 @@ function init() {
         opts.querySelector('.pick__color-name').textContent = sw.dataset.color;
         return;
       }
-      if (e.target.closest('[data-go]') && !busy) tryOn(room, opts.dataset.slug, opts.dataset.color, notes);
+      if (e.target.closest('[data-go]') && !busy) tryOn(room, opts.dataset.slug, opts.dataset.color, notes, cushion);
     });
-    if (suggested) {
-      showOpts(suggested);
-      box.querySelector('.pick__item.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-      scrollDown();
-    }
+    const selectModel = p => {
+      showOpts(p);
+      const card = box.querySelector('.pick__item.is-on');
+      if (card) {
+        const list = card.parentElement;
+        list.scrollLeft += card.getBoundingClientRect().left - list.getBoundingClientRect().left
+          - (list.clientWidth - card.offsetWidth) / 2;
+      }
+    };
+    models.addEventListener('change', () => selectModel(findProduct(models.value)));
+    if (cushion) el.querySelector('p').textContent = `برای «${cushion.name}» یک مبل انتخاب کنید.`;
+    else if (suggested) selectModel(suggested);
   }
 
   /* ---------- try-on ---------- */
   const STEPS = ['در حال بررسی عکس اتاق شما…', 'در حال پیدا کردن بهترین جا…', 'در حال چیدن محصول در اتاق…', 'در حال هماهنگ کردن نور و سایه…'];
-  async function tryOn(room, slug, color, notes = '') {
+  async function tryOn(room, slug, color, notes = '', cushion = null) {
     if (!room || !slug || busy) return;
     const p = findProduct(slug);
     setBusy(true);
@@ -225,6 +245,7 @@ function init() {
     const fd = new FormData();
     fd.append('photo', room.file, room.file.name || 'room.jpg');
     fd.append('product', slug);
+    if (cushion) fd.append('cushion', cushion.slug);
     fd.append('color', color || '');
     fd.append('position', 'auto');
     fd.append('notes', notes.slice(0, 300));
@@ -237,11 +258,11 @@ function init() {
       const ext = (data.image.match(/^data:image\/(\w+)/)?.[1] || 'png').replace('jpeg', 'jpg');
       const left = Number.isInteger(data.remaining)
         ? (data.remaining > 0 ? `امروز ${faNum(data.remaining)} تصویر دیگر می‌توانید بسازید.` : 'سهمیه امروز شما برای ساخت تصویر تمام شد.') : '';
-      const el = addMsg('bot', `<p>این هم <strong>${escapeHtml(name)}</strong>${data.color ? ` به رنگ ${escapeHtml(data.color)}` : ''} در اتاق شما:</p>
+      const el = addMsg('bot', `<p>این هم <strong>${escapeHtml(name)}</strong>${data.color ? ` به رنگ ${escapeHtml(data.color)}` : ''} ${cushion ? 'با ' + escapeHtml(cushion.name) : ''} در اتاق شما:</p>
         <a class="msg__image" href="${data.image}" target="_blank" rel="noopener"><img src="${data.image}" alt="اتاق شما با ${escapeHtml(name)}"></a>
         ${data.note ? `<p class="muted small">${escapeHtml(data.note)}</p>` : ''}
         <div class="msg__actions">
-          ${p?.inStock !== false ? `<button type="button" class="btn btn--primary btn--sm" data-act="cart">افزودن به سبد</button>` : ''}
+          ${p?.inStock !== false ? `<button type="button" class="btn btn--primary btn--sm" data-act="cart">${cushion ? 'افزودن مبل به سبد' : 'افزودن به سبد'}</button>` : ''}
           <button type="button" class="btn btn--ghost btn--sm" data-act="other">محصول دیگر</button>
           <button type="button" class="btn btn--ghost btn--sm" data-act="retry">دوباره بساز</button>
           <a class="btn btn--ghost btn--sm" href="${data.image}" download="samiran-${escapeHtml(slug)}.${ext}">دانلود</a>
@@ -252,10 +273,10 @@ function init() {
         if (act === 'cart') {
           if (p?.variants?.length > 1) return location.assign('/products/' + encodeURIComponent(slug) + '#sizes');
           cart.add(slug, data.color || color, 1, p?.variants?.[0]?.id); toast(`«${name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } }); }
-        if (act === 'other' && !busy) askProduct(notes);
-        if (act === 'retry' && !busy) tryOn(room, slug, color, notes);
+        if (act === 'other' && !busy) askProduct(room, notes);
+        if (act === 'retry' && !busy) tryOn(room, slug, color, notes, cushion);
       });
-      history.push({ role: 'model', text: `(برای مشتری تصویری از ${name}${data.color ? ` به رنگ ${data.color}` : ''} در اتاقش ساخته شد.)` });
+      history.push({ role: 'model', text: `(برای مشتری تصویری از ${name}${data.color ? ` به رنگ ${data.color}` : ''} ${cushion ? 'با ' + cushion.name : ''} در اتاقش ساخته شد.)` });
     } catch (err) {
       t.remove();
       botError(err.message || 'خطایی رخ داد.');
@@ -277,7 +298,7 @@ function init() {
       preview.hidden = true; form.classList.remove('has-photo');
       input.placeholder = 'سؤالتان را بنویسید…';
       input.value = ''; autosize(); updateSend();
-      const named = products.find(p => text.includes(p.name)) || preProduct;
+      const named = products.find(p => p.category !== 'cushions' && text.includes(p.name)) || preProduct;
       preProduct = null;
       askProduct(room, text, named);
       return;

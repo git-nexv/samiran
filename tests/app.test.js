@@ -204,6 +204,26 @@ describe('api', () => {
     assert.match(calls[0].raw, /against the back wall|wall/i);
   });
 
+  test('sofa and cushion use separate references, and invalid combinations are rejected', async () => {
+    calls.length = 0;
+    const body = photoForm(png);
+    body.set('cushion', 'diana-cushion');
+    const send = () => fetch(base + '/api/try-on', { method: 'POST', body });
+    assert.equal((await send()).status, 200);
+    assert.equal(calls[0].raw.match(/name="image\[\]"/g).length, 3);
+    assert.match(calls[0].raw, /LAST image is the cushion reference/);
+    body.set('cushion', 'square-cushion');
+    assert.equal((await send()).status, 200);
+    assert.equal(calls[1].raw.match(/name="image\[\]"/g).length, 2);
+    assert.doesNotMatch(calls[1].raw, /LAST image is the cushion reference/);
+    body.set('cushion', 'aldora');
+    assert.equal((await send()).status, 400);
+    body.set('cushion', 'diana-cushion');
+    body.set('product', 'extra-bed');
+    assert.equal((await send()).status, 400);
+    assert.equal(calls.length, 2);
+  });
+
   test('try-on rejects missing file, wrong type, fake image, unknown product and big files', async () => {
     const noFile = new FormData();
     noFile.append('product', 'aldora');

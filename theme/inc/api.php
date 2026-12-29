@@ -93,14 +93,23 @@ function smr_api_dispatch($route) {
         $notes = smr_clean_text(wp_unslash($_POST['notes'] ?? ''), 300);
 
         $images = [['mimeType' => $type, 'data' => $bytes]];
-        foreach ($product['images'] as $src) {
-            if (!preg_match('/\.(jpe?g|png|webp)$/i', $src)) continue;
-            $ref = smr_read_product_image($src);
-            if ($ref) { $images[] = $ref; break; }
+        $cushionSlug = (string) wp_unslash($_POST['cushion'] ?? '');
+        $cushion = $cushionSlug !== '' ? smr_get_product($cushionSlug) : null;
+        if ($cushionSlug !== '' && (($cushion['category'] ?? '') !== 'cushions' || !in_array($product['category'], ['sofa-beds', 'sectionals', 'lounge'], true))) {
+            $fail(400, 'برای مبل یک کوسن از فهرست انتخاب کنید.');
         }
+        $appendReference = static function ($item) use (&$images) {
+            foreach ($item['images'] as $src) {
+                $ref = smr_read_product_image($src);
+                if ($ref) { $images[] = $ref; return true; }
+            }
+            return false;
+        };
+        $hasProductImage = $appendReference($product);
+        $hasCushionImage = $cushion && $appendReference($cushion);
         try {
             $cat = smr_get_category($product['category']);
-            $prompt = smr_tryon_prompt($product, $cat['name'] ?? '', $color, $position, $notes, count($images) > 1);
+            $prompt = smr_tryon_prompt($product, $cat['name'] ?? '', $color, $position, $notes, $hasProductImage, $cushion, $hasCushionImage);
             $out = smr_ai_room_image($prompt, $images);
             smr_api_send(200, [
                 'image' => 'data:' . $out['mimeType'] . ';base64,' . $out['base64'],

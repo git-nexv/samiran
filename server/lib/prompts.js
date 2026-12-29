@@ -99,7 +99,7 @@ const POSITION_TEXT = {
  * Prompt for the image model. Written in English (image models follow English instructions most reliably);
  * the product's Persian details are included verbatim.
  */
-export function buildTryOnPrompt({ product, categoryName, color, position, notes, hasProductImage }) {
+export function buildTryOnPrompt({ product, categoryName, color, position, notes, hasProductImage, cushion, hasCushionImage }) {
   const d = product.dimensions;
   return `You are a professional interior visualization artist.
 
@@ -117,6 +117,7 @@ ${hasProductImage ? '- The SECOND image is the reference photo of this exact pro
 PLACEMENT: Place it ${POSITION_TEXT[position] || POSITION_TEXT.auto}.
 ${notes ? `CUSTOMER NOTES (Persian, follow if reasonable): ${notes}` : ''}
 
+${cushion ? `Place one matching cushion naturally on the NEW sofa seat, leaning against its backrest with realistic scale, compression and contact shadows. Preserve the sofa upholstery. Cushion: ${cushion.name}. ${cushion.description || ""} ${hasCushionImage ? "The LAST image is the cushion reference only. Match its pattern, shape and color." : ""}` : ""}
 RULES:
 - Keep everything else in the room exactly as it is: walls, floor, windows, existing furniture, camera angle, framing and image proportions.
 - Match the room's perspective, lighting direction, color temperature, and add natural contact shadows on the floor.

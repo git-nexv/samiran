@@ -86,6 +86,22 @@ api.post('/chat', aiLimiter, async (req, res) => {
 });
 
 /* ---------- AI try-on: place a product into the customer's room photo ---------- */
+async function appendReference(images, item) {
+  for (const src of item.images) {
+    if (!/\.(jpe?g|png|webp)$/i.test(src)) continue;
+    const abs = path.resolve(config.publicDir, '.' + (src.startsWith('/') ? src : '/' + src));
+    if (!abs.startsWith(config.publicDir + path.sep)) continue;
+    try {
+      const data = await fs.readFile(abs);
+      const mimeType = sniffImageType(data);
+      if (!mimeType) continue;
+      images.push({ mimeType, data });
+      return true;
+    } catch { /* Try the next catalog photo. */ }
+  }
+  return false;
+}
+
 api.post('/try-on', aiLimiter, tryOnDailyLimiter, (req, res) => {
   upload.single('photo')(req, res, async (uploadErr) => {
     const maxMb = Math.round(config.upload.maxBytes / 1024 / 1024);
@@ -107,24 +123,19 @@ api.post('/try-on', aiLimiter, tryOnDailyLimiter, (req, res) => {
 
     // Send the product photo as a visual reference when it is a raster image the model can read.
     const images = [{ mimeType: realType, data: req.file.buffer }];
-    const refPath = product.images.find(src => /\.(jpe?g|png|webp)$/i.test(src));
-    if (refPath) {
-      try {
-        const abs = path.join(config.publicDir, path.normalize(refPath).replace(/^([/\\])+/, ''));
-        if (abs.startsWith(config.publicDir)) {
-          const buf = await fs.readFile(abs);
-          const t = sniffImageType(buf);
-          if (t) images.push({ mimeType: t, data: buf });
-        }
-      } catch { /* reference image is optional */ }
+    const cushion = req.body.cushion ? getProduct(String(req.body.cushion)) : null;
+    if (req.body.cushion && (cushion?.category !== 'cushions' || !['sofa-beds', 'sectionals', 'lounge'].includes(product.category))) {
+      return res.status(400).json({ error: 'برای مبل یک کوسن از فهرست انتخاب کنید.' });
     }
+    const hasProductImage = await appendReference(images, product);
+    const hasCushionImage = cushion && await appendReference(images, cushion);
 
     try {
       const prompt = buildTryOnPrompt({
         product,
         categoryName: getCategory(product.category)?.name || '',
         color, position, notes,
-        hasProductImage: images.length > 1,
+        hasProductImage, cushion, hasCushionImage,
       });
       const out = await generateRoomImage(prompt, images);
       res.json({
