@@ -1,6 +1,6 @@
 {
   "name": "samiran-furniture",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "فروشگاه آنلاین مبلمان و تخت‌خواب سامیران — Node/Express با رندر سمت سرور و دستیار هوشمند OpenAI",
   "type": "module",
   "main": "server/index.js",

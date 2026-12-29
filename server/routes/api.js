@@ -142,6 +142,7 @@ api.post('/try-on', aiLimiter, tryOnDailyLimiter, (req, res) => {
         image: `data:${out.mimeType};base64,${out.base64}`,
         product: { slug: product.slug, name: product.name },
         color: color?.name || null,
+        limit: config.tryOnDailyLimit,
         remaining: res.locals.rateLimitRemaining,
       });
     } catch (err) {
@@ -196,9 +197,12 @@ api.post('/orders', formLimiter, async (req, res) => {
     postalCode: toLatinDigits(cleanText(c.postalCode, 10)),
     address: cleanText(c.address, 400),
     notes: cleanText(c.notes, 500),
-    payment: c.payment === 'cod' ? 'cod' : 'online',
+    payment: c.payment ?? 'support',
+    email: cleanText(c.email, 254),
   };
   const errors = {};
+  if (customer.payment !== 'support') errors.payment = 'روش پرداخت معتبر نیست.';
+  if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) errors.email = 'ایمیل معتبر نیست.';
   if (customer.name.length < 2) errors.name = 'نام را کامل وارد کنید.';
   if (!isIranMobile(customer.phone)) errors.phone = 'شماره موبایل معتبر نیست.';
   if (customer.city.length < 2) errors.city = 'شهر را وارد کنید.';

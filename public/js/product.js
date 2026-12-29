@@ -20,8 +20,6 @@ if (gallery) {
     thumbs.forEach((t, k) => t.setAttribute('aria-pressed', String(k === current)));
   };
 
-  gallery.querySelector('[data-gallery-prev]')?.addEventListener('click', () => show(current - 1));
-  gallery.querySelector('[data-gallery-next]')?.addEventListener('click', () => show(current + 1));
   thumbs.forEach(t => t.addEventListener('click', () => show(Number(t.dataset.galleryThumb))));
 
   // Keyboard: arrows (RTL — the right arrow goes to the previous image).
@@ -36,14 +34,18 @@ if (gallery) {
       if (e.key === 'ArrowRight') { e.preventDefault(); show(current - 1); }
     });
     // Swipe on touch screens.
-    let x0 = null;
-    stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    let start = null;
+    stage.addEventListener('touchstart', e => {
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    stage.addEventListener('touchcancel', () => { start = null; });
     stage.addEventListener('touchend', e => {
-      if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 40) show(current + (dx > 0 ? 1 : -1));
-      x0 = null;
-    });
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX;
+      const dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) show(current + (dx > 0 ? 1 : -1));
+    }, { passive: true });
   }
 }
 

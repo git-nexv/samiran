@@ -23,7 +23,7 @@ function smr_ai_settings() {
         'fallback_models' => $o['fallback_models'] ?? 'gpt-4o-mini',
         'image_model' => $o['image_model'] ?? 'gpt-image-2',
         'image_quality' => in_array($q, ['low', 'medium', 'high'], true) ? $q : 'medium',
-        'tryon_daily' => isset($o['tryon_daily']) ? (int) $o['tryon_daily'] : 10,
+        'tryon_daily' => min(5, max(0, (int) ($o['tryon_daily'] ?? 5))),
         'ai_rate' => isset($o['ai_rate']) ? (int) $o['ai_rate'] : 20,
         'max_mb' => isset($o['max_mb']) ? (int) $o['max_mb'] : 8,
     ];
@@ -194,7 +194,7 @@ function smr_ai_page_html() {
                 <p class="description">هزینه هر تصویر به کیفیت بستگی دارد.</p>
             </td></tr>
             <?php
-            smr_field('tryon_daily', 'سقف ساخت تصویر برای هر نفر در روز', $ai['tryon_daily'], ['type' => 'number', 'dir' => 'ltr']);
+            smr_field('tryon_daily', 'سقف ساخت تصویر در ۲۴ ساعت (حداکثر ۵)', $ai['tryon_daily'], ['type' => 'number', 'dir' => 'ltr']);
             smr_field('ai_rate', 'سقف درخواست به دستیار در هر ۱۵ دقیقه', $ai['ai_rate'], ['type' => 'number', 'dir' => 'ltr']);
             smr_field('max_mb', 'حداکثر حجم عکس (مگابایت)', $ai['max_mb'], ['type' => 'number', 'dir' => 'ltr']);
             ?>
@@ -232,7 +232,7 @@ add_action('admin_post_smr_save_ai', function () {
         'fallback_models' => trim($model('fallback_models', '')),
         'image_model' => trim($model('image_model', 'gpt-image-2')),
         'image_quality' => in_array($p['image_quality'] ?? '', ['low', 'medium', 'high'], true) ? $p['image_quality'] : 'medium',
-        'tryon_daily' => max(0, (int) ($p['tryon_daily'] ?? 10)),
+        'tryon_daily' => min(5, max(0, (int) ($p['tryon_daily'] ?? 5))),
         'ai_rate' => max(1, (int) ($p['ai_rate'] ?? 20)),
         'max_mb' => min(20, max(1, (int) ($p['max_mb'] ?? 8))),
     ]);

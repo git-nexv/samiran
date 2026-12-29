@@ -108,7 +108,8 @@ function header(store) {
   const so = store.social || {};
   return `<div id="nexvStickyTop"><div id="nexvTopRow"><div id="nexvTopbar"><div class="nexv-topbar-inner">
   <a class="nexv-topbar-item" href="${esc(telHref(store.phoneIntl || store.phone))}">${TB_PHONE}<span><span class="nexv-tb-label">تماس با ما: </span><span dir="ltr">${esc(faDigits(store.phone))}</span></span></a>
-  ${so.whatsapp ? `<a class="nexv-topbar-item" href="${esc(so.whatsapp)}" target="_blank" rel="noopener">${TB_WA}<span>پیام در واتساپ</span></a>` : ''}
+  ${so.whatsapp ? `<a class="nexv-topbar-item" href="${esc(so.whatsapp)}" target="_blank" rel="noopener">${TB_WA}<span>واتساپ</span></a>` : ''}
+  ${so.telegram ? `<a class="nexv-topbar-item" href="${esc(so.telegram)}" target="_blank" rel="noopener" aria-label="تلگرام">${icon('telegram')}<span>تلگرام</span></a>` : ''}
   ${so.instagram ? `<a class="nexv-topbar-item" href="${esc(so.instagram)}" target="_blank" rel="noopener">${TB_IG}<span>اینستاگرام</span></a>` : ''}
 </div></div><button type="button" id="nexvLangBtn" class="nexv-lang-btn nexv-round-btn" lang="en" aria-label="تغییر زبان به انگلیسی" aria-pressed="false">EN</button></div>${ticker(store)}</div>`;
 }
@@ -207,7 +208,7 @@ function footer(store) {
       <h2 class="site-footer__title">ارتباط</h2>
       <address>
         <a href="${esc(telHref(store.phoneIntl || store.phone))}" dir="ltr">${esc(faDigits(store.phone))}</a><br>
-        <a href="mailto:${esc(store.email)}">${esc(store.email)}</a><br>
+        ${store.email && !store.email.endsWith('.example') ? `<a href="mailto:${esc(store.email)}">${esc(store.email)}</a><br>` : ''}
         <button type="button" class="link-btn" data-open-address>${esc(store.address.short)}</button>
       </address>
     </div>

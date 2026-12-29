@@ -50,7 +50,7 @@ ${pageHead({ title: '<strong>سبد</strong> خرید', crumbs })}
 export function checkoutPage() {
   const crumbs = [{ name: 'خانه', path: '/' }, { name: 'سبد خرید', path: '/cart' }, { name: 'تسویه‌حساب', path: '/checkout' }];
   const content = `
-${pageHead({ title: '<strong>تسویه</strong>‌حساب', lead: 'اطلاعات ارسال را وارد کنید. این صفحه نمایشی است و درگاه پرداخت هنوز متصل نشده است.', crumbs })}
+${pageHead({ title: '<strong>تسویه</strong>‌حساب', lead: 'اطلاعات گیرنده و نشانی ارسال را وارد کنید.', crumbs })}
 <section class="container checkout" aria-label="تسویه‌حساب" data-checkout-page>
   <form class="card-form" id="checkout-form" novalidate>
     <h2>اطلاعات گیرنده</h2>
@@ -58,6 +58,11 @@ ${pageHead({ title: '<strong>تسویه</strong>‌حساب', lead: 'اطلاع�
       <div class="field">
         <label for="o-name">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
         <input id="o-name" name="name" required minlength="2" maxlength="80" autocomplete="name">
+        <p class="field__error"></p>
+      </div>
+      <div class="field">
+        <label for="o-email">ایمیل (اختیاری)</label>
+        <input id="o-email" name="email" type="email" maxlength="254" autocomplete="email" dir="ltr" placeholder="name@example.com">
         <p class="field__error"></p>
       </div>
       <div class="field">
@@ -84,10 +89,11 @@ ${pageHead({ title: '<strong>تسویه</strong>‌حساب', lead: 'اطلاع�
         <label for="o-notes">توضیحات سفارش</label>
         <textarea id="o-notes" name="notes" rows="2" maxlength="500" placeholder="مثلاً: طبقه سوم، آسانسور دارد"></textarea>
       </div>
-      <fieldset class="field field--full radio-cards">
+      <fieldset class="field field--full payment-method">
         <legend>روش پرداخت</legend>
-        <label class="radio-card"><input type="radio" name="payment" value="online" checked><span><strong>پرداخت آنلاین</strong><small>به‌زودی (نمایشی)</small></span></label>
-        <label class="radio-card"><input type="radio" name="payment" value="cod"><span><strong>پرداخت در محل</strong><small>فقط تهران</small></span></label>
+        <input type="hidden" name="payment" value="support">
+        <strong>هماهنگی پرداخت با پشتیبانی</strong>
+        <p>پس از ثبت سفارش، فروشگاه برای تأیید مبلغ و روش پرداخت با شما تماس می‌گیرد. در این مرحله مبلغی از حساب شما کسر نمی‌شود.</p>
       </fieldset>
     </div>
     <button class="btn btn--primary btn--lg btn--block" type="submit" id="checkout-submit">${icon('check')}<span>ثبت سفارش</span></button>
@@ -101,7 +107,7 @@ ${pageHead({ title: '<strong>تسویه</strong>‌حساب', lead: 'اطلاع�
     <span class="success__icon">${icon('check')}</span>
     <h2>سفارش شما ثبت شد</h2>
     <p>شماره سفارش: <strong id="order-id" dir="ltr"></strong></p>
-    <p>همکاران ما به‌زودی برای هماهنگی ارسال با شما تماس می‌گیرند.</p>
+    <p>پشتیبانی برای تأیید مبلغ، پرداخت و ارسال با شما تماس می‌گیرد.</p>
     <a class="btn btn--primary" href="/products">ادامه خرید</a>
   </div>
 </section>`;

@@ -251,7 +251,7 @@ function initDock() {
     startX = e.clientX;
     thumb.classList.remove('release', 'dragging');
     if (activeIdx < 0) putThumb(s.x, s.w);
-    requestAnimationFrame(() => { thumb.classList.add('on', 'lifted'); putThumb(lensX, lensW); });
+    requestAnimationFrame(() => { if (!pressing) return; thumb.classList.add('on', 'lifted'); putThumb(lensX, lensW); });
     curX = lastX = targetX = lensX;
     items.forEach((el, k) => el.classList.toggle('under', k === i));
   });
@@ -288,7 +288,7 @@ function initDock() {
   };
   pill.addEventListener('pointerup', e => endPress(e, false));
   pill.addEventListener('pointercancel', e => endPress(e, true));
-  pill.addEventListener('lostpointercapture', e => { if (pressing) endPress(e, false); });
+  pill.addEventListener('lostpointercapture', e => { if (pressing) endPress(e, true); });
   pill.addEventListener('contextmenu', e => e.preventDefault());
   // Pointer handling navigates itself; plain clicks only for keyboard (detail === 0).
   items.forEach((el, i) => el.addEventListener('click', e => {

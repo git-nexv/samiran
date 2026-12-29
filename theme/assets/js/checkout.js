@@ -1,4 +1,4 @@
-/** /checkout — validates the form and sends a demo order to /api/orders. */
+/** /checkout — validates the form and sends an order for support follow-up to /api/orders. */
 import * as cart from './lib/cart.js';
 import { escapeHtml, faNum } from './lib/catalog.js';
 import { postJson, showFieldErrors, isIranMobile, toLatinDigits } from './lib/ui.js';
@@ -40,6 +40,7 @@ function render() {
 function validate(v) {
   const e = {};
   if (v.name.trim().length < 2) e.name = 'نام را کامل وارد کنید.';
+  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = 'ایمیل معتبر نیست.';
   if (!isIranMobile(v.phone)) e.phone = 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹).';
   if (v.city.trim().length < 2) e.city = 'شهر را وارد کنید.';
   if (v.address.trim().length < 10) e.address = 'نشانی را کامل‌تر بنویسید.';
@@ -99,5 +100,7 @@ for (const [k, val] of Object.entries(profile())) if (form.elements[k] && !form.
 // Signed-in customers: prefill from the server profile (overrides nothing the user already typed).
 fetch('/api/me', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(me => {
   if (me?.loginRequired && !me.user && cart.getItems().length) return toLogin();
+  if (me?.user?.email && !form.elements.email.value) form.elements.email.value = me.user.email;
+  if (me?.user?.name && !form.elements.name.value && !me.profile?.name) form.elements.name.value = me.user.name;
   for (const [k, val] of Object.entries(me?.profile || {})) if (val && form.elements[k] && !form.elements[k].value) form.elements[k].value = val;
 }).catch(() => {});

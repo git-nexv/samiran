@@ -5,6 +5,8 @@
  *    AI image (/api/try-on) right inside the conversation.
  * The OpenAI API key never reaches the browser; everything goes through our server.
  */
+import { roomSelection } from './lib/room-selection.js';
+import { viewRoom } from './lib/image-viewer.js';
 import * as cart from './lib/cart.js';
 import { getData, findProduct, escapeHtml, formatPrice, faNum } from './lib/catalog.js';
 import { toast, postJson } from './lib/ui.js';
@@ -96,7 +98,7 @@ function init() {
       : `<span class="msg__avatar" aria-hidden="true">${avatar}</span><div class="msg__bubble">${html}</div>`;
     log.append(el);
     scrollDown();
-    el.querySelectorAll('.msg__photo').forEach(img => img.addEventListener('load', () => {
+    el.querySelectorAll('.msg__photo, .msg__image img').forEach(img => img.addEventListener('load', () => {
       if (el === log.lastElementChild) scrollDown();
     }, { once: true }));
     return el;
@@ -137,7 +139,7 @@ function init() {
     previewImg.src = pending.url;
     preview.hidden = false;
     form.classList.add('has-photo');
-    input.placeholder = 'توضیح بدهید (اختیاری)، مثلاً: مبل را کنار پنجره بگذار';
+    input.placeholder = 'مثلاً باروک با پشتی مثلثی';
     updateSend();
     if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   }
@@ -161,11 +163,11 @@ function init() {
   });
 
   /* ---------- product picker inside the chat ---------- */
-  function askProduct(room, notes, suggested) {
+  function askProduct(room, notes, suggested, extra = null, incomplete = false) {
     const cushions = products.filter(p => p.category === 'cushions');
     const furniture = products.filter(p => p.category !== 'cushions');
     const options = items => items.map(p => `<option value="${escapeHtml(p.slug)}">${escapeHtml(p.name)}</option>`).join('');
-    const el = addMsg('bot', `<p>کدام مدل را در اتاقتان بچینم؟</p>
+    const el = addMsg('bot', `<p>${incomplete ? 'توضیحات کامل نبود. مدل و کوسن دلخواه را از کادر زیر انتخاب کنید.' : 'مدل را از فهرست زیر انتخاب کنید.'}</p>
       <div class="pick" data-pick>
         <select class="pick__models" aria-label="انتخاب مدل">
           <option value="" disabled selected>انتخاب از فهرست مدل‌ها</option>
@@ -179,7 +181,7 @@ function init() {
     const box = el.querySelector('[data-pick]');
     const opts = box.querySelector('.pick__opts');
     const models = box.querySelector('.pick__models');
-    let cushion = suggested?.category === 'cushions' ? suggested : null;
+    let cushion = suggested?.category === 'cushions' ? suggested : extra;
     const cushionChoices = () => `<div class="pick__extras">
       <b>کوسن روی مبل</b>
       <div class="pick__cushions" role="group" aria-label="کوسن روی مبل">
@@ -233,7 +235,7 @@ function init() {
       }
     };
     models.addEventListener('change', () => selectModel(findProduct(models.value)));
-    if (cushion) el.querySelector('p').textContent = `برای «${cushion.name}» یک مبل انتخاب کنید.`;
+    if (cushion && (!suggested || suggested.category === 'cushions')) el.querySelector('p').textContent = `برای «${cushion.name}» یک مبل انتخاب کنید.`;
     else if (suggested) selectModel(suggested);
   }
 
@@ -259,26 +261,24 @@ function init() {
       if (!res.ok || !data.image) throw new Error(data.error || 'ساخت تصویر ناموفق بود. لطفاً دوباره تلاش کنید.');
       t.remove();
       const name = data.product?.name || p?.name || '';
-      const ext = (data.image.match(/^data:image\/(\w+)/)?.[1] || 'png').replace('jpeg', 'jpg');
-      const left = Number.isInteger(data.remaining)
-        ? (data.remaining > 0 ? `امروز ${faNum(data.remaining)} تصویر دیگر می‌توانید بسازید.` : 'سهمیه امروز شما برای ساخت تصویر تمام شد.') : '';
+      if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(data.image)) throw new Error('تصویر معتبر نیست.');
+      const left = Number.isInteger(data.remaining) && Number.isInteger(data.limit)
+        ? `سهمیه باقی‌مانده: ${faNum(data.remaining)} از ${faNum(data.limit)}` : '';
       const el = addMsg('bot', `<p>این هم <strong>${escapeHtml(name)}</strong>${data.color ? ` به رنگ ${escapeHtml(data.color)}` : ''} ${cushion ? 'با ' + escapeHtml(cushion.name) : ''} در اتاق شما:</p>
-        <a class="msg__image" href="${data.image}" target="_blank" rel="noopener"><img src="${data.image}" alt="اتاق شما با ${escapeHtml(name)}"></a>
+        <button type="button" class="msg__image" data-act="view" aria-label="باز کردن تصویر، دانلود و اشتراک‌گذاری"><img src="${data.image}" alt="اتاق شما با ${escapeHtml(name)}"></button>
         ${data.note ? `<p class="muted small">${escapeHtml(data.note)}</p>` : ''}
         <div class="msg__actions">
           ${p?.inStock !== false ? `<button type="button" class="btn btn--primary btn--sm" data-act="cart">${cushion ? 'افزودن مبل به سبد' : 'افزودن به سبد'}</button>` : ''}
           <button type="button" class="btn btn--ghost btn--sm" data-act="other">محصول دیگر</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-act="retry">دوباره بساز</button>
-          <a class="btn btn--ghost btn--sm" href="${data.image}" download="samiran-${escapeHtml(slug)}.${ext}">دانلود</a>
         </div>
-        <p class="muted small">${left ? escapeHtml(left) + ' ' : ''}تصویر با هوش مصنوعی ساخته شده و ممکن است با ابعاد و رنگ واقعی کمی فرق کند.</p>`);
+        <p class="muted small">${escapeHtml(left)}</p>`);
       el.addEventListener('click', e => {
         const act = e.target.closest('[data-act]')?.dataset.act;
         if (act === 'cart') {
           if (p?.variants?.length > 1) return location.assign('/products/' + encodeURIComponent(slug) + '#sizes');
           cart.add(slug, data.color || color, 1, p?.variants?.[0]?.id); toast(`«${name}» به سبد اضافه شد.`, { link: { href: '/cart', text: 'مشاهده سبد' } }); }
         if (act === 'other' && !busy) askProduct(room, notes);
-        if (act === 'retry' && !busy) tryOn(room, slug, color, notes, cushion);
+        if (act === 'view') viewRoom(data.image, slug, name);
       });
       history.push({ role: 'model', text: `(برای مشتری تصویری از ${name}${data.color ? ` به رنگ ${data.color}` : ''} ${cushion ? 'با ' + cushion.name : ''} در اتاقش ساخته شد.)` });
     } catch (err) {
@@ -311,9 +311,13 @@ function init() {
       preview.hidden = true; form.classList.remove('has-photo');
       input.placeholder = 'سؤالتان را بنویسید…';
       input.value = ''; autosize(); updateSend();
-      const named = products.find(p => p.category !== 'cushions' && text.includes(p.name)) || preProduct;
+      const { model, cushion, auto } = roomSelection(text, products, preProduct);
       preProduct = null;
-      askProduct(room, text, named);
+      if (auto) {
+        const color = model.colors?.find(c => text.includes(c.name))?.name || preColor;
+        return tryOn(room, model.slug, color, text, cushion);
+      }
+      askProduct(room, text, model, cushion, Boolean(text));
       return;
     }
     setBusy(true);

@@ -36,6 +36,20 @@ function smr_get_store() {
     foreach (['address', 'social', 'assistant'] as $k) {
         $store[$k] = array_replace((array) ($def[$k] ?? []), (array) ($store[$k] ?? []));
     }
+    // Upgrade bundled defaults without replacing merchant-specific contact information.
+    if (array_column((array) ($store['hours'] ?? []), 'time') === ['۱۰ تا ۲۰', '۱۰ تا ۱۸', 'تعطیل']) {
+        $store['hours'] = $def['hours'];
+        $store['openingHoursSchema'] = $def['openingHoursSchema'];
+    }
+    $number = preg_replace('/[^0-9]/', '', $store['phoneIntl']);
+    if ($number) {
+        $store['social']['telegram'] = 'https://t.me/+' . $number;
+        $store['social']['whatsapp'] = 'https://wa.me/' . $number;
+    }
+    if (($store['social']['instagram'] ?? '') === 'https://instagram.com/') $store['social']['instagram'] = $def['social']['instagram'];
+    foreach (($store['assistant']['policies'] ?? []) as $i => $policy) {
+        if ($policy === 'روش‌های پرداخت در سایت: پرداخت آنلاین (به‌زودی) و پرداخت در محل (فقط تهران).') $store['assistant']['policies'][$i] = $def['assistant']['policies'][1];
+    }
     if (empty($store['hours'])) $store['hours'] = $def['hours'] ?? [['days' => '', 'time' => '']];
     $store['freeShippingThreshold'] = (int) ($store['freeShippingThreshold'] ?? 0);
     $store['shippingCost'] = (int) ($store['shippingCost'] ?? 0);
@@ -44,7 +58,7 @@ function smr_get_store() {
 }
 
 function smr_flush_data_cache() {
-    delete_transient('smr_catalog_v2');
+    delete_transient('smr_catalog_v3');
 }
 add_action('save_post_smr_product', 'smr_flush_data_cache');
 add_action('deleted_post', 'smr_flush_data_cache');
@@ -68,6 +82,10 @@ function smr_product_from_post(WP_Post $post) {
     foreach ($gallery as $id) {
         $u = wp_get_attachment_image_url($id, 'large');
         if ($u) $images[] = $u;
+    }
+    if ($post->post_name === 'square-cushion') {
+        $images = array_values(array_filter($images, fn($src) => !in_array($src, ['/images/catalog/no-photo.svg', '/images/catalog/square-cushion.svg'], true)));
+        if (!$images) $images[] = '/images/catalog/square-cushion.svg';
     }
     $colors = [];
     foreach (smr_lines($m('colors')) as $line) {
@@ -106,7 +124,7 @@ function smr_product_from_post(WP_Post $post) {
 function smr_get_catalog() {
     static $cat = null;
     if ($cat !== null) return $cat;
-    $cached = get_transient('smr_catalog_v2');
+    $cached = get_transient('smr_catalog_v3');
     if (is_array($cached)) return $cat = $cached;
 
     $categories = [];
@@ -124,7 +142,7 @@ function smr_get_catalog() {
     $posts = get_posts(['post_type' => 'smr_product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => ['menu_order' => 'ASC', 'date' => 'ASC']]);
     $products = array_map('smr_product_from_post', $posts);
     $cat = ['categories' => $categories, 'products' => $products];
-    set_transient('smr_catalog_v2', $cat, HOUR_IN_SECONDS);
+    set_transient('smr_catalog_v3', $cat, HOUR_IN_SECONDS);
     return $cat;
 }
 

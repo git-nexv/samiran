@@ -74,13 +74,18 @@ ${pageHead({ eyebrow: 'تماس با ما', title: '<strong>خوشحال می‌
     ${store.social?.whatsapp ? `<a class="info-card reveal" href="${esc(store.social.whatsapp)}" target="_blank" rel="noopener">
       <span class="info-card__icon">${icon('whatsapp')}</span>
       <span class="info-card__title">واتس‌اپ</span>
-      <span class="info-card__value" dir="ltr">${esc(faDigits(store.mobile || ''))}</span>
+      <span class="info-card__value" dir="ltr">${esc(faDigits(store.phone))}</span>
     </a>` : ''}
-    <a class="info-card reveal" href="mailto:${esc(store.email)}">
+    ${store.social?.telegram ? `<a class="info-card reveal" href="${esc(store.social.telegram)}" target="_blank" rel="noopener">
+      <span class="info-card__icon">${icon('telegram')}</span>
+      <span class="info-card__title">تلگرام</span>
+      <span class="info-card__value" dir="ltr">${esc(faDigits(store.phone))}</span>
+    </a>` : ''}
+    ${store.email && !store.email.endsWith('.example') ? `<a class="info-card reveal" href="mailto:${esc(store.email)}">
       <span class="info-card__icon">${icon('mail')}</span>
       <span class="info-card__title">ایمیل</span>
       <span class="info-card__value">${esc(store.email)}</span>
-    </a>
+    </a>` : ''}
     <button class="info-card reveal" type="button" data-open-address>
       <span class="info-card__icon">${icon('pin')}</span>
       <span class="info-card__title">آدرس گالری</span>

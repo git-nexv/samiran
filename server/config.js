@@ -42,7 +42,7 @@ export const config = {
   },
   aiRateLimit: int(process.env.AI_RATE_LIMIT, 30),
   // AI room images per visitor (IP) per 24 hours — each image costs money once billing is on
-  tryOnDailyLimit: int(process.env.TRYON_DAILY_LIMIT, 10),
+  tryOnDailyLimit: Math.min(5, int(process.env.TRYON_DAILY_LIMIT, 5)),
   formRateLimit: int(process.env.FORM_RATE_LIMIT, 10),
   // "Sign in with Google": the OAuth client ID is public; the session secret signs login cookies
   google: { clientId: (process.env.GOOGLE_CLIENT_ID || '').trim() },

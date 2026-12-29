@@ -232,7 +232,7 @@ add_action('add_meta_boxes_smr_order', function () {
         $c = $o['customer'];
         wp_nonce_field('smr_order_save', 'smr_order_nonce');
         echo '<table class="widefat striped"><tbody>';
-        $rows = ['نام' => $c['name'], 'موبایل' => $c['phone'], 'شهر' => $c['city'], 'کد پستی' => $c['postalCode'] ?: '—', 'نشانی' => $c['address'], 'توضیحات' => $c['notes'] ?: '—', 'روش پرداخت' => $c['payment'] === 'cod' ? 'پرداخت در محل' : 'پرداخت آنلاین (نمایشی)', 'تاریخ' => get_date_from_gmt($o['createdAt'], 'Y/m/d H:i')];
+        $rows = ['نام' => $c['name'], 'موبایل' => $c['phone'], 'شهر' => $c['city'], 'کد پستی' => $c['postalCode'] ?: '—', 'نشانی' => $c['address'], 'توضیحات' => $c['notes'] ?: '—', 'ایمیل' => $c['email'] ?? '—', 'روش پرداخت' => $c['payment'] === 'support' ? 'هماهنگی با پشتیبانی' : ($c['payment'] === 'cod' ? 'پرداخت در محل' : 'پرداخت آنلاین (نمایشی)'), 'تاریخ' => get_date_from_gmt($o['createdAt'], 'Y/m/d H:i')];
         foreach ($rows as $k => $v) echo '<tr><th style="width:140px">' . esc_html($k) . '</th><td>' . esc_html($v) . '</td></tr>';
         echo '</tbody></table><h3>اقلام</h3><table class="widefat striped"><thead><tr><th>محصول</th><th>رنگ</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody>';
         foreach ($o['items'] as $i) echo '<tr><td><a href="' . esc_url(smr_url('/products/' . $i['slug'])) . '" target="_blank">' . esc_html($i['name']) . '</a></td><td>' . esc_html($i['color'] ?: '—') . '</td><td>' . esc_html(smr_fa_num($i['qty'])) . '</td><td>' . esc_html(smr_price($i['unitPrice'])) . '</td><td>' . esc_html(smr_price($i['lineTotal'])) . '</td></tr>';

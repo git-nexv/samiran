@@ -115,6 +115,7 @@ function smr_api_dispatch($route) {
                 'image' => 'data:' . $out['mimeType'] . ';base64,' . $out['base64'],
                 'product' => ['slug' => $product['slug'], 'name' => $product['name']],
                 'color' => $color['name'] ?? null,
+                'limit' => $daily,
                 'remaining' => $quota['remaining'],
             ]);
         } catch (SMR_AI_Error $e) {
@@ -162,9 +163,12 @@ function smr_api_dispatch($route) {
             'postalCode' => smr_latin_digits(smr_clean_text($c['postalCode'] ?? '', 10)),
             'address' => smr_clean_text($c['address'] ?? '', 400),
             'notes' => smr_clean_text($c['notes'] ?? '', 500),
-            'payment' => ($c['payment'] ?? '') === 'cod' ? 'cod' : 'online',
+            'payment' => $c['payment'] ?? 'support',
+            'email' => smr_clean_text($c['email'] ?? '', 254),
         ];
         $errors = [];
+        if ($customer['payment'] !== 'support') $errors['payment'] = 'روش پرداخت معتبر نیست.';
+        if ($customer['email'] !== '' && !is_email($customer['email'])) $errors['email'] = 'ایمیل معتبر نیست.';
         if (mb_strlen($customer['name']) < 2) $errors['name'] = 'نام را کامل وارد کنید.';
         if (!smr_is_iran_mobile($customer['phone'])) $errors['phone'] = 'شماره موبایل معتبر نیست.';
         if (mb_strlen($customer['city']) < 2) $errors['city'] = 'شهر را وارد کنید.';

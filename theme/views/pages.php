@@ -286,7 +286,6 @@ function smr_page_product($p) {
         $thumbs .= '<button type="button" class="gallery__thumb" data-gallery-thumb="' . $k . '" aria-label="نمایش تصویر ' . $fa($k + 1) . '" aria-pressed="' . ($k === 0 ? 'true' : 'false') . '">'
             . '<img src="' . $e($a($src)) . '" alt="" width="160" height="120" loading="lazy" decoding="async"></button>';
     }
-    $navBtns = $n > 1 ? '<button class="gallery__nav gallery__nav--prev" type="button" data-gallery-prev aria-label="تصویر قبلی">' . $i('arrowRight') . '</button><button class="gallery__nav gallery__nav--next" type="button" data-gallery-next aria-label="تصویر بعدی">' . $i('arrowLeft') . '</button>' : '';
     $thumbs = $n > 1 ? '<div class="gallery__thumbs" role="group" aria-label="تصاویر محصول">' . $thumbs . '</div>' : '';
     $offTag = $off ? '<span class="tag tag--sale">' . smr_fa_num($off) . '٪ تخفیف</span>' : '';
     $catLink = $cat ? '<a class="eyebrow" href="/categories/' . $e($cat['slug']) . '">' . $e($cat['name']) . '</a>' : '';
@@ -340,7 +339,7 @@ function smr_page_product($p) {
 <div class="container">$bc</div>
 <section class="container pdp" aria-labelledby="product-title">
   <div class="gallery$wbCls" data-gallery>
-    <div class="gallery__stage">$imgs $navBtns $offTag</div>
+    <div class="gallery__stage">$imgs $offTag</div>
     $thumbs
   </div>
   <div class="pdp__info">
@@ -441,7 +440,7 @@ HTML;
 function smr_page_checkout() {
     $i = 'smr_icon';
     $crumbs = smr_crumbs(['name' => 'سبد خرید', 'path' => '/cart'], ['name' => 'تسویه‌حساب', 'path' => '/checkout']);
-    $head = smr_page_head(['title' => '<strong>تسویه</strong>‌حساب', 'lead' => 'اطلاعات ارسال را وارد کنید. این صفحه نمایشی است و درگاه پرداخت هنوز متصل نشده است.', 'crumbs' => $crumbs]);
+    $head = smr_page_head(['title' => '<strong>تسویه</strong>‌حساب', 'lead' => 'اطلاعات گیرنده و نشانی ارسال را وارد کنید.', 'crumbs' => $crumbs]);
     $sum = smr_cart_summary(false);
     $content = <<<HTML
 $head
@@ -452,6 +451,11 @@ $head
       <div class="field">
         <label for="o-name">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
         <input id="o-name" name="name" required minlength="2" maxlength="80" autocomplete="name">
+        <p class="field__error"></p>
+      </div>
+      <div class="field">
+        <label for="o-email">ایمیل (اختیاری)</label>
+        <input id="o-email" name="email" type="email" maxlength="254" autocomplete="email" dir="ltr" placeholder="name@example.com">
         <p class="field__error"></p>
       </div>
       <div class="field">
@@ -478,10 +482,11 @@ $head
         <label for="o-notes">توضیحات سفارش</label>
         <textarea id="o-notes" name="notes" rows="2" maxlength="500" placeholder="مثلاً: طبقه سوم، آسانسور دارد"></textarea>
       </div>
-      <fieldset class="field field--full radio-cards">
+      <fieldset class="field field--full payment-method">
         <legend>روش پرداخت</legend>
-        <label class="radio-card"><input type="radio" name="payment" value="online" checked><span><strong>پرداخت آنلاین</strong><small>به‌زودی (نمایشی)</small></span></label>
-        <label class="radio-card"><input type="radio" name="payment" value="cod"><span><strong>پرداخت در محل</strong><small>فقط تهران</small></span></label>
+        <input type="hidden" name="payment" value="support">
+        <strong>هماهنگی پرداخت با پشتیبانی</strong>
+        <p>پس از ثبت سفارش، فروشگاه برای تأیید مبلغ و روش پرداخت با شما تماس می‌گیرد. در این مرحله مبلغی از حساب شما کسر نمی‌شود.</p>
       </fieldset>
     </div>
     <button class="btn btn--primary btn--lg btn--block" type="submit" id="checkout-submit">{$i('check')}<span>ثبت سفارش</span></button>
@@ -495,7 +500,7 @@ $head
     <span class="success__icon">{$i('check')}</span>
     <h2>سفارش شما ثبت شد</h2>
     <p>شماره سفارش: <strong id="order-id" dir="ltr"></strong></p>
-    <p>همکاران ما به‌زودی برای هماهنگی ارسال با شما تماس می‌گیرند.</p>
+    <p>پشتیبانی برای تأیید مبلغ، پرداخت و ارسال با شما تماس می‌گیرد.</p>
     <a class="btn btn--primary" href="/products">ادامه خرید</a>
   </div>
 </section>
@@ -730,8 +735,10 @@ function smr_page_contact($q) {
     $head = smr_page_head(['eyebrow' => 'تماس با ما', 'title' => '<strong>خوشحال می‌شویم</strong> صدایتان را بشنویم', 'lead' => 'برای مشاوره خرید، سفارش اختصاصی یا پیگیری سفارش با ما در ارتباط باشید.', 'crumbs' => $crumbs]);
     $tel = $e(smr_tel_href($s['phoneIntl'] ?? $s['phone']));
     $phone = $e(smr_fa_digits($s['phone']));
-    $wa = !empty($s['social']['whatsapp']) ? '<a class="info-card reveal" href="' . $e($s['social']['whatsapp']) . '" target="_blank" rel="noopener"><span class="info-card__icon">' . $i('whatsapp') . '</span><span class="info-card__title">واتس‌اپ</span><span class="info-card__value" dir="ltr">' . $e(smr_fa_digits($s['mobile'] ?? '')) . '</span></a>' : '';
+    $wa = !empty($s['social']['whatsapp']) ? '<a class="info-card reveal" href="' . $e($s['social']['whatsapp']) . '" target="_blank" rel="noopener"><span class="info-card__icon">' . $i('whatsapp') . '</span><span class="info-card__title">واتس‌اپ</span><span class="info-card__value" dir="ltr">' . $phone . '</span></a>' : '';
+    $tg = !empty($s['social']['telegram']) ? '<a class="info-card reveal" href="' . $e($s['social']['telegram']) . '" target="_blank" rel="noopener"><span class="info-card__icon">' . $i('telegram') . '</span><span class="info-card__title">تلگرام</span><span class="info-card__value" dir="ltr">' . $phone . '</span></a>' : '';
     $email = $e($s['email']);
+    $mailCard = $email && !str_ends_with($email, '.example') ? '<a class="info-card reveal" href="mailto:' . $email . '"><span class="info-card__icon">' . $i('mail') . '</span><span class="info-card__title">ایمیل</span><span class="info-card__value">' . $email . '</span></a>' : '';
     $short = $e($s['address']['short'] ?? '');
     $full = $e($s['address']['full']);
     $name = $e($s['name']);
@@ -744,7 +751,8 @@ $head
   <div class="contact__cards">
     <a class="info-card reveal" href="$tel"><span class="info-card__icon">{$i('phone')}</span><span class="info-card__title">تماس تلفنی</span><span class="info-card__value" dir="ltr">$phone</span></a>
     $wa
-    <a class="info-card reveal" href="mailto:$email"><span class="info-card__icon">{$i('mail')}</span><span class="info-card__title">ایمیل</span><span class="info-card__value">$email</span></a>
+    $tg
+    $mailCard
     <button class="info-card reveal" type="button" data-open-address><span class="info-card__icon">{$i('pin')}</span><span class="info-card__title">آدرس گالری</span><span class="info-card__value">$short</span></button>
   </div>
 

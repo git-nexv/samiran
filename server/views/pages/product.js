@@ -30,9 +30,6 @@ export function productPage(product) {
     <div class="gallery__stage">
       ${product.images.map((src, i) => `<img class="gallery__img${i === 0 ? ' is-active' : ''}" src="${esc(src)}"
         alt="${esc(`${product.name} — تصویر ${faDigits(i + 1)}`)}" width="800" height="600" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${i === 0 ? '' : ' hidden'}>`).join('')}
-      ${product.images.length > 1 ? `
-      <button class="gallery__nav gallery__nav--prev" type="button" data-gallery-prev aria-label="تصویر قبلی">${icon('arrowRight')}</button>
-      <button class="gallery__nav gallery__nav--next" type="button" data-gallery-next aria-label="تصویر بعدی">${icon('arrowLeft')}</button>` : ''}
       ${off ? `<span class="tag tag--sale">${esc(off.toLocaleString('fa-IR'))}٪ تخفیف</span>` : ''}
     </div>
     ${product.images.length > 1 ? `<div class="gallery__thumbs" role="group" aria-label="تصاویر محصول">

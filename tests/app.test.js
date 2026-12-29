@@ -235,6 +235,20 @@ describe('api', () => {
     assert.equal((await fetch(base + '/api/try-on', { method: 'POST', body: photoForm(big) })).status, 413);
   });
 
+  test('daily image limit stops requests after five successful edits', async () => {
+    const send = async () => {
+      const body = photoForm(png, 'image/png', 'room.png', 'baroque');
+      body.set('cushion', 'foam-back');
+      return fetch(base + '/api/try-on', { method: 'POST', body });
+    };
+    const first = await (await send()).json();
+    assert.equal(first.limit, 5);
+    assert.ok(first.remaining >= 0 && first.remaining < 5);
+    assert.match(calls.at(-1).raw, /triangular foam BACKREST/);
+    for (let i = first.remaining; i > 0; i--) assert.equal((await send()).status, 200);
+    assert.equal((await send()).status, 429);
+  });
+
   test('contact form validates and saves', async () => {
     const bad = await postJson('/api/contact', { name: 'a', phone: '123', message: '' });
     assert.equal(bad.status, 422);
@@ -258,10 +272,16 @@ describe('api', () => {
   });
 
   test('orders: server ignores client prices, rejects removed items and invalid data', async () => {
-    const customer = { name: 'علی', phone: '09121234567', city: 'تهران', address: 'خیابان نمونه، پلاک ۱۲', payment: 'cod' };
+    const customer = { name: 'علی', phone: '09121234567', city: 'تهران', address: 'خیابان نمونه، پلاک ۱۲', payment: 'support', email: 'ali@example.com' };
+    for (const invalid of [{payment: 'cod'}, {payment: 'online'}, {email: 'bad'}]) {
+      assert.equal((await postJson('/api/orders', { items: [], customer: { ...customer, ...invalid } })).status, 422);
+    }
     const res = await postJson('/api/orders', { items: [{ slug: 'aldora', variant: 'v2', qty: 2, price: 1 }], customer });
     assert.equal(res.status, 201);
     const data = await res.json();
+    const savedOrder = JSON.parse(await fs.readFile(path.join(tmp, 'orders', data.orderId + '.json'), 'utf8'));
+    assert.equal(savedOrder.customer.email, customer.email);
+    assert.equal(savedOrder.customer.payment, 'support');
     assert.match(data.orderId, /^SM-\d{6}-[0-9A-F]{4}$/);
     const catalog = await (await get('/api/catalog')).json();
     const price = catalog.products.find(p => p.slug === 'aldora').price;
