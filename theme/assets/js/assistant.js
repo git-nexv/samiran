@@ -51,6 +51,36 @@ async function downscale(file) {
   return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
 }
 
+// Keep the native chooser on iOS. Android photo pickers can omit the camera.
+function createPhotoPicker(field) {
+  const android = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+  if (!android || !window.HTMLDialogElement?.prototype.showModal) return () => field.click();
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'sheet photo-source';
+  dialog.setAttribute('aria-labelledby', 'photo-source-title');
+  dialog.innerHTML = `<div class="sheet__inner">
+    <h2 class="sheet__title" id="photo-source-title">افزودن عکس اتاق</h2>
+    <button type="button" class="sheet__close" aria-label="بستن">×</button>
+    <button type="button" data-source="camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>دوربین</button>
+    <button type="button" data-source="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>گالری</button>
+    <button type="button" data-source="files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7l3 3h10v12H2Z"/></svg>فایل‌ها</button>
+  </div>`;
+  document.body.append(dialog);
+  dialog.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button && event.target !== dialog) return;
+    dialog.close();
+    const source = button?.dataset.source;
+    if (!source) return;
+    field.removeAttribute('capture');
+    field.accept = source === 'files' ? '' : 'image/*';
+    if (source === 'camera') field.setAttribute('capture', 'environment');
+    field.click();
+  });
+  return () => dialog.showModal();
+}
+
 function init() {
   const log = document.getElementById('chat-log');
   const form = document.getElementById('chat-form');
@@ -73,6 +103,8 @@ function init() {
   let preProduct = findProduct(root.dataset.product || '');
   let preColor = root.dataset.color || '';
   let busy = false;
+  let preparing = false;
+  let photoRevision = 0;
 
   /* ---------- helpers ---------- */
   const scrollDown = () => { log.scrollTop = log.scrollHeight; };
@@ -105,7 +137,7 @@ function init() {
   };
   const botError = text => addMsg('bot', `<p>${escapeHtml(text)}</p>`, ' msg--error');
   const typing = (label = '') => addMsg('bot', `<span class="typing" aria-label="در حال نوشتن"><i></i><i></i><i></i></span>${label ? `<span class="typing__label">${escapeHtml(label)}</span>` : ''}`);
-  const setBusy = on => { busy = on; sendBtn.disabled = on; root.classList.toggle('is-busy', on); };
+  const setBusy = on => { busy = on; sendBtn.disabled = on || preparing; root.classList.toggle('is-busy', on); };
   const autosize = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
   const updateSend = () => { form.classList.toggle('has-content', Boolean(input.value.trim() || pending)); };
 
@@ -124,7 +156,7 @@ function init() {
   }).catch(() => {});
 
   /* ---------- photo attach ---------- */
-  const openPicker = () => fileInput.click();
+  const openPicker = createPhotoPicker(fileInput);
   attachBtn.addEventListener('click', openPicker);
 
   async function attach(file) {
@@ -132,7 +164,13 @@ function init() {
     if (!file) return;
     if (!ALLOWED.includes(file.type)) return botError('فقط عکس با فرمت JPG، PNG یا WebP پذیرفته می‌شود.');
     if (file.size > maxBytes) return botError(`حجم عکس بیشتر از ${faNum(Math.round(maxBytes / 1048576))} مگابایت است. لطفاً عکس کوچک‌تری انتخاب کنید.`);
+    const revision = ++photoRevision;
+    preparing = true;
+    sendBtn.disabled = true;
     const prepared = await downscale(file).catch(() => null);
+    if (revision !== photoRevision) return;
+    preparing = false;
+    sendBtn.disabled = busy;
     if (!prepared) return botError('این فایل قابل خواندن نیست. لطفاً عکس دیگری انتخاب کنید.');
     if (pending) URL.revokeObjectURL(pending.url);
     pending = { file: prepared, url: URL.createObjectURL(prepared) };
@@ -144,6 +182,9 @@ function init() {
     if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   }
   function clearPending() {
+    photoRevision++;
+    preparing = false;
+    sendBtn.disabled = busy;
     if (pending) URL.revokeObjectURL(pending.url);
     pending = null;
     preview.hidden = true;
@@ -153,7 +194,11 @@ function init() {
     updateSend();
   }
   fileInput.addEventListener('change', () => attach(fileInput.files[0]));
-  document.getElementById('attach-remove').addEventListener('click', () => { clearPending(); input.focus(); });
+  document.getElementById('attach-remove').addEventListener('click', () => {
+    clearPending();
+    const target = matchMedia('(pointer: fine)').matches ? input : attachBtn;
+    target.focus({ preventScroll: true });
+  });
   ['dragenter', 'dragover'].forEach(t => root.addEventListener(t, e => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); root.classList.add('is-dragover'); } }));
   ['dragleave', 'drop'].forEach(t => root.addEventListener(t, e => { e.preventDefault(); root.classList.remove('is-dragover'); }));
   root.addEventListener('drop', e => attach(e.dataTransfer?.files?.[0]));
@@ -293,7 +338,7 @@ function init() {
   /* ---------- send ---------- */
   async function send(text) {
     text = text.trim();
-    if (busy || (!text && !pending)) return;
+    if (busy || preparing || (!text && !pending)) return;
     flight?.cancel();
     if (motion.matches && plane?.animate) {
       flight = plane.animate([

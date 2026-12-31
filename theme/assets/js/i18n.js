@@ -38,6 +38,7 @@
     'اطلاعات از این دستگاه پاک شد.': 'Details cleared from this device.',
     'خانه': 'Home', 'محصولات': 'Products', 'دستیار': 'Assistant', 'دسته‌ها': 'Categories', 'سبد': 'Cart',
     'جستجو': 'Search', 'بستن جستجو': 'Close search', 'جستجوی مبل، تخت، رنگ…': 'Search sofas, beds, colours…',
+    'افزودن عکس اتاق': 'Add a room photo', 'دوربین': 'Camera', 'گالری': 'Gallery', 'فایل‌ها': 'Files',
     'جستجوی محصول': 'Search products', 'بستن': 'Close',
     'فروشگاه': 'Shop', 'دستیار هوشمند': 'Smart assistant', 'سبد خرید': 'Cart', 'سامیران': 'Samiran',
     'سامیران | SAMIRAN': 'Samiran | SAMIRAN', 'درباره ما': 'About us', 'تماس با ما': 'Contact us', 'ارتباط': 'Contact',

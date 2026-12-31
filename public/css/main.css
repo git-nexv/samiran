@@ -1528,3 +1528,14 @@ html[data-theme="night"] :is(.payment-method,.pick__extras button,.payment-metho
 html[data-theme="night"] #chat :is(.pick__item.is-on,.pick__extras [aria-pressed="true"]) {
   background: #39332c; color: var(--caramel-ink); border-color: var(--caramel); box-shadow: none;
 }
+
+.photo-source { max-width: min(92vw, 360px); max-height: 90dvh; overflow: auto; border-radius: var(--radius-lg); }
+.photo-source .sheet__inner { padding: 18px; border-color: var(--line); }
+.photo-source .sheet__title { font-size: 1.05rem; line-height: 38px; margin: 0 0 16px; }
+.photo-source .sheet__close { inset: 14px auto auto; inset-inline-end: 14px; font-size: 1.4rem; }
+.photo-source [data-source] {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; margin-top: 8px;
+  min-height: 52px; border: 0; border-radius: 16px; background: var(--cream-2); color: var(--ink);
+}
+.photo-source [data-source]:is(:active,:focus-visible) { background: var(--beige); }
+.photo-source svg { width: 22px; height: 22px; stroke: var(--caramel-ink); stroke-width: 1.7; stroke-linejoin: round; fill: none; }
