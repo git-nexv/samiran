@@ -1486,10 +1486,11 @@ html:not([data-theme="night"]) .site-footer { background: #fcf8f19c; }
 @media (max-width: 760px) {
   html:not([data-theme="night"]) #nexvStickyTop { background: linear-gradient(var(--cream), transparent); padding-bottom: 8px; }
   html:not([data-theme="night"]) #nexvStickyTop :is(#nexvTopbar,#nexvLangBtn,.ticker__btn) {
-    background: #fffefa; color: #28483d; border: 1px solid #28483d1a; box-shadow: 0 3px 9px -4px #432c1829;
+    color: var(--gold-50);
+    box-shadow: 0 4px 12px -6px #05291d55;
   }
-  html:not([data-theme="night"]) #nexvStickyTop :is(.nexv-topbar-item,.nexv-topbar-item svg,.ticker__item,.ticker__item .icon) { color: inherit; }
-  html:not([data-theme="night"]) #nexvStickyTop .ticker__label { background: var(--header-green); color: white; box-shadow: none; }
+  html:not([data-theme="night"]) #nexvStickyTop :is(.nexv-topbar-item svg,.ticker__item .icon) { color: var(--gold-200); }
+  html:not([data-theme="night"]) #nexvStickyTop .ticker__label { box-shadow: none; }
   #nexvTopbar::after,.ticker__btn::after { display:none; }
   .dock-glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
   #nexvTopbar, .ticker__btn { backdrop-filter:none; -webkit-backdrop-filter:none; }
