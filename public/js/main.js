@@ -295,7 +295,14 @@ function initDock() {
     e.preventDefault();
     if (e.detail === 0) { setActive(i); go(i); }
   }));
-  window.addEventListener('resize', () => setActive(activeIdx));
+  // The pill can still be resizing when the viewport resize event fires.
+  const alignThumb = () => {
+    if (!pressing && !dock.classList.contains('searching')) setActive(activeIdx);
+  };
+  window.addEventListener('resize', alignThumb);
+  pill.addEventListener('transitionend', event => {
+    if (event.target === pill && event.propertyName === 'width') alignThumb();
+  });
   // Fonts change item widths; place the lens once they are ready.
   requestAnimationFrame(() => setActive(activeIdx));
   document.fonts?.ready.then(() => setActive(activeIdx));
