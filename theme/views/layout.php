@@ -44,7 +44,7 @@ function smr_layout($o) {
 <meta name="description" content="' . $e($desc) . '">
 <link rel="canonical" href="' . $e($canonical) . '">
 ' . (!empty($o['noindex']) ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">') . '
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FCF8F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -180,7 +180,7 @@ function smr_dock($active) {
   </form>
   <button type="button" class="dock-close dock-glass" id="dockSearchClose" aria-label="بستن جستجو" tabindex="-1">' . smr_icon('close') . '</button>
 </div>
-<div id="smrBg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+<div id="smrBg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
 ';
 }
 

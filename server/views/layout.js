@@ -55,7 +55,7 @@ export function layout(o) {
 <meta name="description" content="${esc(o.description)}">
 <link rel="canonical" href="${esc(canonical)}">
 ${o.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FCF8F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -91,7 +91,7 @@ ${o.content}
 </main>
 ${footer(store)}
 ${dock(o.nav)}
-<div id="smrBg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+<div id="smrBg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span></div>
 ${addressDialog(store)}
 <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 <script type="application/json" id="catalog-data">${safeJson({ ...getPublicCatalog(), store: { name: store.name, phone: store.phone, currency: store.currency, freeShippingThreshold: store.freeShippingThreshold, shippingCost: store.shippingCost } })}</script>
